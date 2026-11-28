@@ -112,6 +112,16 @@ def export_project(page, path, *, check_results=False):
     return project_from_html(path)
 
 
+def sample_photo_point(page, u, v):
+    # The viewer fits the unrotated brass-nut sample inside 96% of the canvas.
+    # Re-read its frame after tools/results open because the canvas can resize.
+    frame = page.locator("#canvas").bounding_box()
+    width, height = page.locator("#practicePhoto").evaluate("(p) => [p.naturalWidth, p.naturalHeight]")
+    scale = min(frame["width"] / width, frame["height"] / height) * .96
+    return (frame["x"] + frame["width"]/2 + (u-.5)*width*scale,
+            frame["y"] + frame["height"]/2 + (v-.5)*height*scale)
+
+
 def desktop(browser, path, label):
     context, page, errors, requests = session(browser, path, label)
     try:
@@ -152,27 +162,24 @@ def desktop(browser, path, label):
         page.locator("#panMode").click()
         expect(page.locator("#canvasWrap")).to_have_attribute("data-mode", "rect")
         page.locator("#countingMethod").select_option("point")
-        # Reference uses normalized bounds around the upper-left brass nut of the
-        # built-in sample; success does not require a particular detection count.
+        canvas.click(position={"x": box["width"] * .60, "y": box["height"] * .55})
+        page.locator("#deleteMarker").click()
+        expect(page.locator("#summaryTotal")).to_have_text("0")
+        # At the standard sensitivity this middle-right example finds eight
+        # nuts, leaving the bottom-left nut for a manual correction.
         page.locator("#workspaceDetect").click()
         layer = page.locator("#photoExampleLayer")
         expect(layer).to_be_visible()
         expect(page.locator("#workspaceDetect")).to_be_disabled()
-        # The production viewer fits the photo inside 96% of this stage.
-        frame = page.locator("#canvas").bounding_box()
-        image = page.locator("#practicePhoto").evaluate("(p) => [p.naturalWidth, p.naturalHeight]")
-        scale = min(frame["width"] / image[0], frame["height"] / image[1]) * .96
-        w, h = image[0] * scale, image[1] * scale
-        left, top = frame["x"] + (frame["width"] - w) / 2, frame["y"] + (frame["height"] - h) / 2
-        page.mouse.move(left + .12*w, top + .07*h)
+        page.mouse.move(*sample_photo_point(page, .728, .346))
         page.mouse.down()
-        page.mouse.move(left + .30*w, top + .32*h, steps=5)
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
         page.mouse.up()
-        expect(page.locator("#summaryTotal")).to_have_text("1")
+        expect(page.locator("#summaryTotal")).to_have_text("0")
         expect(page.locator("#workspaceDetect")).to_be_enabled()
         page.locator("#workspaceDetect").click()
         expect(layer).to_be_hidden()
-        expect(page.locator("#photoDetectionSummary")).to_contain_text("added", timeout=180000)
+        expect(page.locator("#photoDetectionSummary")).to_have_text("8 added · 8 total", timeout=180000)
         expect(page.locator("#photoDetectionUndo")).to_be_visible()
         expect(page.locator("#quickProgressText")).to_contain_text(
             re.compile(r"Finished|Stopped on error|Cancelled|Work changed"), timeout=180000
@@ -181,10 +188,17 @@ def desktop(browser, path, label):
         rows = page.locator("#quickResults").text_content()
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
+        expect(page.locator("#pointMode")).to_have_attribute("aria-pressed", "true")
+        page.mouse.click(*sample_photo_point(page, .206, .795))
+        expect(page.locator("#mobileCount")).to_have_text("9")
+        expect(page.locator("#photoDetectionResult")).to_be_hidden()
         work = OUT / (label + "-work.html")
         project = export_project(page, work, check_results=True)
         assert len(project["images"]) == 2
-        assert any(m["shape"] == "point" for m in project["images"][0]["markers"])
+        markers = project["images"][0]["markers"]
+        assert len(markers) == 9 and sum(m["shape"] == "rect" for m in markers) == 8
+        point = next(m for m in markers if m["shape"] == "point")
+        assert abs(point["x"] - .206) < .01 and abs(point["y"] - .795) < .01
         assert project["images"][0]["detectionChecks"], "No successful detection check"
         assert all(check["reviewed"] for check in project["images"][0]["detectionChecks"])
         assert not any(m.get("needsReview") for m in project["images"][0]["markers"])
