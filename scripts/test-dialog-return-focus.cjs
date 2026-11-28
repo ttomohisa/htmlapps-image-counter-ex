@@ -36,7 +36,7 @@ function setup(kind = 'export') {
     nodes.set(id, el); return el;
   }
   document.body = element('body', 'BODY'); document.activeElement = document.body;
-  for (const id of ['typesBtn', 'mobTypes', 'exportBtn', 'mobExport', 'canvasManageCats', 'manageCatsInline', 'outside', 'helpBtn', 'langBtn', 'catList', 'newCat', 'exportName', 'viewerCompress', 'viewerQuality', 'viewerQualityOut', 'zipIncludeImages']) element(id);
+  for (const id of ['typesBtn', 'mobTypes', 'exportBtn', 'mobExport', 'canvasManageCats', 'manageCatsInline', 'outside', 'helpBtn', 'langBtn', 'catList', 'newCat', 'exportName', 'viewerCompress', 'viewerQuality', 'viewerQualityOut', 'zipIncludeImages', 'saveChoices', 'resultChoices', 'exportExt', 'workSaveSettings']) element(id);
   for (const prefix of ['types', 'export', 'help']) { element(prefix + 'Dlg', 'DIALOG'); element(prefix + 'Close'); }
   for (const [control, dialog] of [['newCat', 'typesDlg'], ['exportName', 'exportDlg'], ['helpClose', 'helpDlg']]) nodes.get(control).parentDialog = nodes.get(dialog);
   const $ = selector => nodes.get(selector.slice(1));
