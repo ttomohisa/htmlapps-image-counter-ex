@@ -12,11 +12,11 @@ Open a photo and tap each object to leave a numbered marker. Choose **Try sample
 
 A privacy-focused, single-HTML app for **counting objects in photos manually or with local automatic detection**. Place point or rectangle markers yourself, keep track of what has already been counted, flag uncertain items for review, and export the result without uploading your images to a server.
 
-If no examples are saved for the selected type, the main action opens example setup. Nearby text explains ongoing photo loading or processing. The built-in model is used automatically.
+Tap an unmarked object to count it. Tap an existing number to change its type, flag it, move it or delete it.
 
-For repeated inspections, draw examples once and choose **Save & detect**. The app saves them for the selected type, adds the detected boxes to the count, and returns to the photo. Other photos can use the same examples with **Detect this photo** or **Detect all photos**. Saved examples remain available in browser autosave and saved work HTML, even after removing their original photo.
+For automatic counting, draw a box around one example on the photo and run detection. Later photos reuse this example. The result beneath the photo shows how many objects were added and the new total. Tap any missed objects to add them.
 
-On phones, **Photos & tools** shows Photos, Detection and Summary. **Return to photo** stays at the bottom alongside Undo, Redo and Save. Summary groups photo review, totals and work name; expand **Display & correction** for marker visibility and image adjustments. [See the phone workspace](assets/screenshot-mobile-en.png).
+The photo position above the image opens thumbnails. On phones the list and tools open in a bottom sheet. Undo and Redo keep their places while you count, edit or browse photos. [Phone workspace](assets/screenshot-mobile-en.png).
 
 ## 🚀 Live demo
 
@@ -37,13 +37,13 @@ Undo / Redo results also auto-save. Resetting image corrections returns the imag
 
 - **Count manually, without losing your place** — Tap to place point markers or drag rectangles around objects. Each marker is one count.
 - **Correct mistakes after counting** — Move point markers, move or resize rectangles, change the marker type, delete a marker, and use Undo / Redo. Interrupted pointer actions discard pending counts and restore moved/resized geometry without clearing redo. Starting a pinch also discards an unfinished marker edit.
-- **Review and remove unwanted results** — Review mode selects existing markers without adding or moving them. Select one, tap several, or drag a range, then delete the selection with one Undo for the whole deletion.
+- **Correct several markers at once** — Select a number, extend the selection by tapping or drawing a range, and remove the selected markers in one undoable step.
 - **Switch counting types directly on the image** — Use the translucent type dock on the canvas, or number keys `1`–`9` on desktop. The dock can be minimized when it covers an object.
 - **Flag uncertain items for later review** — Add an independent **Needs review** flag without changing the marker type or count. Images with unresolved review markers cannot be marked complete.
-- **Work through multiple photos** — Filter the thumbnail list by photo status and move between matching photos. Counts show progress across the whole project. **Review complete & next** reviews and completes a photo, then moves to the next incomplete one.
+- **Work through multiple photos** — Move between photos with the arrows or open the thumbnail list. Set completion separately when a photo is finished.
 - **Adjust hard-to-see photos without changing the original** — Brightness, contrast, grayscale, and 90° rotation are non-destructive and are preserved in exports.
 - **Capture photos from the camera** — Review a capture before adding it, retake it, or accept it and continue shooting.
-- **Resume or carry your work** — Autosave in this browser, or use **Save → Save work as HTML** to keep photos, saved examples, markers and review progress in a file. Choose **Open work** to resume editing.
+- **Resume your work** — Local autosave records progress in this browser. Choose **Save to keep editing** for a portable HTML copy, then open it from the start screen or work data settings.
 - **Export results in practical formats** — Saved work HTML opens directly as a read-only viewer. You can also export a ZIP containing `markers.csv` and `summary.csv`, with optional annotated JPEG images.
 - **Share a viewer without giving up the data** — The exported viewer can switch images, toggle marker visibility, show image information and comments, and re-export JPEG / CSV+JPEG ZIP. Import it back into Image Counter to resume editing.
 - **Private local runtime** — No account, analytics, remote font, runtime CDN, or image upload. Runtime networking is blocked by CSP with `connect-src 'none'`.
@@ -71,9 +71,9 @@ The first build downloads pinned ONNX Runtime JS/WASM packages. Generated HTML e
 
 ## Try automatic detection
 
-1. Select the type you want to count. Choose **Set up detection** beside the photo, or open examples from the **Detection** panel.
-2. Draw one or more examples around individual objects. Choose **Save & detect** to save those examples for this type and detect the current photo, or **Save & close** to register them for later.
-3. The boxes count immediately and your current tool stays active. Choose **Review** to edit or delete a box, or use **Point** to add a missed object.
+1. Select a counting type and choose the automatic count action below the photo.
+2. Draw a box around an example on the photo, then start detection. Use the Detection panel for numeric bounds or advanced example editing.
+3. Check the added count and total below the photo. Tap missed objects to add them, or tap a numbered marker to correct it.
 
 After examples are saved, **Detect this photo**, **Detect all photos**, and the filtered **Detect list (N)** action use them directly. Flag individual markers when you want to revisit them. Detection runs use the built-in compact model automatically; there is no model upload, processor or precision setting.
 
@@ -95,7 +95,7 @@ The **Detection** panel keeps sensitivity, the current photo's detection region 
 
 **Detect all photos** includes completed photos. A run prepares the model and saved examples once for its captured target list and reports elapsed time including preparation. **Stop** keeps already processed photos; one **Undo** restores the entire run. No other work can be edited while detection is running. Leaving the page stops inference and releases its runtime.
 
-After review, **Review complete & next** clears the photo's review flags, completes it and moves to the next unfinished photo, wrapping once. If all photos are complete, it stays on the current photo. To stay on the photo, open **Summary → Photo review**: **Clear review flags** clears review state without changing completion, while the separate completion control completes or reopens it without navigation. These operations remain undoable.
+Use the completion control above the photo when you finish checking it. Resolve any flags first. The arrows and thumbnail list switch photos independently. Clearing flags, completing and reopening a photo are undoable.
 
 The user reported successful Android Chrome operation with dev.3. Physical Android verification of the newer editor and detection flow remains pending; successful HTTP tests do not establish direct-file support. See the [device checklist](docs/ANDROID_FILE_TEST.md).
 
@@ -109,21 +109,21 @@ Detection still analyzes the full image and accepts boxes only when their center
 
 ## Photo-first workspace
 
-The header shows this photo’s running count. Point, Box, Review and Move sit above the photo with a short instruction for the active tool. After counting, use **Review complete & next** below the photo. Open **List actions** for batch detection or removal and **Detection settings** for sensitivity, region and rerun options.
+Tap the photo to count, or select boxes in the counting method selector. Tap an existing marker to edit it. The total, completion control and photo position stay together above the image.
 
-The photo header's **Photos & tools** button restores the panel after you close it with ×. While open, the button reads **Hide tools**. On desktop, the panel sits to the right and scrolls independently. On narrow screens, it temporarily replaces the photo area; **Return to photo** brings it back. The phone bottom bar offers Undo, Redo, previous/next photo and Save in Review, or Undo, Redo, Add, Types and Save in other modes. Panel choices are temporary and reset when you open different work. Physical Android checks for the new workspace remain pending.
+Tap the photo position to open thumbnails, or open tools for detection and project settings. On phones the sheet leaves the upper part of the photo visible. Selecting a thumbnail returns directly to counting.
 
 ## Usage
 
 1. Add one or more JPG / JPEG / PNG / WebP images, or use the camera. A readable SVG is converted locally to PNG when added, while keeping its original filename and format metadata.
-2. Choose **Point** or **Box** to add counts, **Review** to inspect them, or **Move** to pan.
+2. Tap to count, or switch the counting method to boxes.
 3. Select the active counting type from the translucent dock along the bottom of the canvas. On desktop, keys `1`–`9` also switch types.
 4. In Point mode, tap/click an object once. In Box mode, drag around one object.
-5. In Review, select existing markers to inspect or delete them. Choose **Single**, select a marker and choose **Edit** to move it or resize a rectangle from its four corner handles.
-6. In Review's Single selection, use the flag button to set or clear **Needs review** while staying in Review. Flagging a marker leaves its count unchanged.
+5. Tap a marker to change its type, move it or delete it. For a box, use its corner handles to resize it.
+6. Use the flag in a marker’s controls to set or clear **Needs review**.
 7. Use the memo button at the upper-right of the photo to add an image note. On desktop the memo panel can be dragged within the canvas; on mobile it opens below the canvas.
-8. Check the photo, then choose **Review complete & next**, or use the status filter in **Photos** to work through matching photos with Previous / Next or arrow keys.
-9. Open **Save** (in the bottom bar on mobile), enter a filename, and choose **Save work as HTML** or save a results ZIP. Clear **Include annotated JPEGs** to export only the two CSV files.
+8. Mark the photo complete when finished. Use the arrows or the photo position to choose another photo.
+9. Choose **Save to keep editing** to download work HTML. **Export results** offers a ZIP with CSV only or CSV and numbered JPEGs.
 
 The top-right EN / JA and Help controls remain available on narrow screens. **How to use & notes** starts with three steps and four short notes about AI review, saving, privacy and loading time. Optional control and saving tips are collapsed. License, source-code and build information are preserved. Help keeps its heading visible while the contents scroll. At phone widths, the start screen opens with photo and camera actions; Build info and the page footer are hidden as before. Build info remains available on wider screens.
 
@@ -135,8 +135,8 @@ The top-right EN / JA and Help controls remain available on narrow screens. **Ho
 | `←` / `→` | Move to the previous / next photo matching the filter |
 | `Ctrl` / `⌘` + `Z` | Undo |
 | `Ctrl` / `⌘` + `Shift` + `Z` | Redo |
-| `Esc` in Review | Clear selection |
-| `Delete` / `Backspace` in Review | Delete selected markers |
+| `Esc` during multiple selection | Clear selection |
+| `Delete` / `Backspace` during multiple selection | Delete selected markers |
 
 Use these shortcuts while the canvas has focus. They are inactive while a form control, button or editable field has focus, or while a dialog is open.
 
@@ -148,9 +148,9 @@ Point markers are fast for ordinary counting. Rectangle markers are useful when 
 
 ### Review and delete a selection
 
-Choose **Review** to check existing markers; it opens in **Single**. Tapping blank space never adds a count, and dragging in Single or **Multiple** pans the photo without moving a marker. In Single, the selected marker offers a review-flag toggle and **Edit**. Toggle the flag while staying in Review, or choose Edit to keep the marker selected and switch to Point or Rectangle for position/size changes. Multiple and **Range** hide this popover, even with one marker selected.
+Tap a number to open its editing controls. Choose multiple selection to work with several markers on this photo.
 
-- **Single** selects one visible marker.
+- Tap a single marker to open its controls.
 - **Multiple** adds or removes each tapped visible marker from the selection.
 - **Range** adds visible markers whose centers fall inside the dragged rectangle. Use two fingers to pan or zoom in this submode.
 
@@ -172,7 +172,7 @@ Use **Filter photos** immediately above the thumbnails to choose **All**, **Not 
 
 The current photo stays on the canvas if it falls outside the filter, with **Current photo is outside this filter** explaining why its thumbnail is absent. Previous / Next and `←` / `→` visit only matching photos in project order and stop at either end. From an excluded photo, they choose the nearest match before or after it. If there are no matches, the list shows **No photos match** and both directions are unavailable.
 
-The filter stays selected as you edit, review, use Undo/Redo or change language in the same project. New work, Open work, draft restoration and page reload start at All. Filtering does not change counts or saved data. Summaries, exports, **Detect all photos**, **Next incomplete** and **Review complete & next** still cover the entire project, so those navigation actions can open a photo outside the filter.
+The filter stays selected across edits, Undo/Redo and language changes. New work and restored work start at All. Summaries, exports, Detect all photos and Next incomplete use the whole project.
 
 ### Image display correction
 
@@ -187,7 +187,7 @@ The original source image is not overwritten.
 
 ## Save and reopen work
 
-Choose **Save → Save work as HTML** to download photos, saved examples, markers and review progress in one file. The save uses the content and filename present when you press Save. The saved HTML opens directly as a **read-only result viewer**; it contains the work data but not the editor or detection model.
+Choose **Save → Save to keep editing** to download photos, examples, markers and progress in one HTML file. Opening the file directly displays a read-only result viewer. Import it into the app to resume editing.
 
 It includes:
 
@@ -203,13 +203,13 @@ It includes:
 
 Viewer-side downloads show a confirmation dialog before the file is saved.
 
-To edit again, choose **Open work** on the app’s start screen or in **Save / export**. Existing viewer HTML files remain compatible. If another work project is open, the app checks the file first and then asks before replacing that project and the browser autosave. Cancel to save your current work first; an invalid file leaves it unchanged.
+Open a work HTML file from the start screen or under work data in the project settings. The app validates the file before asking to replace an open project and its browser autosave.
 
 ## Export files
 
 ### CSV + optional annotated image ZIP
 
-In the editor, **Include annotated JPEGs** is checked by default. Clear it to save only `markers.csv` and `summary.csv` without decoding or rendering images. The choice lasts until the page is reloaded; it is not part of your saved project. CSV contents and editable ZIP filenames stay the same in either mode. The exported viewer still includes JPEGs in its ZIP. ZIP files use the content, display settings and filename present when export starts, so later edits or opening another work do not mix results into that export.
+In **Export results**, choose CSV only for `markers.csv` and `summary.csv`, or include numbered JPEGs. The app remembers this choice until reload. Both options use the editable filename and capture the project at the start of the export.
 
 Default contents:
 

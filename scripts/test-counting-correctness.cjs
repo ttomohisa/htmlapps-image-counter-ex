@@ -154,7 +154,7 @@ test('photo review no-op or active inference preserves history, redo and existin
 });
 
 function draftSaving(){
-  const pending=[],writes=[],messages=[],errors=[],draws=[],state={textContent:'saving'};
+  const pending=[],writes=[],messages=[],errors=[],draws=[],state={textContent:'saving',dataset:{i18n:'saving'}};
   const project={title:'Old work',categories:[{id:'a',detectionReference:{dataUrl:'reference pixels',examples:[{x:.1,y:.2,w:.3,h:.4}]}}],settings:{draftCompression:{enabled:true,quality:.8,maxEdge:100}},images:[{id:'shared',name:'old.jpg',dataUrl:'old-source',width:400,height:200,mime:'image/jpeg',markers:[{id:'one'}]},{id:'second',name:'second.jpg',dataUrl:'old-second',width:200,height:400,mime:'image/jpeg',markers:[]}]};
   const c={embeddedRasterBytes:url=>url.startsWith('data:')?7:100,validateProject(){},P:project,saveToken:1,lastDraftBytes:17,structuredClone,Blob,Math,imageCache:new Map(),draftImageCache:new Map(),console:{error:e=>errors.push(e.message)},$:()=>state,t:key=>key,Toast:{show:key=>messages.push(key)},renderStorage(){},
     loadImage:src=>new Promise((resolve,reject)=>pending.push({src,resolve,reject})),dbPut:async value=>writes.push(structuredClone(value)),
@@ -212,7 +212,7 @@ for(const outcome of ['success','failure'])test(`an obsolete database ${outcome}
 test('the current autosave still reports a real failure and can save successfully on retry',async()=>{
   const {c,pending,messages,state,writes}=draftSaving();c.P.images=c.P.images.slice(0,1);
   const failed=c.saveDraft(1);pending[0].reject(new Error('current decode failed'));await failed;
-  assert.equal(state.textContent,'!');assert.deepEqual(messages,['saveError']);assert.equal(writes.length,0);
+  assert.equal(state.textContent,'saveFailed');assert.equal(state.dataset.i18n,'saveFailed');assert.deepEqual(messages,['saveError']);assert.equal(writes.length,0);
   c.saveToken=2;const retry=c.saveDraft(2);pending[1].resolve({src:'old-source'});await retry;
   assert.equal(writes.length,1);assert.equal(state.textContent,'saved');assert.ok(c.lastDraftBytes>17);
 });

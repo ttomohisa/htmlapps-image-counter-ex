@@ -20,15 +20,15 @@
 ## 3. Core workflow
 
 1. Add one or more images, or open the camera.
-2. Choose **Point** or **Box** to add counts, **Review** to inspect them, or **Move** to pan.
+2. Tap an unmarked object to count it, or choose the box counting method.
 3. Choose the marker type currently being counted.
 4. Place point markers by tapping/clicking, or rectangle markers by dragging around an object.
-5. In **Review**, tap existing markers without adding counts. Use single, multiple or range selection to inspect or remove unwanted markers.
-6. In Review's **Single** selection, toggle a marker's review flag or choose **Edit** to enter its Point/Rectangle editing mode. Move markers, resize rectangles from their corner handles, or use the contextual type and delete controls.
+5. Tap a number to select its marker. Enter multiple or range selection from the selected marker.
+6. Move the marker, resize its box, change type, delete it or flag it for later review.
 7. Correct image visibility if needed with brightness, contrast, grayscale, and 90° rotation. The original image data remains unchanged.
-8. Check each image, then use **Review complete & next** to clear its review state, complete it and continue to the next unfinished image.
+8. Navigate with the photo arrows and thumbnail list. Set or clear completion independently using the control in the photo header.
 9. Review project-wide totals and per-type totals in **Project**.
-10. Use **Save** to save work as HTML or export a ZIP containing CSV files with optional annotated JPEG images. Resume from **Open work** on the start screen or save dialog.
+10. Save work HTML to continue editing, or export a result ZIP with CSV and optional numbered JPEGs. Open work from the start screen or the project’s work data settings.
 
 ## 4. Functional requirements
 
@@ -62,9 +62,9 @@
 
 ### Review selection and bulk deletion
 
-- Review offers **Single**, **Multiple** and **Range** selection and enters in Single when chosen directly or after detection. Single selects one existing marker. Multiple toggles each tapped visible marker in the selection. Tapping blank space never adds a marker.
+- Select an existing marker directly in the counting workspace. From its actions, start Multiple or Range selection. Blank taps during multiple selection do not add counts.
 - Range selection adds visible markers whose displayed center lies within the dragged rectangle, including point markers and rectangle centers. Reuse the canvas view transform so selection follows rotation, zoom and pan. Hidden markers and hidden types cannot enter the selection.
-- Show selected markers distinctly, the selected count, **Clear selection** and **Delete selected** beside the canvas. Bulk delete is disabled when no eligible marker is selected. **Edit** and the per-marker review toggle are available for the selected marker in **Single**; toggling its flag keeps Review active and does not change geometry.
+- Show individual marker controls for movement, type, review flag and deletion. Show selection count, Clear and Delete in multiple selection. Disable bulk deletion for an empty selection.
 - Range selection is pending until release. Pointer cancellation, lost capture or a second pointer abandons the unfinished selection without changing the prior selection, marker data, completion, history, redo or autosave. Pinch/two-finger pan remains available; surviving and late events cannot commit an abandoned selection.
 - Selection is temporary UI state, scoped to the current project and photo. Clear or prune it on project/photo replacement, mode changes, marker/type hiding or removal, history restoration and detection transitions. Never let a selected ID from another photo, a hidden marker or a stale gesture be deleted.
 - Delete only the selected eligible markers in the current photo, in one history transaction and one autosave request. Set that photo's completion to false; preserve every other marker, photo and detection check. Provide immediate Undo without a confirmation dialog. Undo/Redo restores the entire deletion and completion change together. An empty or stale selection does not add history or discard redo.
@@ -98,7 +98,7 @@
 - Preserve capture-time metadata: prefer JPEG EXIF DateTimeOriginal/DateTimeDigitized, fall back to the source file timestamp, and use the actual capture time for in-app camera photos.
 - Allow Left/Right arrow keys to move to the previous/next matching image when focus is outside form controls, editable fields and modal dialogs. Preserve native keyboard behavior in the photo filter select.
 - Navigate previous/next through the filtered image list and jump directly to a visible thumbnail.
-- Review and complete an image with the toolbar's **Review complete & next**. The **Summary → Photo review** controls also allow completion without navigation, reopening a completed photo, or clearing review flags without changing completion.
+- Complete or reopen the current photo independently in its header. User-set review flags must be resolved first. Navigation and completion have separate controls.
 - Provide **Next incomplete** navigation.
 - Editing a completed image makes it in-progress again when count data or image correction changes.
 - Show project-wide total marker count, completed image count, needs-review marker count, per-type totals and the number of photos in each status.
@@ -112,7 +112,7 @@
 - Previous/Next and Left/Right move only through matching photos in project order without wrapping. If the current photo is excluded, use the nearest matching photo before/after its project position. Disable a direction when no match exists there; both directions are unavailable for an empty result.
 - Keep the selected filter as temporary UI state for the live project. Preserve it across same-project edits, status changes, photo additions/removals, Undo/Redo and language changes. Reset to All when a new project, opened work or restored draft is accepted, and after page reload. Failed or cancelled replacement leaves the active filter intact.
 - Changing or resetting the filter must not edit project data, counts, completion, history, redo, timestamps or autosave. Do not serialize it in schema 4, drafts, saved work/viewer HTML or CSV.
-- Project summaries, all exports, **Detect all photos**, **Next incomplete**, **Review complete & next** retain their full-project scope. These actions may explicitly select a photo outside the filter; keep that photo visible with the same notice.
+- Summaries, exports, Detect all photos and Next incomplete retain their full-project scope.
 - Guard pending filtered navigation against filter changes, project replacement and stale image decoding. Only a still-current request may commit the photo and its data; a failed decode keeps the previously displayed photo and allows retry.
 
 ### Scoped detection (introduced in 1.1.0-dev.14)
@@ -134,7 +134,7 @@ Undo/Redo must schedule autosave of the restored state, just like direct edits. 
 
 - Auto-save project state in IndexedDB. Label this as storage in the current browser/page, separate from a portable HTML work file. Explain that browser-data removal or changing devices can lose access to this copy.
 - The previous-work offer belongs to the start screen. Accepting photos, a sample, viewer HTML, or a restored draft retires it; cancelled selection, malformed imports, and initial-image decode failures leave the previous work available.
-- **Open work** accepts existing schema-4 viewer HTML from either the start screen or the save dialog. Stage validation and initial image decoding before replacing the active project. If work is already open, confirm replacement of that work and the browser autosave; cancellation and invalid files keep it intact. Check both request generation and project identity before/after confirmation so older requests cannot replace newer work. Photo additions also retain their starting project across decoding and display awaits; late additions or errors cannot affect a replacement project. Delayed startup/restore reads cannot replace newer accepted work.
+- Open work HTML from the start screen or the project’s work data settings. Validate and decode the incoming work, and confirm before replacing the current project.
 - Re-render previous-work image/marker counts and timestamps in the selected language.
 - Show current project data size, saved draft size, and available browser storage when available.
 - Default to compressing the **draft copy only** to WebP to reduce local storage usage.
@@ -166,7 +166,7 @@ Undo/Redo must schedule autosave of the restored state, just like direct edits. 
 
 ### CSV + optional JPEG ZIP
 
-- The editor export card has an accessible **Include annotated JPEGs** checkbox, checked on a fresh page load. Its choice stays only in the current page session, including export-dialog close/reopen and language changes; it is not saved in project settings, drafts, or viewer data.
+- After choosing Export results, native radio buttons offer CSV only or CSV with numbered JPEGs (default). Keep the choice for this page session, independently of saved work.
 - Checked preserves the existing ZIP layout, JPEG names and rendering. Unchecked emits exactly `markers.csv` and `summary.csv`, without image decoding, canvas work, JPEG encoding, or viewer compression.
 - Both modes use the same CSV serializers, UTF-8 BOM, CRLF rows, escaping, column order, original-image coordinates, and counts, including hidden markers/types. The editable output filename and sanitization are shared.
 - Capture the project, display visibility and output filename when ZIP export starts. CSV and annotated JPEGs must use that same snapshot even if the user edits or opens another work while encoding. Export image decoding must not read or overwrite another project's live image cache.
@@ -203,21 +203,21 @@ result.zip
 
 ## 6. UI / UX requirements
 
-- In every mode, use a photo-first workspace with one nonmodal inspector whose panels are **写真一覧 / Photos**, **自動検出 / Detection** and **集計・設定 / Summary**. Above 900 px, the inspector occupies a 300 px right column and scrolls independently. A photo-header toggle explicitly reads **写真・ツール / Photos & tools** when closed and **ツールを閉じる / Hide tools** when open; it restores the panel after the × close action. Keep its visible label, accessible label, title, `aria-expanded` and `aria-controls` consistent. At 900 px and below, the panel temporarily replaces the canvas working area, with **写真に戻る / Return to photo** restoring the photo. Panels switch rather than adding a settings stack above the canvas.
-- Photos owns filtering, matching counts, list-only detection, thumbnails and photo management. Detection owns saved-example editing, sensitivity, detection regions, rerun behavior and current/all-photo detection. Project starts with **この写真の確認 / Photo review** for standalone completion/reopening and clearing review flags, then owns the title, totals, type management and display/storage settings. Current-photo detection is also a direct canvas-toolbar action. Without a reference, label that action as setup and open the example editor; once examples are saved, run detection directly. Existing-example editing stays in Detection rather than duplicating it in the toolbar.
-- The header shows the current photo total, filename, status and photo navigation. Above the photo, show Point, Box, Review and Move in that order with the active gesture in plain language. Below the photo, provide optional detection, review completion and desktop Save. Emphasize completion in Review. Keep filtered-photo notices, the type dock, memo and marker popovers accessible. Review selection tools appear only in Review.
+- Keep the photo editor centered, up to 1200 px wide. Show Photos, Detection and Summary in a side panel on desktop and a bottom sheet on phones. Keep the photo visible above the sheet.
+- The photo-position button opens thumbnails. Photos owns filters and management, Detection owns advanced examples and run settings, and Summary owns totals, work data and display settings.
+- Above the photo show total, position and independent completion. Counting starts on the canvas. Select point or box with the method selector and tap an existing number to edit it. Place automatic counting below the photo.
 - Photos places list detection and removal in **List actions**. Detection places sensitivity, rerun behavior and target region under **Detection settings**. Both disclosures start closed.
 - Inspector open/selected-panel state is temporary and scoped to the active project. Reset it on accepted project replacement, preserve it across same-project edits and language changes, and omit it from drafts, saved work and exports. Cancel unfinished marker gestures before layout/panel transitions or responsive changes; never recreate the cached canvas/stage or duplicate IDs.
 - Keep quick-detection progress and Stop outside inert workspace roots. New controls obey existing processing/import/modal guards. Repair focus only if its previous owner becomes hidden, without taking it from another modal or control; dialog launchers remain reachable after resize. Escape may close the inspector only when a native dialog, editor or input does not own it. Support normal keyboard navigation and panel-selector keys.
 - Smartphone usage is a first-class workflow, not a reduced desktop layout.
 - Mobile must avoid horizontal page scrolling at 390 px and remain usable from 320 px upward. Type names, including unbroken names up to 40 characters, must wrap within summary rows instead of widening the page.
-- Mobile top controls clearly show **Point / Box / Review / Move**. Keep Review submodes, selection count, Clear selection and Delete selected near the canvas and reachable at 320 px and 390 px in Japanese and English.
+- Keep mobile Undo and Redo in fixed slots in every mode and panel. Ensure all actions remain reachable at 320 px.
 - Keep the photo filter, matching/total count, reset and empty state beside the thumbnail strip in Photos. Keep the excluded-current notice visible in the photo workspace too. Controls and navigation must fit Japanese at 390 px and English at 320 px without page-level horizontal overflow, with visible focus and an accessible select label.
 - The canvas includes a low-profile translucent type-switching dock along its lower edge, showing type color/name/count and allowing one-tap switching without leaving the image. The dock can be minimized to a small corner control when it covers something that must be counted.
 - On smartphone widths, the old duplicate type-switching area below the canvas is hidden; type management remains available from the canvas `+` button and Project, with a bottom-bar shortcut outside Review.
 - Type switching is one tap.
-- Mobile fixed bottom controls provide **Undo / Redo / Previous photo / Next photo / Save** in Review, and **Undo / Redo / Add image / Add or manage type / Save** in Point, Rectangle and Move. Detection and **Review complete & next** remain beside the photo; Save uses the bottom bar without a duplicate mobile toolbar button. Desktop **Save** opens the same save/export dialog.
-- When the phone inspector is open, its full-width Photos / Detection / Summary tabs stay at the top and the bottom bar switches to **Return to photo / Undo / Redo / Save**. Hide photo-navigation and add/type actions until the photo is visible again. Return follows processing/import/modal guards and repairs focus without changing work data.
+- Mobile Undo and Redo keep their first two slots across tools and panels. Photo movement stays in the photo header. The bottom Save control opens the same dialog as desktop Save.
+- On phones the inspector is a bottom sheet with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
 - Project groups the current photo name and review actions, totals, work name, collapsed **Display & correction**, and storage. Type totals are expandable. Project text controls have explicit content-sized widths and at least 44 px touch height on phones; do not apply obsolete icon-only widths to them.
 - Undo/Redo must be easy to reach on both desktop and mobile.
 - The canvas has no competing completion button. Standalone completion and reopening remain in **Summary → Photo review**, separate from the toolbar's review-and-advance action.
@@ -331,7 +331,7 @@ Compatibility exception: the former native resize handler could create an exact 
 ### Example setup and editing
 
 - The dialog edits examples only; it contains no inference, candidate-selection or model-settings workflow. One to twenty valid examples are required. Examples never create counts.
-- Without saved examples for the selected type, the current-photo action opens setup. Draw individual objects and choose **Save & detect** to register them and start current-photo detection, or **Save & close** to register them for later. The separate Pin action is removed.
+- Without an existing reference the workspace action starts on-photo example selection. Draw at least one example and detect in place. Later runs use the saved example directly. Keep numeric editing and Save & detect in the advanced example editor.
 - Each type stores an independent, immutable 640 × 640 letterboxed PNG snapshot with normalized example boxes. It survives source-photo removal, lightweight history and draft/saved-work round trips. CSV contains counts and markers only. Preserve the native app identifier, schema 4 and storage slug `image-counter`.
 - Opening saved examples immediately enters a draft editor over the saved source snapshot, at rotation zero and independent of the current target. Save shares the existing PNG and replaces only its boxes. **Use this photo** stages a fresh source and boxes from the current target without deleting the previous saved reference; only a valid save replaces it.
 - Save validates snapshot/reference geometry, a nonempty prompt mask and project limits before committing one history/autosave transaction. A valid unchanged save creates no history but can continue to detection. Failed, empty or stale saves remain in the editor and cannot start inference. Distinguish image decoding, invalid project/size limits and invalid example errors; do not label every failure as storage trouble. Validation failures retain the pending boxes and previous saved reference. After successful Save & detect, recheck the captured project/photo/type owner, close the editor, then start the shared detection path.
@@ -368,7 +368,7 @@ Compatibility exception: the former native resize handler could create an exact 
 - A manual flag gives a photo **Needs review** status. Otherwise show **Complete** for completed photos, **In progress** for photos with markers or a detection record, and **Not started** for untouched photos. On import, remove flags attributable to legacy `autoPending:true` rectangles and clear legacy photo-level pending checks. Preserve other flags.
 - Offer Review for optional edits. Detection never selects a different tool. Failed/cancelled work with no success must not trigger a stale transition in another project.
 - **Clear review flags** clears manual flags, including flags on hidden types, in one undoable transaction. Untouched automatic markers remain eligible for replacement until the photo is completed.
-- **Review complete & next** also protects all current boxes from replacement, sets completion and navigates to the next incomplete photo in list order, wrapping once and skipping the current photo. When all are complete, remain on the photo and announce completion. Undo/Redo restores the photo data.
+- Changing photo never alters completion, review flags or detection replacement eligibility. Users explicitly complete or reopen the current photo and can undo the change.
 - **Add detections** preserves existing markers. **Replace unedited detections** updates eligible, unflagged rectangles of the selected type within the region. Manual edits, flag changes and photo completion protect those rectangles from subsequent replacement.
 - Committed moves, resizes, type changes and review toggles remove eligibility; reflagging never recreates it. Cancelled edits preserve eligibility. Undo restores prior eligibility with prior geometry/state.
 - Complete inference and validate the full output before atomically replacing/adding for each photo. Duplicate filtering uses retained markers. A valid zero-result replacement may remove eligible old results; failed, malformed, cancelled or truncated results cannot remove them.
