@@ -150,7 +150,7 @@ test('an empty run offers example editing beside the result',async()=>{
   const {c,$}=fixture();vm.runInContext(context.workflow,c);
   c.quickInferImage=async()=>({candidates:[]});
   await $('#workspaceDetect').click();
-  assert.equal($('#photoDetectionSummary').textContent,'0個追加・合計0個');
+  assert.equal($('#photoDetectionSummary').textContent,c.t('photoResult',{added:0,total:0}));
   assert.equal($('#photoRetryExample').hidden,false);
 });
 
