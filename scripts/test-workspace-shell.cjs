@@ -62,14 +62,14 @@ for(const guard of ['import','busy','modal','inert'])test(`panel close and reope
   assert.equal($('#inspectorDetection').hidden,false);assert.equal(JSON.stringify(c.P),before);
 });
 
-test('the prominent action follows counting versus review mode without changing inspector state or saved work',()=>{
+test('the mode guide follows counting and selection without changing inspector state or saved work',()=>{
   const{c,$}=fixture();c.renderWorkspaceShell();c.setWorkspacePanel('project');const before=JSON.stringify(c.P);
   for(const mode of ['point','review','rect','pan','review']){
     c.mode=mode;c.renderWorkspaceShell();
     assert.equal($('#workspaceDetect').classList.contains('primary'),false,mode+' detection priority');
     const guide={point:'guidePoint',rect:'guideRect',pan:'guidePan',review:'guideReview'}[mode];
     assert.equal($('#modeGuide').textContent,c.t(guide));
-    assert.equal($('#reviewNext').classList.contains('primary'),mode==='review',mode+' review priority');
+    assert.equal($('#reviewNext').classList.contains('primary'),false,mode+' stable save priority');
     assert.equal($('#inspectorProject').hidden,false);assert.equal(JSON.stringify(c.P),before);
   }
 });
