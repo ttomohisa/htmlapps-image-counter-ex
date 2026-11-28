@@ -186,6 +186,14 @@ body:has(#startScreen:not([hidden]))>footer{width:min(760px,100%);padding-inline
 .workspace-tools .btn{min-height:40px;font-size:.85rem;white-space:normal}
 .workspace-tools #workspaceDetect{margin-right:auto;color:var(--accent);background:transparent;border-color:var(--line)}
 .workspace-tools #exportBtn{background:var(--accent);color:white;border-color:var(--accent)}
+.workspace-tools #workspaceDetect{background:var(--soft);border-color:var(--accent);font-weight:700}
+.workspace-tools #workspaceDetect:disabled{opacity:.55}
+#photoExampleLayer{position:absolute;inset:0;z-index:22;touch-action:none;cursor:crosshair}
+.viewer:has(#photoExampleLayer:not([hidden])) :is(.mode-guide,.canvas-cat-dock,.canvas-top-actions,.marker-pop,.image-memo-bar){display:none}
+.photo-example-tools,.photo-detection-result{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;border-top:1px solid var(--line);background:var(--surface);font-size:.83rem}
+.photo-example-tools p{margin:0;flex:1 1 16em}.photo-example-tools .btn,.photo-detection-result .btn{min-height:40px}
+.photo-detection-result{color:var(--text);background:var(--soft)}#photoDetectionSummary{font-weight:650;flex:1 1 10em}
+@media(max-width:900px){.photo-example-tools,.photo-detection-result{padding:4px 8px}.photo-example-tools p{flex-basis:100%}.photo-example-tools .btn,.photo-detection-result .btn{min-height:44px}}
 .workspace-tools:has(#reviewNext.primary) #exportBtn{background:var(--surface);color:var(--accent);border-color:var(--line)}
 .workspace-tools #mobileReviewNotice:not(:empty){bottom:100px}
 .workspace .inspector-head{padding:9px 6px}
@@ -301,13 +309,23 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       <button id="panMode" class="btn small pan-toggle" type="button" aria-pressed="false" data-i18n="panPhoto">写真を移動</button>
     </div><button id="cancelMarkerMove" class="btn small" type="button" data-i18n="cancel" hidden>キャンセル</button><div class="history-bar"><button id="undoBtn" aria-label="戻す" data-i18n-aria-label="undo" title="戻す" data-i18n-title="undo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M9 8 5 12l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h7.5a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="undo">戻す</span></button><button id="redoBtn" aria-label="やり直す" data-i18n-aria-label="redo" title="やり直す" data-i18n-title="redo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="m15 8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 12h-7.5a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="redo">やり直す</span></button></div>
     </div><p id="modeGuide" class="mode-guide" aria-live="polite"></p>
-    <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p><div class="workspace-context">
+    <div class="workspace-context">
 
 
 
     <div id="reviewToolbar" class="review-toolbar" hidden><div class="review-kind" role="group" aria-label="確認の選択方法" data-i18n-aria-label="reviewSelectionKind"><button id="reviewMultiple" class="btn small" type="button" aria-pressed="false" data-i18n="reviewMultiple">複数</button><button id="reviewRange" class="btn small" type="button" aria-pressed="false" data-i18n="reviewRange">範囲</button></div><span id="reviewSelectionCount" class="review-selection-count" role="status" aria-live="polite"></span><div class="review-selection-actions"><button id="reviewClear" class="btn small" type="button" data-i18n="reviewClearSelection" disabled>選択を解除</button><button id="reviewDelete" class="btn small danger" type="button" disabled></button></div><button id="finishSelection" class="btn small" type="button" data-i18n="finishSelection">数える画面に戻る</button><p id="reviewHint" class="review-hint"></p></div></div>
-    <div class="canvas-stage"><div id="canvasWrap" aria-describedby="modeGuide" class="canvas-wrap" data-mode="point" tabindex="0" aria-label="写真とマーカー" data-i18n-aria-label="reviewCanvas"><canvas id="canvas" class="canvas"></canvas><div id="canvasCatDock" class="canvas-cat-dock"><div id="canvasCategoryRow" class="canvas-cat-row" aria-label="カウントの種類"></div><button id="canvasManageCats" class="canvas-cat-add" type="button" aria-label="種類を追加・管理" title="種類を追加・管理">＋</button><button id="canvasDockToggle" class="canvas-cat-toggle" type="button" aria-expanded="true" aria-label="種類ドックを小さくする" title="種類ドックを小さくする"><svg viewBox="0 0 24 24" fill="none"><path d="m7 9 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="canvas-top-actions"><button id="canvasMemoBtn" class="btn small memo-toggle canvas-memo-btn" type="button" aria-expanded="false" aria-label="画像メモ" title="画像メモ"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v13H9l-4 3V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="memo-dot" aria-hidden="true"></span></button></div><div id="markerPop" class="marker-pop" hidden><button id="moveMarker" class="btn small" type="button" data-i18n="moveMarker">移動</button><select id="markerCat" aria-label="マーカーの種類" data-i18n-aria-label="markerType"></select><button id="reviewMarker" class="icon-btn review-icon" type="button" aria-label="要確認にする" data-i18n-aria-label="reviewMarker" aria-pressed="false" title="要確認にする" data-i18n-title="reviewMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4m0 1h10l-2 4 2 4H6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5h10" stroke="currentColor" stroke-width="1.9"/></svg></button><button id="deleteMarker" class="icon-btn danger-icon" type="button" aria-label="マーカーを削除" data-i18n-aria-label="deleteMarker" title="マーカーを削除" data-i18n-title="deleteMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="selectMoreMarkers" class="btn small" type="button" data-i18n="selectMoreMarkers">複数選択</button></div></div><div id="imageMemoBar" class="image-memo-bar" hidden><div id="memoDragHandle" class="memo-bar-head"><div class="memo-bar-copy"><span class="memo-drag-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="7" r="1.4"/><circle cx="16" cy="7" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg></span><strong data-i18n="imageMemo">画像メモ</strong><span data-i18n="memoAutoSave">入力内容は自動保存されます</span></div><button id="memoClose" class="icon-btn" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><textarea id="imageNote" class="textarea" maxlength="2000" data-i18n-placeholder="memoPlaceholder" placeholder="棚番号、確認事項など"></textarea></div></div>
-    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動検出の見本を登録</button><button id="reviewNext" class="btn small" type="button" data-i18n="reviewNext">確認完了して次へ</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
+    <div class="canvas-stage"><div id="canvasWrap" aria-describedby="modeGuide" class="canvas-wrap" data-mode="point" tabindex="0" aria-label="写真とマーカー" data-i18n-aria-label="reviewCanvas"><canvas id="canvas" class="canvas"></canvas><div id="photoExampleLayer" role="group" aria-labelledby="photoExampleHint" tabindex="-1" hidden></div><div id="canvasCatDock" class="canvas-cat-dock"><div id="canvasCategoryRow" class="canvas-cat-row" aria-label="カウントの種類"></div><button id="canvasManageCats" class="canvas-cat-add" type="button" aria-label="種類を追加・管理" title="種類を追加・管理">＋</button><button id="canvasDockToggle" class="canvas-cat-toggle" type="button" aria-expanded="true" aria-label="種類ドックを小さくする" title="種類ドックを小さくする"><svg viewBox="0 0 24 24" fill="none"><path d="m7 9 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="canvas-top-actions"><button id="canvasMemoBtn" class="btn small memo-toggle canvas-memo-btn" type="button" aria-expanded="false" aria-label="画像メモ" title="画像メモ"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v13H9l-4 3V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="memo-dot" aria-hidden="true"></span></button></div><div id="markerPop" class="marker-pop" hidden><button id="moveMarker" class="btn small" type="button" data-i18n="moveMarker">移動</button><select id="markerCat" aria-label="マーカーの種類" data-i18n-aria-label="markerType"></select><button id="reviewMarker" class="icon-btn review-icon" type="button" aria-label="要確認にする" data-i18n-aria-label="reviewMarker" aria-pressed="false" title="要確認にする" data-i18n-title="reviewMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4m0 1h10l-2 4 2 4H6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5h10" stroke="currentColor" stroke-width="1.9"/></svg></button><button id="deleteMarker" class="icon-btn danger-icon" type="button" aria-label="マーカーを削除" data-i18n-aria-label="deleteMarker" title="マーカーを削除" data-i18n-title="deleteMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="selectMoreMarkers" class="btn small" type="button" data-i18n="selectMoreMarkers">複数選択</button></div></div><div id="imageMemoBar" class="image-memo-bar" hidden><div id="memoDragHandle" class="memo-bar-head"><div class="memo-bar-copy"><span class="memo-drag-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="7" r="1.4"/><circle cx="16" cy="7" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg></span><strong data-i18n="imageMemo">画像メモ</strong><span data-i18n="memoAutoSave">入力内容は自動保存されます</span></div><button id="memoClose" class="icon-btn" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><textarea id="imageNote" class="textarea" maxlength="2000" data-i18n-placeholder="memoPlaceholder" placeholder="棚番号、確認事項など"></textarea></div></div>
+    <div id="photoExampleTools" class="photo-example-tools" hidden>
+      <p id="photoExampleHint" role="status"></p>
+      <button id="photoExampleEdit" class="btn small" type="button" data-i18n="photoExampleEdit">枠を編集・数値で指定</button>
+      <button id="photoExampleCancel" class="btn small" type="button" data-i18n="cancel">キャンセル</button>
+    </div>
+    <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
+    <div id="photoDetectionResult" class="photo-detection-result" hidden>
+      <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
+    </div>
+    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="reviewNext" class="btn small" type="button" data-i18n="reviewNext">確認完了して次へ</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
     <div class="viewer-foot"><div id="nowCountingBar" class="now-counting"><span id="nowDot" class="now-dot"></span><div class="now-copy"><small data-i18n="nowCounting">今数えているもの</small><strong id="nowName">—</strong></div><div id="nowCount" class="now-number">0<small data-i18n="items">個</small></div></div><div id="categoryRow" class="category-row"></div><div class="category-hint"><span data-i18n="catHint">種類を1タップで切り替え。PCでは数字キー1〜9でも切り替えられます。</span><button id="manageCatsInline" type="button" data-i18n="manageTypes">種類を管理</button></div></div>
   </div>
 
@@ -385,7 +403,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 <h3 data-i18n="helpQuickTitle">まずは3ステップ</h3>
 <ol class="help-list">
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
-<li data-i18n="helpQuickCount">「枠で囲む」は対象をドラッグして数えます。自動で探すときは「自動検出の見本を登録」で対象を囲み、「保存して検出」を押します。</li>
+<li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。次回は同じ種類の見本を使います。</li>
 <li data-i18n="helpQuickFinish">結果を確認・修正し、「確認完了して次へ」で進みます。「保存」で作業をHTMLに保存できます。</li>
 </ol>
 </section>
@@ -538,6 +556,20 @@ Object.assign(I18N.en,{
   reviewSelectionKind:'Selection method',reviewMultiple:'Tap',reviewRange:'Range',guideReview:'Tap markers or drag a range to select them.',
   moveMarkerHint:'Tap the new position. For a precise move, use arrow keys and press Enter to finish.',
   helpReviewDetails:'Tap a number to move it, change its type, flag it for review or delete it. You can also drag marks and resize boxes from their corners. Choose Select more to tap other marks or drag a Range, then delete the selection together. With the photo focused, use Up or Down to select a mark and Enter to reach its actions.'
+});
+Object.assign(I18N.ja,{
+  photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
+  photoExampleHint:'「{type}」を写真の上で1つずつ囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
+  photoResult:'{added}個追加・合計{total}個',photoTotalResult:'合計{total}個',photoDuplicates:'重複 {count}個',
+  photoUndoDetection:'検出を取り消す',photoUndoBatch:'{count}枚の検出を取り消す',
+  helpQuickCount:'手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。次回は同じ種類の見本を使います。'
+});
+Object.assign(I18N.en,{
+  photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
+  photoExampleHint:'Draw a box around each example of “{type}” on the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
+  photoResult:'{added} added · {total} total',photoTotalResult:'{total} total',photoDuplicates:'Duplicates: {count}',
+  photoUndoDetection:'Undo detection',photoUndoBatch:'Undo detection on {count} photos',
+  helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. Future runs reuse the examples for that type.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a,b] of Object.entries(p))s=s.replaceAll('{'+a+'}',String(b));return s}
@@ -874,7 +906,7 @@ function restoreLight(s){if(!P||!s)return;cancelMarkerInteraction();pointers.cle
 function pushHistory(){const s=cloneLight();if(!s)return;history.push(s);if(history.length>60)history.shift();future=[];updateHistoryButtons()}
 function undo(){if(!history.length)return;future.push(cloneLight());restoreLight(history.pop());updateHistoryButtons()}function redo(){if(!future.length)return;history.push(cloneLight());restoreLight(future.pop());updateHistoryButtons()}function updateHistoryButtons(){['#undoBtn','#mobUndo'].forEach(s=>$(s)&&($(s).disabled=!history.length));['#redoBtn','#mobRedo'].forEach(s=>$(s)&&($(s).disabled=!future.length))}
 function markActiveIncomplete(){const im=activeImage();if(im?.completed)im.completed=false}
-function touch(save=true){if(!P)return;P.updatedAt=Date.now();if(save)scheduleSave();renderStorageSoon()}
+function touch(save=true){if(!P)return;if(typeof retirePhotoResult==='function')retirePhotoResult();P.updatedAt=Date.now();if(save)scheduleSave();renderStorageSoon()}
 function dataUrlBytes(s=''){const comma=s.indexOf(',');return comma<0?0:Math.ceil((s.length-comma-1)*.75)}function fmtBytes(n){if(!Number.isFinite(n)||n<0)return'—';if(n<1024)return n+' B';if(n<1024*1024)return(n/1024).toFixed(1)+' KB';return(n/1024/1024).toFixed(n<10*1024*1024?1:0)+' MB'}function projectBytes(){if(!P)return 0;let n=0;for(const im of P.images)n+=dataUrlBytes(im.dataUrl)+JSON.stringify({m:im.markers,n:im.note,a:im.adjustments}).length*2;return n+JSON.stringify({c:P.categories,s:P.settings,t:P.title}).length*2}
 let storageRenderTimer=null;function renderStorageSoon(){clearTimeout(storageRenderTimer);storageRenderTimer=setTimeout(renderStorage,50)}async function renderStorage(){if(!P)return;const currentBytes=fmtBytes(projectBytes());$('#projectBytes').textContent=currentBytes;$('#workSummaryBytes').textContent=currentBytes;$('#draftBytes').textContent=lastDraftBytes?fmtBytes(lastDraftBytes):'—';$('#draftCompressionState').textContent=P.settings.draftCompression.enabled?t('compressed'):t('useOriginal');$('#draftCompress').checked=P.settings.draftCompression.enabled;$('#draftQuality').value=Math.round(P.settings.draftCompression.quality*100);$('#draftQualityOut').textContent=Math.round(P.settings.draftCompression.quality*100)+'%';try{const e=await navigator.storage?.estimate?.();if(e?.quota)$('#storageAvailable').textContent=fmtBytes(Math.max(0,e.quota-(e.usage||0)))}catch{}}
 function scheduleSave(){clearTimeout(saveTimer);const token=++saveToken;updateDraftStatus('saving');saveTimer=setTimeout(()=>{saveTimer=null;saveDraft(token)},650)}
@@ -981,7 +1013,7 @@ function imageReviewCount(im){return im?.markers?.reduce((n,m)=>n+(m.needsReview
 function photoStatus(im){return imageHasPendingReview(im)?'review':im?.completed?'complete':im?.markers?.length||im?.detectionChecks?.length?'working':'undetected'}
 function drawReviewBadge(x,y,scale=1){const r=Math.max(7,9*scale);ctx.save();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#f0b84d';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,2*scale);ctx.stroke();ctx.fillStyle='#4f3505';ctx.font=`900 ${Math.max(9,10*scale)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',x,y+.4);ctx.restore()}function drawMarker(m,numbers){const im=activeImage(),cat=P.categories.find(c=>c.id===m.categoryId);if(!cat||!cat.visible||!P.settings.markersVisible)return;const n=numbers?numbers.get(m.id):categoryNumber(im,m),sel=mode!=='review'&&m.id===selectedMarkerId,last=m.id===lastMarkerId&&Date.now()-lastMarkerAt<1400;ctx.save();ctx.globalAlpha=P.settings.opacity;ctx.strokeStyle=cat.color;ctx.fillStyle=cat.color;ctx.lineWidth=3;if(m.shape==='rect'){const r=markerRectScreen(m);ctx.fillStyle=cat.color+'22';ctx.strokeStyle=cat.color;ctx.fillRect(r.left,r.top,r.right-r.left,r.bottom-r.top);ctx.strokeRect(r.left+1.5,r.top+1.5,r.right-r.left-3,r.bottom-r.top-3);const bx=r.left+8,by=r.top+8;ctx.globalAlpha=1;ctx.beginPath();ctx.arc(bx,by,Math.max(10,P.settings.markerSize*.42),0,Math.PI*2);ctx.fillStyle=cat.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();if(P.settings.numbersVisible){ctx.fillStyle='#fff';ctx.font=`800 ${Math.max(10,P.settings.markerSize*.38)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),bx,by)}if(sel){ctx.setLineDash([5,4]);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.strokeRect(r.left-3,r.top-3,r.right-r.left+6,r.bottom-r.top+6);ctx.setLineDash([]);for(const h of r.points){ctx.fillStyle='#fff';ctx.strokeStyle=cat.color;ctx.lineWidth=2;ctx.fillRect(h.p.x-6,h.p.y-6,12,12);ctx.strokeRect(h.p.x-6,h.p.y-6,12,12)}}if(last){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.setLineDash([]);ctx.strokeRect(r.left-6,r.top-6,r.right-r.left+12,r.bottom-r.top+12)}if(m.needsReview)drawReviewBadge(r.right-4,r.top+4,.9)}else{const p=originalToScreen(m.x,m.y),r=P.settings.markerSize/2;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();if(P.settings.numbersVisible){ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font=`800 ${Math.max(10,P.settings.markerSize*.42)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),p.x,p.y)}if(sel){ctx.strokeStyle=cat.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,r+5,0,Math.PI*2);ctx.stroke()}if(last){ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,r+9,0,Math.PI*2);ctx.stroke()}if(m.needsReview)drawReviewBadge(p.x+r*.72,p.y-r*.72,.9)}ctx.restore()}
 function drawDraftRect(){if(!draftRect)return;const a=originalToScreen(draftRect.x1,draftRect.y1),b=originalToScreen(draftRect.x2,draftRect.y2),cat=activeCategory();ctx.save();ctx.strokeStyle=cat?.color||'#16624f';ctx.fillStyle=(cat?.color||'#16624f')+'20';ctx.lineWidth=2;ctx.setLineDash([7,5]);const l=Math.min(a.x,b.x),r=Math.max(a.x,b.x),tt=Math.min(a.y,b.y),bb=Math.max(a.y,b.y);ctx.fillRect(l,tt,r-l,bb-tt);ctx.strokeRect(l,tt,r-l,bb-tt);ctx.restore()}
-function renderCanvas(){if(!P||!activeImage())return;const c=canvasCssSize(),d=Math.min(devicePixelRatio||1,2);ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,c.w,c.h);drawBaseImage();drawGuide();const sorted=[...activeImage().markers].sort((a,b)=>(a.order||0)-(b.order||0)),numbers=markerNumbers(sorted);for(const m of sorted)drawMarker(m,numbers);drawDraftRect();drawReviewSelection();positionMarkerPop();if(lastMarkerId&&Date.now()-lastMarkerAt<1450&&!renderCanvas.pending){renderCanvas.pending=true;requestAnimationFrame(()=>{renderCanvas.pending=false;renderCanvas()})}}
+function renderCanvas(){if(!P||!activeImage())return;const c=canvasCssSize(),d=Math.min(devicePixelRatio||1,2);ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,c.w,c.h);drawBaseImage();drawGuide();const sorted=[...activeImage().markers].sort((a,b)=>(a.order||0)-(b.order||0)),numbers=markerNumbers(sorted);for(const m of sorted)drawMarker(m,numbers);drawDraftRect();drawReviewSelection();drawPhotoExamples();positionMarkerPop();if(lastMarkerId&&Date.now()-lastMarkerAt<1450&&!renderCanvas.pending){renderCanvas.pending=true;requestAnimationFrame(()=>{renderCanvas.pending=false;renderCanvas()})}}
 function hitMarker(x,y){if(!P.settings.markersVisible)return null;const im=activeImage(),markers=[...im.markers].sort((a,b)=>(b.order||0)-(a.order||0));for(const m of markers){const cat=P.categories.find(c=>c.id===m.categoryId);if(!cat?.visible)continue;if(m.shape==='rect'){const r=markerRectScreen(m);if(x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8)return m}else{const p=originalToScreen(m.x,m.y),rr=Math.max(18,P.settings.markerSize*.65);if(Math.hypot(x-p.x,y-p.y)<=rr)return m}}return null}
 function hitRectHandle(x,y,m){if(!m||m.shape!=='rect')return null;const r=markerRectScreen(m);for(const h of r.points)if(Math.abs(x-h.p.x)<=12&&Math.abs(y-h.p.y)<=12)return h.key;return null}
 function positionMarkerPop(){
@@ -1240,6 +1272,7 @@ $('#restoreDraft').onclick=async()=>{const offer=restoreOffer;if(!offer)return;t
 document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addFiles(fs,{newProjectIfEmpty:!P})}});document.addEventListener('paste',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const fs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(fs.length)addFiles(fs,{newProjectIfEmpty:!P})});// EDITOR:KEYBOARD:BEGIN
 function editorKeydown(e){
   const focused=document.activeElement;
+  if(typeof photoDraftCurrent==='function'&&photoDraftCurrent()&&!document.querySelector('dialog[open]')){if(e.key==='Escape'){e.preventDefault();$('#photoExampleCancel').click()}return}
   if(!P||quickDetectionBusy()||$('#workspace')?.inert||document.querySelector('dialog[open]')||focused?.isContentEditable||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(focused?.tagName))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
@@ -1284,11 +1317,12 @@ function autoSyncOwner(){
   if((autoState.referenceEdit&&autoState.referenceEdit.reference!==autoCurrentReference())||(autoState.replaceReference&&autoState.replaceReference!==autoCurrentReference())){$('#autoDlg').close();return}
   renderAutoControls();renderAutoPreview();
 }
-async function openAutoDetection(){
+async function openAutoDetection(initialExamples=[]){
   if((typeof quickDetectionBusy==='function'&&quickDetectionBusy())||(typeof quickImportsBusy==='function'&&quickImportsBusy()))return;
   const im=activeImage();if(!im)return;
   cancelMarkerInteraction();pointers.clear();gesture=null;selectedMarkerId=null;renderAll();
   autoStopJob();autoState.owner={project:P,imageId:im.id,dataUrl:im.dataUrl,categoryId:activeCategoryId};autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView();autoResetResults();
+  if(Array.isArray(initialExamples)&&!autoCurrentReference())autoState.examples=initialExamples.slice();
   $('#autoDlg').showModal();autoStatus('autoReady');
   if(autoCurrentReference()){await editAutoReference();return}
   if(!imageCache.has(im.id)){
@@ -1467,10 +1501,11 @@ async function editAutoReference(){
 function cancelAutoReferenceEdit(){
   autoState.referenceEdit=null;autoState.replaceReference=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();renderAll();
 }
-function autoReferenceFailure(error){
+function referenceErrorKey(error){
   const key=error?.message;
-  autoStatus(key==='autoSmallExample'?key:['image','invalidImage','autoInvalidImage'].includes(key)?'autoInvalidImage':key==='invalidProject'?'autoReferenceProjectError':'autoReferenceError','error');
+  return key==='autoSmallExample'?key:['image','invalidImage','autoInvalidImage'].includes(key)?'autoInvalidImage':key==='invalidProject'?'autoReferenceProjectError':'autoReferenceError';
 }
+function autoReferenceFailure(error){autoStatus(referenceErrorKey(error),'error')}
 function saveAutoReferenceEdit(){
   const edit=autoState.referenceEdit;if(!edit?.image||autoState.busy||!autoOwnerCurrent(edit.owner)||autoCurrentReference()!==edit.reference||!autoState.examples.length)return false;
   try{
@@ -1481,18 +1516,21 @@ function saveAutoReferenceEdit(){
     pushHistory();cat.detectionReference=ref;autoState.referenceEdit=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();touch();renderAll();Toast.show(t('autoEditSaved'),t('undo'),undo);return true;
   }catch(error){autoReferenceFailure(error);return false}
 }
+function savePhotoReference(boxes){
+  const im=activeImage(),image=imageCache.get(im.id);if(!image)throw new Error('image');
+  const m=autoLetterbox(image.naturalWidth,image.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;
+  const x=c.getContext('2d');x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,640,640);x.drawImage(image,m.padX,m.padY,m.w,m.h);
+  // Immutable independent snapshot: history can safely share it, even after the source photo is removed.
+  const examples=boxes.map(b=>Object.freeze({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
+  const ref=Object.freeze({version:1,sourceName:im.name,dataUrl:c.toDataURL('image/png'),examples:Object.freeze(examples)});
+  validateDetectionReference(ref);if(!autoPromptMask(examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
+  const cat=activeCategory();validateProject({...P,categories:P.categories.map(c=>c===cat?{...c,detectionReference:ref}:c)});
+  pushHistory();cat.detectionReference=ref;touch();
+}
 function pinAutoExamples(){
   if(autoState.busy||!autoOwnerCurrent(autoState.owner)||(autoCurrentReference()&&autoState.replaceReference!==autoCurrentReference())||!autoState.examples.length)return false;
   try{
-    const im=activeImage(),image=imageCache.get(im.id);if(!image)throw new Error('image');
-    const m=autoLetterbox(image.naturalWidth,image.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;
-    const x=c.getContext('2d');x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,640,640);x.drawImage(image,m.padX,m.padY,m.w,m.h);
-    // Immutable independent snapshot: history can safely share it, even after the source photo is removed.
-    const examples=autoState.examples.map(b=>Object.freeze({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
-    const ref=Object.freeze({version:1,sourceName:im.name,dataUrl:c.toDataURL('image/png'),examples:Object.freeze(examples)});
-    validateDetectionReference(ref);if(!autoPromptMask(examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
-    const cat=activeCategory();validateProject({...P,categories:P.categories.map(c=>c===cat?{...c,detectionReference:ref}:c)});
-    pushHistory();cat.detectionReference=ref;autoState.replaceReference=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();touch();renderAll();Toast.show(t('autoPinned'),t('undo'),undo);return true;
+    savePhotoReference(autoState.examples);autoState.replaceReference=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();renderAll();Toast.show(t('autoPinned'),t('undo'),undo);return true;
   }catch(error){console.error(error);autoReferenceFailure(error);return false}
 }
 // Saving is the only commit point; closing or replacing the draft never changes the saved reference.
@@ -1665,7 +1703,7 @@ function quickCommitResult(run,im,candidates){
   const retained=run.mode==='replace'?im.markers.filter(m=>!(m.shape==='rect'&&m.categoryId===run.category.id&&m.autoReplaceable===true&&m.needsReview===false&&detectionRegionContains(im.detectionRegion,m))):im.markers;
   const removed=im.markers.length-retained.length,result=autoFilter(candidates,retained,im.detectionRegion);
   // The editor is locked during the run: one shared history entry covers all completed photos.
-  if(!run.historyStarted){pushHistory();run.historyStarted=true}
+  if(!run.historyStarted){pushHistory();run.historyEntry=history.at(-1);run.historyStarted=true}
   let order=nextOrder(im);const now=Date.now();
   im.markers=[...retained];
   for(const b of result.accepted)im.markers.push({id:id(),shape:'rect',categoryId:run.category.id,x:b.x,y:b.y,w:Math.min(b.w,1-b.x),h:Math.min(b.h,1-b.y),order:order++,createdAt:now,needsReview:false,autoReplaceable:true});
@@ -1761,7 +1799,7 @@ function focusMobileReviewTarget(opener){
   const target=workspaceVisible(opener)&&!opener.disabled?opener:workspaceVisible(inspectorTarget)?inspectorTarget:workspaceVisible($('#mobileReviewToggle'))?$('#mobileReviewToggle'):$('#canvasWrap');
   if(!target?.disabled)target?.focus();
 }
-function cancelWorkspaceGesture(){cancelMarkerInteraction();pointers.clear();gesture=null}
+function cancelWorkspaceGesture(){if(typeof quickState!=='undefined'&&quickState.exampleDraft)quickState.exampleDraft.drag=null;cancelMarkerInteraction();pointers.clear();gesture=null}
 function workspaceGuard(){return !quickDetectionBusy()&&!(typeof quickImportsBusy==='function'&&quickImportsBusy())&&!$('#workspace').inert&&!document.querySelector('dialog[open]')}
 function repairWorkspaceFocus(focused){if(focused&&focused!==document.body&&!document.querySelector('dialog[open]')&&!workspaceVisible(focused)&&(document.activeElement===focused||document.activeElement===document.body))focusMobileReviewTarget(null)}
 function renderWorkspaceShell(){
@@ -1804,7 +1842,7 @@ for(const [index,panel] of ['photos','detection','project'].entries()){
  const tab=$('#inspectorTab'+panel[0].toUpperCase()+panel.slice(1));tab.onclick=()=>setWorkspacePanel(panel);
  tab.onkeydown=event=>{const keys=['ArrowLeft','ArrowRight','Home','End'];if(!keys.includes(event.key)||!workspaceGuard())return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?2:(index+(event.key==='ArrowRight'?1:2))%3;const name=['photos','detection','project'][next];setWorkspacePanel(name);$('#inspectorTab'+name[0].toUpperCase()+name.slice(1)).focus()};
 }
-$('#workspaceDetect').onclick=()=>{if(workspaceGuard()&&!$('#quickCurrent').disabled)$('#quickCurrent').click()};
+$('#workspaceDetect').onclick=()=>{if(workspaceGuard()&&!$('#workspaceDetect').disabled)return countFromPhoto()};
 $('#mobPrev').onclick=()=>{const target=photoFilterTarget(-1);return target?navigateFilteredPhoto(target.id):false};
 $('#mobNext').onclick=()=>{const target=photoFilterTarget(1);return target?navigateFilteredPhoto(target.id):false};
 $('#mobReviewNext').onclick=event=>reviewAndNext(event);
@@ -1817,6 +1855,108 @@ for(const selector of ['#autoDlg','#detectionRegionDlg','#typesDlg','#exportDlg'
 const quickState={run:null,report:null};
 function quickDetectionBusy(){return !!quickState.run}
 function quickImportsBusy(){return typeof addFiles==='function'&&addFiles.pending>0}
+// Photo examples are transient, in original-image coordinates, until Detect saves the reference.
+function photoDraftCurrent(){
+  const d=quickState.exampleDraft;
+  return !!d&&d.project===P&&d.image===activeImage()&&d.image.dataUrl===d.source&&d.category===activeCategory()&&d.mode===mode&&!autoCurrentReference();
+}
+function retirePhotoResult(){
+  if(!quickState.report||quickState.run)return;
+  quickState.report.photoDismissed=true;
+  $('#photoDetectionResult').hidden=true;
+}
+function cancelPhotoExamples(){
+  quickState.exampleDraft=null;renderQuickDetection();renderCanvas();
+}
+function countFromPhoto(){
+  if(!workspaceGuard()||!activeImage())return;
+  if(autoCurrentReference())return startQuickDetection(false,'#workspaceDetect');
+  if(photoDraftCurrent()){
+    const draft=quickState.exampleDraft;if(!draft.boxes.length)return;
+    try{savePhotoReference(draft.boxes)}
+    catch(error){draft.error=referenceErrorKey(error);renderQuickDetection();return}
+    cancelPhotoExamples();return startQuickDetection(false,'#workspaceDetect');
+  }
+  cancelWorkspaceGesture();retirePhotoResult();selectedMarkerId=null;
+  quickState.exampleDraft={project:P,image:activeImage(),source:activeImage().dataUrl,category:activeCategory(),mode,boxes:[],pointers:new Set(),drag:null,error:null};
+  renderQuickDetection();renderCanvas();$('#photoExampleLayer').focus({preventScroll:true});
+}
+function renderPhotoDetection(run,report,currentReason){
+  if(quickState.exampleDraft&&(!photoDraftCurrent()||run||quickImportsBusy()))quickState.exampleDraft=null;
+  const d=quickState.exampleDraft;
+  $('#photoExampleTools').hidden=$('#photoExampleLayer').hidden=!d;
+  $('#workspaceDetect').disabled=$('#quickCurrent').disabled||!!d&&!d.boxes.length;
+  $('#workspaceDetect').textContent=t(d?'autoRun':'photoAutoCount');
+  if(d){
+    const hint=t(d.error||(d.boxes.length?'photoExampleReady':'photoExampleHint'),{type:d.category.name,count:d.boxes.length});
+    if($('#photoExampleHint').textContent!==hint)$('#photoExampleHint').textContent=hint;
+  }
+  const im=activeImage(),panel=$('#photoDetectionResult'),action=$('#photoDetectionUndo');
+  const show=!run&&!d&&report&&!report.photoDismissed&&report.project===P&&report.category===activeCategory()&&report.targets.includes(im)&&report.sources.some(s=>s.image===im&&s.dataUrl===im.dataUrl);
+  panel.hidden=!show;action.hidden=true;if(!show)return;
+  const row=report.rows.find(r=>r.imageId===im.id),parts=[];
+  if(report.setupError)parts.push(t(report.setupError));
+  else if(report.phase!=='done'&&!(report.phase==='error'&&row?.error))parts.push(t('quickState_'+report.phase));
+  if(row?.error)parts.push(t(row.error));
+  parts.push(row&&!row.error?t('photoResult',{added:row.added,total:im.markers.length}):t('photoTotalResult',{total:im.markers.length}));
+  if(row?.duplicates)parts.push(t('photoDuplicates',{count:row.duplicates}));
+  if(row?.removed)parts.push(t('quickRemoved',{count:row.removed}));
+  if(row?.truncated)parts.push(t('autoTruncated',{count:row.truncated}));
+  const summary=parts.join(' · ');
+  if($('#photoDetectionSummary').textContent!==summary)$('#photoDetectionSummary').textContent=summary;
+  const completed=report.rows.filter(r=>!r.error).length;
+  action.textContent=t(completed>1?'photoUndoBatch':'photoUndoDetection',{count:completed});
+  action.hidden=!report.historyEntry||history.at(-1)!==report.historyEntry||!!currentReason;
+  action.onclick=()=>{
+    if(!workspaceGuard()||report!==quickState.report||report.photoDismissed||activeImage()!==im||!report.historyEntry||history.at(-1)!==report.historyEntry)return;
+    undo();$('#workspaceDetect').focus();
+  };
+}
+function drawPhotoExamples(){
+  if(!photoDraftCurrent())return;
+  const {boxes,drag}=quickState.exampleDraft;
+  ctx.save();ctx.lineWidth=2;ctx.font='bold 13px sans-serif';
+  for(const [i,box] of (drag?.box?[...boxes,drag.box]:boxes).entries()){
+    const {left,right,top,bottom}=markerRectScreen(box),label=t('autoExampleShort',{count:i+1});
+    ctx.setLineDash(i===boxes.length?[5,3]:[]);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(left,top,right-left,bottom-top);
+    ctx.strokeStyle='#805000';ctx.lineWidth=2;ctx.strokeRect(left,top,right-left,bottom-top);ctx.fillStyle='#805000';
+    const y=Math.max(0,top-19);ctx.fillRect(left,y,ctx.measureText(label).width+8,19);ctx.fillStyle='#fff';ctx.fillText(label,left+4,y+14);
+  }
+  ctx.restore();
+}
+// Capture the layout at pointer-down. A resize, rotation or zoom must not turn a stale release into a box.
+function photoDragBox(drag,e){
+  const l=layout(),a=drag.layout;
+  if(!l||['ox','oy','dw','dh','rot'].some(key=>l[key]!==a[key]))return null;
+  const p=screenPoint(e),q=screenToOriginal(p.x,p.y);if(!q)return null;
+  return {x:Math.min(q.x,drag.start.x),y:Math.min(q.y,drag.start.y),w:Math.abs(q.x-drag.start.x),h:Math.abs(q.y-drag.start.y)};
+}
+const photoLayer=$('#photoExampleLayer');
+photoLayer.addEventListener('pointerdown',e=>{
+  e.stopPropagation();if(!photoDraftCurrent()||e.button!==0)return;e.preventDefault();
+  const d=quickState.exampleDraft;d.pointers.add(e.pointerId);photoLayer.setPointerCapture(e.pointerId);
+  if(d.pointers.size>1||!e.isPrimary){d.drag=null;renderCanvas();return}
+  const p=screenPoint(e),start=screenToOriginal(p.x,p.y,false);
+  d.drag=start?{id:e.pointerId,start,layout:layout(),box:null}:null;
+});
+photoLayer.addEventListener('pointermove',e=>{
+  e.stopPropagation();const d=quickState.exampleDraft;if(!d?.drag||d.drag.id!==e.pointerId)return;
+  d.drag.box=photoDragBox(d.drag,e);if(!d.drag.box)d.drag=null;renderCanvas();
+});
+function endPhotoExample(e,commit){
+  e.stopPropagation();const d=quickState.exampleDraft;
+  if(!d?.pointers.delete(e.pointerId))return;
+  if(commit&&photoDraftCurrent()&&d.drag?.id===e.pointerId){
+    const box=photoDragBox(d.drag,e);
+    if(box){if(d.boxes.length<20&&autoValidRect(box)){d.boxes.push(box);d.error=null}else d.error='autoSmallExample'}
+  }
+  d.drag=null;if(photoLayer.hasPointerCapture?.(e.pointerId))photoLayer.releasePointerCapture(e.pointerId);
+  renderQuickDetection();renderCanvas();
+}
+photoLayer.addEventListener('pointerup',e=>endPhotoExample(e,true));
+for(const type of ['pointercancel','lostpointercapture'])photoLayer.addEventListener(type,e=>endPhotoExample(e,false));
+$('#photoExampleCancel').onclick=()=>{cancelPhotoExamples();$('#workspaceDetect').focus()};
+$('#photoExampleEdit').onclick=()=>{if(!photoDraftCurrent()||!workspaceGuard())return;const boxes=quickState.exampleDraft.boxes;cancelPhotoExamples();return openAutoDetection(boxes)};
 function quickSync(){
   if(quickState.run&&!quickRunCurrent(quickState.run)){finishQuickDetection(quickState.run,'changed');return}
   if(quickState.report?.project!==P)quickState.report=null;
@@ -1837,9 +1977,9 @@ function renderQuickDetection(){
   const ready=ref?t('quickReference',{type:category.name,count:ref.examples.length}):'';
   $('#quickReferenceHint').textContent=reason||ready;$('#quickReferenceHint').dataset.blocked=String(!!reason);
   // Import completion must update both launchers without waiting for a full workspace render.
-  $('#workspaceDetect').disabled=$('#quickCurrent').disabled;
-  $('#workspaceDetect').textContent=$('#quickCurrent').textContent=t(ref?'quickCurrent':'quickSetup');
-  $('#workspaceDetect').title=$('#quickCurrent').title=currentReason||ready||t('quickNeedReference',{type:category?.name||''});$('#quickAll').title=reason||ready;$('#quickFiltered').title=reason||(!matches.length?t('quickNoMatches'):ready);
+  $('#quickCurrent').textContent=t(ref?'quickCurrent':'quickSetup');
+  renderPhotoDetection(run,quickState.report,currentReason);
+  $('#quickCurrent').title=currentReason||ready||t('quickNeedReference',{type:category?.name||''});$('#workspaceDetect').title=quickState.exampleDraft?$('#photoExampleHint').textContent:$('#quickCurrent').title;$('#quickAll').title=reason||ready;$('#quickFiltered').title=reason||(!matches.length?t('quickNoMatches'):ready);
   $('#workspaceDetectionHint').hidden=!currentReason;$('#workspaceDetectionHint').textContent=currentReason;
   $('#workspace').inert=busy;$('#mobileBar').inert=busy;$('#toast').inert=busy;
   const panel=$('#quickProgress');placeQuickProgress(panel,busy);panel.hidden=!report;if(!report)return;
@@ -1848,6 +1988,7 @@ function renderQuickDetection(){
   $('#quickProgressBar').max=report.targets.length;$('#quickProgressBar').value=report.rows.length;
   const errors=report.rows.filter(r=>r.error).length;
   $('#quickProgressText').textContent=busy?t('quickProgress',{index:report.index+1,total:report.targets.length,name:report.targets[report.index].name,count:report.added})+' '+t(report.phase==='processing'?'quickProcessing':'quickPreparing'):t('quickFinished',{state:t('quickState_'+report.phase),done:report.rows.length,total:report.targets.length,count:report.added,errors})+(report.mode==='replace'?' · '+t('quickRemoved',{count:report.removed||0}):'')+(Number.isFinite(report.elapsedMs)?' · '+t('quickElapsed',{seconds:(report.elapsedMs/1000).toFixed(1)}):'');
+  if(report.setupError)$('#quickProgressText').textContent=t(report.setupError);
   const root=$('#quickResults');root.textContent='';
   for(const row of report.rows){const li=document.createElement('li');li.textContent=row.name+' — '+(row.error?t(row.error):t('quickRow',{count:row.added,duplicates:row.duplicates})+(report.mode==='replace'?' · '+t('quickRemoved',{count:row.removed||0}):''))+(row.truncated?' '+t('autoTruncated',{count:row.truncated}):'');root.append(li)}
 }
@@ -1861,17 +2002,19 @@ function finishQuickDetection(run,phase){
   renderAll();
   if([$('#quickCancel'),$('#quickProgress'),document.body].includes(document.activeElement)){const opener=$(run.opener);if(typeof focusMobileReviewTarget==='function')focusMobileReviewTarget(opener);else opener?.focus()}
 }
-async function startQuickDetection(all=false){
+async function startQuickDetection(all=false,opener=null){
   if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||!autoCurrentReference())return;
   if(document.querySelector('dialog[open]:not(#adjustDlg)'))return;
   if($('#adjustDlg').open)$('#adjustDlg').close();
   const targets=all==='filtered'?[...matchingPhotos()]:all===true?[...P.images]:[activeImage()];if(!targets.length)return;
   const model=autoBuiltinModel,backend='wasm',precision='fp32';
-  if(!model?.size||model.size>256*1024*1024){Toast.show(t('autoInvalidModel'));return}
-  if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function'){Toast.show(t('autoUnsupported'));return}
+  const run={startedAt:Date.now(),project:P,category:activeCategory(),reference:autoCurrentReference(),model,backend,precision,mode:$('#quickMode').value==='replace'?'replace':'append',threshold:Number($('#autoThreshold').value),sources:P.images.map(image=>({image,dataUrl:image.dataUrl})),targets,rows:[],added:0,removed:0,index:0,historyStarted:false,phase:'loading-runtime',opener:opener||(all==='filtered'?'#quickFiltered':all===true?'#quickAll':'#quickCurrent')};
+  if(!model?.size||model.size>256*1024*1024)run.setupError='autoInvalidModel';
+  else if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')run.setupError='autoUnsupported';
+  quickState.run=run;quickState.report=null;
+  if(run.setupError){finishQuickDetection(run,'error');return}
   cancelMarkerInteraction();pointers.clear();gesture=null;resetReviewSelection();Toast.hide();
-  const run={startedAt:Date.now(),project:P,category:activeCategory(),reference:autoCurrentReference(),model,backend,precision,mode:$('#quickMode').value==='replace'?'replace':'append',threshold:Number($('#autoThreshold').value),sources:P.images.map(image=>({image,dataUrl:image.dataUrl})),targets,rows:[],added:0,removed:0,index:0,historyStarted:false,phase:'loading-runtime',opener:all==='filtered'?'#quickFiltered':all===true?'#quickAll':'#quickCurrent'};
-  quickState.run=run;quickState.report=null;renderAll();$('#quickProgress').focus();$('#quickProgress').scrollIntoView({block:'nearest'});
+  renderAll();$('#quickProgress').focus();$('#quickProgress').scrollIntoView({block:'nearest'});
   await quickProcessImages(run);
 }
 $('#quickMode').onchange=renderQuickDetection;$('#quickCurrent').onclick=()=>{if($('#quickCurrent').disabled)return;return autoCurrentReference()?startQuickDetection(false):openAutoDetection()};$('#quickAll').onclick=()=>startQuickDetection(true);$('#quickFiltered').onclick=()=>startQuickDetection('filtered');

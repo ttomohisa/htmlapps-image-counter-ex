@@ -134,14 +134,25 @@ def desktop(browser, path, label):
         # Reference uses normalized bounds around the upper-left brass nut of the
         # built-in sample; success does not require a particular detection count.
         page.locator("#workspaceDetect").click()
-        expect(page.locator("#autoDlg")).to_be_visible()
-        page.locator("#autoBoundsDetails summary").click()
-        for field, value in (("Left", "12"), ("Top", "7"), ("Right", "30"), ("Bottom", "32")):
-            page.locator("#auto" + field).fill(value)
-        page.locator("#autoAddBounds").click()
-        expect(page.locator("#autoSaveDetect")).to_be_enabled()
-        page.locator("#autoSaveDetect").click()
-        expect(page.locator("#autoDlg")).to_be_hidden()
+        layer = page.locator("#photoExampleLayer")
+        expect(layer).to_be_visible()
+        expect(page.locator("#workspaceDetect")).to_be_disabled()
+        # The production viewer fits the photo inside 96% of this stage.
+        frame = page.locator("#canvas").bounding_box()
+        image = page.locator("#practicePhoto").evaluate("(p) => [p.naturalWidth, p.naturalHeight]")
+        scale = min(frame["width"] / image[0], frame["height"] / image[1]) * .96
+        w, h = image[0] * scale, image[1] * scale
+        left, top = frame["x"] + (frame["width"] - w) / 2, frame["y"] + (frame["height"] - h) / 2
+        page.mouse.move(left + .12*w, top + .07*h)
+        page.mouse.down()
+        page.mouse.move(left + .30*w, top + .32*h, steps=5)
+        page.mouse.up()
+        expect(page.locator("#summaryTotal")).to_have_text("1")
+        expect(page.locator("#workspaceDetect")).to_be_enabled()
+        page.locator("#workspaceDetect").click()
+        expect(layer).to_be_hidden()
+        expect(page.locator("#photoDetectionSummary")).to_contain_text("added", timeout=180000)
+        expect(page.locator("#photoDetectionUndo")).to_be_visible()
         expect(page.locator("#quickProgressText")).to_contain_text(
             re.compile(r"Finished|Stopped on error|Cancelled|Work changed"), timeout=180000
         )
@@ -213,6 +224,25 @@ def narrow(browser, path, label, project, width):
         page.locator("#filesInput").set_input_files({"name": photo_name, "mimeType": im["dataUrl"].split(";", 1)[0][5:], "buffer": data})
         expect(page.locator("#workspace")).to_be_visible()
         expect(page.locator("#currentImageName")).to_have_text(photo_name)
+        page.locator("#workspaceDetect").tap()
+        layer = page.locator("#photoExampleLayer")
+        expect(layer).to_be_visible()
+        frame = layer.bounding_box()
+        touch = context.new_cdp_session(page)
+        for kind, u, v in (("touchStart", .45, .45), ("touchMove", .55, .55), ("touchEnd", 0, 0)):
+            points = [] if kind == "touchEnd" else [{"x": frame["x"]+frame["width"]*u, "y": frame["y"]+frame["height"]*v}]
+            touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+        touch.detach()
+        expect(page.locator("#workspaceDetect")).to_be_enabled()
+        expect(page.locator("#mobileCount")).to_have_text("0")
+        no_horizontal_overflow(page)
+        # The numeric editor is the keyboard-accessible path for this same draft.
+        page.locator("#photoExampleEdit").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#autoDlg")).to_be_visible()
+        expect(page.locator("#autoSaveDetect")).to_be_enabled()
+        page.locator("#autoCloseEditor").tap()
+        expect(page.locator("#autoDlg")).to_be_hidden()
         no_horizontal_overflow(page)
         page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")

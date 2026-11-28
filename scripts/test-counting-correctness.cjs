@@ -264,7 +264,7 @@ test('new edits while the database opens prevent the obsolete transaction and re
 });
 
 test('highlight animation has at most one pending redraw callback',()=>{
-  const frames=[],im={markers:[]},c={P:{},activeImage:()=>im,lastMarkerId:'new',lastMarkerAt:Date.now(),Date,devicePixelRatio:1,ctx:{setTransform(){},clearRect(){}},canvasCssSize:()=>({w:100,h:100}),drawBaseImage(){},drawGuide(){},drawMarker(){},drawDraftRect(){},drawReviewSelection(){},positionMarkerPop(){},requestAnimationFrame:fn=>frames.push(fn)};
+  const frames=[],im={markers:[]},c={P:{},activeImage:()=>im,lastMarkerId:'new',lastMarkerAt:Date.now(),Date,devicePixelRatio:1,ctx:{setTransform(){},clearRect(){}},canvasCssSize:()=>({w:100,h:100}),drawBaseImage(){},drawGuide(){},drawMarker(){},drawDraftRect(){},drawReviewSelection(){},drawPhotoExamples(){},positionMarkerPop(){},requestAnimationFrame:fn=>frames.push(fn)};
   vm.createContext(c);vm.runInContext(section('function markerNumbers(','function categoryNumber(')+section('function renderCanvas(','function hitMarker('),c);
   for(let i=0;i<100;i++)c.renderCanvas();assert.equal(frames.length,1);
   frames.shift()();assert.equal(frames.length,1);
