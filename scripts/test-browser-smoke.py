@@ -188,7 +188,7 @@ def desktop(browser, path, label):
         rows = page.locator("#quickResults").text_content()
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
-        expect(page.locator("#pointMode")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#countingMethod")).to_have_value("point")
         page.mouse.click(*sample_photo_point(page, .206, .795))
         expect(page.locator("#mobileCount")).to_have_text("9")
         expect(page.locator("#photoDetectionResult")).to_be_hidden()

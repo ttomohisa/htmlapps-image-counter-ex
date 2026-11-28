@@ -353,6 +353,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
     <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
     <div id="photoDetectionResult" class="photo-detection-result" hidden>
       <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
       <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
     </div>
     <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
@@ -589,14 +590,14 @@ Object.assign(I18N.en,{
 });
 Object.assign(I18N.ja,{
   photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
-  photoExampleHint:'「{type}」を写真の上で1つずつ囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
+  photoExampleHint:'写真上の「{type}」を1つ、輪郭に沿って囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
   photoResult:'{added}個追加・合計{total}個',photoTotalResult:'合計{total}個',photoDuplicates:'重複 {count}個',
   photoUndoDetection:'検出を取り消す',photoUndoBatch:'{count}枚の検出を取り消す',
   helpQuickCount:'手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。次回は同じ種類の見本を使います。'
 });
 Object.assign(I18N.en,{
   photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
-  photoExampleHint:'Draw a box around each example of “{type}” on the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
+  photoExampleHint:'Draw a box tightly around one “{type}” in the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
   photoResult:'{added} added · {total} total',photoTotalResult:'{total} total',photoDuplicates:'Duplicates: {count}',
   photoUndoDetection:'Undo detection',photoUndoBatch:'Undo detection on {count} photos',
   helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. Future runs reuse the examples for that type.'
@@ -1581,6 +1582,7 @@ $('#autoSave').onclick=()=>saveAutoExamples(false);$('#autoSaveDetect').onclick=
 $('#autoReplaceExamples').onclick=replaceAutoExamples;
 $('#autoCloseEditor').onclick=()=>$('#autoDlg').close();
 $('#autoOpen').onclick=openAutoDetection;
+$('#photoRetryExample').onclick=()=>openAutoDetection();
 $('#autoDlg').addEventListener('close',()=>{autoStopJob();autoResetResults();autoState.owner=null;autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView()});
 $('#autoDlg').addEventListener('cancel',()=>autoStopJob());
 $('#autoDlg').addEventListener('keydown',e=>e.stopPropagation());
@@ -1945,6 +1947,8 @@ function renderPhotoDetection(run,report,currentReason){
   const show=!run&&!d&&report&&!report.photoDismissed&&report.project===P&&report.category===activeCategory()&&report.targets.includes(im)&&report.sources.some(s=>s.image===im&&s.dataUrl===im.dataUrl);
   panel.hidden=!show;action.hidden=true;if(!show)return;
   const row=report.rows.find(r=>r.imageId===im.id),parts=[];
+  const noMatches=report.phase==='done'&&row?.added===0&&!row.error&&!row.duplicates&&!row.truncated;
+  $('#photoRetryExample').hidden=!noMatches||!!currentReason;
   if(report.setupError)parts.push(t(report.setupError));
   else if(report.phase!=='done'&&!(report.phase==='error'&&row?.error))parts.push(t('quickState_'+report.phase));
   if(row?.error)parts.push(t(row.error));

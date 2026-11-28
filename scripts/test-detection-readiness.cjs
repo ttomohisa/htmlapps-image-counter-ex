@@ -141,8 +141,17 @@ test('saved examples run from the photo in one click, and repeated runs report d
   assert.equal($('#photoDetectionUndo').hidden,false);assert.equal(c.quickState.report.opener,'#workspaceDetect');
   await $('#workspaceDetect').click();assert.equal(images[0].markers.length,1);
   assert.match($('#photoDetectionSummary').textContent,/0個追加・合計1個.*重複.*1/);
+  assert.equal($('#photoRetryExample').hidden,true);
   $('#photoDetectionUndo').onclick();assert.equal(images[0].markers.length,1);
   assert.equal($('#photoDetectionResult').hidden,true);
+});
+
+test('an empty run offers example editing beside the result',async()=>{
+  const {c,$}=fixture();vm.runInContext(context.workflow,c);
+  c.quickInferImage=async()=>({candidates:[]});
+  await $('#workspaceDetect').click();
+  assert.equal($('#photoDetectionSummary').textContent,'0個追加・合計0個');
+  assert.equal($('#photoRetryExample').hidden,false);
 });
 
 test('a detection-specific undo cannot overwrite later history or changes made without creating history',async()=>{
