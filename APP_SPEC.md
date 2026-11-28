@@ -6,12 +6,12 @@
 - **Version:** 2.0.1
 - **Repository:** `ttomohisa/htmlapps-image-counter-ex`
 - **Distribution:** `dist/index.html`, `dist/index.self-extract.html`, and the tracked readable alias `image-counter.html`
-- **Purpose:** Count objects in photos manually or with explicitly reviewed local detection candidates, without uploads.
+- **Purpose:** Count objects in photos manually or with local automatic detection, without uploads.
 - **Primary users:** People doing inventory, part counting, inspection, field surveys, photo-based checks, and any task where double-counting or losing the current position is a problem.
 
 ## 2. Product principles
 
-1. **Manual counting first.** All automatic-detection actions append unreviewed markers or replace eligible unreviewed automatic results through the same workflow. Every successfully processed photo requires human review, including zero-result runs, before photo completion.
+1. **Manual counting first.** Automatic detections enter the count immediately. Users can flag individual markers for later review.
 2. **Local-first.** Images, markers, notes, drafts, and exports stay in the browser. Runtime network access is blocked with `connect-src 'none'`.
 3. **Fast repetitive work.** Undo/Redo, category switching, current-category emphasis, and mobile controls must remain reachable while counting.
 4. **Editable source data, read-only sharing.** The main app edits projects. Exported viewer HTML is read-only, but can be imported back into the main app to resume editing.
@@ -68,7 +68,7 @@
 - Range selection is pending until release. Pointer cancellation, lost capture or a second pointer abandons the unfinished selection without changing the prior selection, marker data, completion, history, redo or autosave. Pinch/two-finger pan remains available; surviving and late events cannot commit an abandoned selection.
 - Selection is temporary UI state, scoped to the current project and photo. Clear or prune it on project/photo replacement, mode changes, marker/type hiding or removal, history restoration and detection transitions. Never let a selected ID from another photo, a hidden marker or a stale gesture be deleted.
 - Delete only the selected eligible markers in the current photo, in one history transaction and one autosave request. Set that photo's completion to false; preserve every other marker, photo and detection check. Provide immediate Undo without a confirmation dialog. Undo/Redo restores the entire deletion and completion change together. An empty or stale selection does not add history or discard redo.
-- Enter Review after a main-screen run with at least one successfully processed photo, including successful zero-result photos and a run stopped after partial success. Failed or cancelled work with no successful photo must not cause a stale transition in another project.
+- Keep the selected counting tool after detection. On phones reveal the photo when at least one result was committed. Failed or cancelled work with no successful photo must not cause a stale transition in another project.
 - Review mode, submode, selected IDs and range geometry are not stored in projects, drafts, viewer HTML or CSV. Schema, model assets, thresholds and detection algorithms remain unchanged.
 
 ### Types and visibility
@@ -102,11 +102,11 @@
 - Provide **Next incomplete** navigation.
 - Editing a completed image makes it in-progress again when count data or image correction changes.
 - Show project-wide total marker count, completed image count, needs-review marker count, per-type totals and the number of photos in each status.
-- An image with needs-review markers or an unreviewed detection check cannot be marked complete through the ordinary Complete button. Keep the review-marker count distinct from a pending zero-result detection check.
+- Manual review flags block ordinary photo completion until cleared. Detection alone does not create a flag or block completion.
 
 ### Photo-status filter
 
-- Place a native select labelled **写真の絞り込み / Filter photos** immediately above the thumbnail strip in the **Photos** inspector, with **All**, **Not started**, **In progress**, **Needs review** and **Complete** choices. Each option shows its photo count from the full project using the existing `photoStatus(image)` rules, including hidden/other-type review markers and pending zero-result detection checks.
+- Place a native select labelled **写真の絞り込み / Filter photos** immediately above the thumbnail strip in the **Photos** inspector, with **All**, **Not started**, **In progress**, **Needs review** and **Complete** choices. Each option shows its photo count from the full project using the existing `photoStatus(image)` rules, including review flags on hidden markers and other types.
 - Show the matching-photo count against the total and **すべて表示 / Show all** to reset to All. When no photos match, show **条件に合う写真がありません / No photos match** while keeping the filter and reset reachable.
 - Filtering changes the thumbnail list only; keep the current photo on the canvas even when it no longer matches, with an explicit notice. Filter changes, review/completion changes, edits and Undo/Redo must not automatically navigate away from that photo.
 - Previous/Next and Left/Right move only through matching photos in project order without wrapping. If the current photo is excluded, use the nearest matching photo before/after its project position. Disable a direction when no match exists there; both directions are unavailable for an empty result.
@@ -121,7 +121,7 @@
 - Each photo optionally stores one normalized `detectionRegion:{x,y,w,h}` rectangle in original-image coordinates; absence means full image. A target-photo editor supports drawing and numeric bounds, clearing to full image, Save and Cancel, with rotated display coordinates mapped through the existing view transform. Outside-region dimming must not change image pixels. Keyboard and touch cancellation must leave unfinished geometry uncommitted.
 - Save or clear a changed region in one undoable, autosaved transaction and reopen completion without changing existing markers. Cancel, abandoned gestures and unchanged saves must not add history or discard redo. Guard editor ownership across photo/project replacement.
 - All detection paths run inference on the full image, validate the entire raw result, then accept only candidates whose centers lie inside the region, including its boundary. This is a result-acceptance region: it does not improve crop resolution, guarantee better small-object accuracy or promise faster inference. Pinned examples keep their separate saved-source coordinates.
-- Replace unreviewed automatic results removes only otherwise eligible markers whose centers are inside the region. Preserve eligible markers outside it and all existing protections for manual, reviewed, edited, other-type and legacy markers. Invalid, cancelled or incomplete results must not remove markers.
+- Replace unedited detections removes only otherwise eligible markers whose centers are inside the region. Preserve eligible markers outside it and all existing protections for manual, reviewed, edited, other-type and legacy markers. Invalid, cancelled or incomplete results must not remove markers.
 - Persist and strictly validate optional finite, positive-size, in-bounds regions in drafts and saved work HTML, including compressed image round trips. Reject malformed regions before replacing work. Older projects default to full-image detection. Keep schema 4, model and runtime dependencies unchanged. Project totals and CSV/JPEG exports include every marker, irrespective of filter or region.
 
 ### Undo / Redo
@@ -249,11 +249,11 @@ Current stable desktop and mobile Chromium, Safari, and Firefox where the used b
 
 ## 9. Non-goals for v1.0.0
 
-- Automatic counting without user review.
+- Automatically marking a photo complete after detection.
 - OCR-based counting.
 - Cloud collaboration or shared server projects.
 - XLSX export (planned for a later version).
-- Merging existing markers automatically. Replacement is limited to explicitly eligible, unreviewed automatic results.
+- Merging existing markers automatically. Replacement is limited to explicitly eligible, untouched automatic results.
 
 ## 10. Acceptance criteria
 
@@ -285,13 +285,13 @@ Current stable desktop and mobile Chromium, Safari, and Firefox where the used b
 - Review taps and single/multiple-mode drags leave counts and geometry unchanged; Edit preserves the selected marker and opens the matching Point/Rectangle mode.
 - Multiple toggles and additive range selection use only visible markers in the current photo at 0/90/180/270 degrees, including zoomed/panned views. Cancelled or interrupted range gestures leave prior selection and project/history state intact.
 - Bulk deletion removes only the visible selected markers in the current photo, preserves detection checks and other photos, clears completion and supports one-step Undo/Redo and autosave. Empty/stale selections are no-ops; hidden markers, mode/photo changes and restored history cannot leave actionable stale selection.
-- Successful quick detection, including zero results and a stopped run with earlier successful photos enter Review. Selection UI is temporary and absent from draft/viewer/CSV data.
+- Successful quick detection, including a zero result or a stopped run with a committed photo, preserves the current tool. Selection UI is temporary and absent from draft/viewer/CSV data.
 - Per-type numbering and category switching work.
 - Multi-image totals, needs-review totals, and completion state work.
-- Photo filtering uses the shared status precedence and full-project option counts, including flagged completed photos and zero-result pending checks. Empty results and a current photo outside the filter are clearly explained without an automatic photo switch.
+- Photo filtering uses the shared status precedence and full-project option counts, including flagged photos and zero-result photos with detection history. Empty results and a current photo outside the filter are clearly explained without an automatic photo switch.
 - Filtered Previous/Next and Left/Right skip nonmatching photos in project order, choose the nearest match from an excluded current photo, stop at each end and preserve native select keyboard behavior. Filter/project changes and decode failures cannot commit stale navigation.
 - Same-project edits and Undo/Redo update filter counts while preserving the filter; accepted new/open/restored work and reload reset it to All. Filtering alone changes no saved data, history, redo or autosave; summaries, exports and full-project detection/completion navigation remain complete.
-- Needs-review can be toggled on both point and rectangle markers; ordinary completion is blocked until current-image review flags and detection checks are reviewed.
+- Needs-review can be toggled on both point and rectangle markers; ordinary completion is available once manually flagged items have been cleared.
 - Camera capture presents a review before image acceptance.
 - Draft size/compression controls work when IndexedDB storage is available.
 - Image corrections persist into viewer/export data.
@@ -357,7 +357,7 @@ Compatibility exception: the former native resize handler could create an exact 
 - The reference pass uses saved-source pixels and the detection pass uses original target pixels, without display brightness/contrast corrections. Preprocessing and candidates retain original-image normalized coordinates, including compressed drafts and all 0/90/180/270-degree displays.
 - Sensitivity presets are **Find more** (0.01), **Standard** (0.05, default) and **More selective** (0.25). The labels describe the missed-object/extra-result tradeoff instead of presenting scores as accuracy percentages. NMS IoU > 0.5 suppresses lower-score boxes. Cap results at 1000 and report truncation; reject truncated replacement results.
 - Validate complete output, then apply the photo's inclusive center-inside detection region. Existing rectangle overlaps are duplicates at IoU ≥ 0.5 or intersection/smaller-area ≥ 0.8; a point inside a candidate also excludes it. Include hidden/other-type markers and accepted new candidates when checking duplicates.
-- New automatic rectangles carry `needsReview:true` and `autoPending:true`. Every successfully processed photo becomes incomplete and receives an unreviewed detection check, including zero or duplicate-only results. Review occurs on the main photo canvas, with no separate candidate Apply action.
+- New automatic rectangles carry `needsReview:false` and `autoReplaceable:true`. Successfully processed photos retain a detection timestamp, including zero or duplicate-only results. Only a changed set of markers reopens a completed photo.
 - One lazy history transaction covers the entire run's additions, removals, checks and completion changes. **Stop** preserves earlier committed photos and one Undo restores them all. Target decode failures are reported and skipped; runtime/output failures stop the run. Failure or cancellation cannot partially commit the current photo.
 - Lock editing, navigation, imports and hidden toast actions while running. Check project/photo/type/model/reference identities before committing. Stop, finish, stale ownership and page navigation terminate the Worker, reject pending work, close untransferred bitmaps and revoke URLs. Returning to a cached page allows another run.
 - Show progress, target filename, added/removed counts, per-photo results and Stop outside inert editing roots. Report total elapsed time including preparation. Runtime assets, computed prompts, progress reports, selected rerun mode and temporary example edits never enter project/draft/viewer/CSV data.
@@ -365,14 +365,14 @@ Compatibility exception: the former native resize handler could create an exact 
 
 ### Review, status and safe reruns
 
-- Derive photo status in order: flagged marker or unreviewed detection check → **Needs review**; completed → **Complete**; marker or reviewed check → **In progress**; otherwise → **Not started**. Do not invent legacy detection history. Show text/accessible status beside counts; zero-result checks do not inflate the flagged-marker count.
-- Enter Review after any run with a successfully committed photo, including zero results and Stop after partial success. Failed/cancelled work with no success must not trigger a stale transition in another project.
-- **Clear review flags** clears all photo flags and replacement eligibility and reviews all checks, including hidden/other types, in one undoable transaction. It preserves counts, geometry, other photos and completion. No-op review preserves history/redo; inference blocks edits.
-- **Review complete & next** performs the same review, sets completion and navigates to the next incomplete photo in list order, wrapping once and skipping the current photo. When all are complete, remain on the photo and announce completion. Undo/Redo restores the photo data.
-- **Add detections** preserves existing markers. **Replace unreviewed auto results** removes only the selected category's `autoPending === true && needsReview === true` markers whose centers are inside the detection region. Preserve manual, reviewed, edited, other-type, outside-region and legacy detections without explicit eligibility.
+- A manual flag gives a photo **Needs review** status. Otherwise show **Complete** for completed photos, **In progress** for photos with markers or a detection record, and **Not started** for untouched photos. On import, remove flags attributable to legacy `autoPending:true` rectangles and clear legacy photo-level pending checks. Preserve other flags.
+- Offer Review for optional edits. Detection never selects a different tool. Failed/cancelled work with no success must not trigger a stale transition in another project.
+- **Clear review flags** clears manual flags, including flags on hidden types, in one undoable transaction. Untouched automatic markers remain eligible for replacement until the photo is completed.
+- **Review complete & next** also protects all current boxes from replacement, sets completion and navigates to the next incomplete photo in list order, wrapping once and skipping the current photo. When all are complete, remain on the photo and announce completion. Undo/Redo restores the photo data.
+- **Add detections** preserves existing markers. **Replace unedited detections** updates eligible, unflagged rectangles of the selected type within the region. Manual edits, flag changes and photo completion protect those rectangles from subsequent replacement.
 - Committed moves, resizes, type changes and review toggles remove eligibility; reflagging never recreates it. Cancelled edits preserve eligibility. Undo restores prior eligibility with prior geometry/state.
 - Complete inference and validate the full output before atomically replacing/adding for each photo. Duplicate filtering uses retained markers. A valid zero-result replacement may remove eligible old results; failed, malformed, cancelled or truncated results cannot remove them.
-- Optional schema-4 `image.detectionChecks` stores at most one `{categoryId, detectedAt, reviewed}` per category. Every successful detection refreshes its timestamp and sets `reviewed:false`. Validate categories/timestamps/booleans on import; preserve checks and eligibility in history, drafts and saved work. Type deletion removes its checks and protects reassigned markers.
+- Optional schema-4 `image.detectionChecks` stores at most one `{categoryId, detectedAt, reviewed}` per category. Every successful detection refreshes its timestamp with `reviewed:true`, indicating that no review is pending. Validate categories/timestamps/booleans on import; preserve checks and eligibility in history, drafts and saved work. Type deletion removes its checks and protects reassigned markers.
 
 ### Detection acceptance checks
 
@@ -392,4 +392,4 @@ The example editor groups Add, Edit boxes and Pan image as a mutually exclusive 
 - Start a pending debounced autosave on page hide without promising completion during shutdown.
 - Keep the original opposite corner fixed across rectangle handle crossings; permit only one pending highlight-animation redraw callback. Compute category numbers in a single pass over sorted markers and release non-current decoded-image references.
 - Make new manual markers visible, reopen photos affected by type deletion, and include keyboard-driven visibility/range edits in Undo and autosave.
-- Expose pending detection review in the generated viewer independently of the count of flagged markers; retain existing CSV columns and project schema.
+- Show manual flags and their count in the saved viewer. Preserve the existing CSV columns and schema.

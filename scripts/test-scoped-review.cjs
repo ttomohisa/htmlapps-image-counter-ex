@@ -9,7 +9,7 @@ function fixture(){
   const $=sel=>{if(!nodes.has(sel))nodes.set(sel,element(sel.slice(1)));return nodes.get(sel)};
   c={console,structuredClone,Date,Math,Set,Map,Number,Array,Error,P:{images,categories:[category],settings:{}},activeImageId:'one',activeCategoryId:'a',mode:'point',history:[],future:[],selectedMarkerId:null,lastMarkerId:null,lastMarkerAt:0,pointers:new Map(),gesture:null,quickState:{run:null,report:null},autoState:{model:{size:1},busy:false},$,document:{body:element('body'),documentElement:{clientWidth:390,clientHeight:844},activeElement:element('body'),querySelector:()=>null,createElement:()=>element('li')},getComputedStyle:el=>({display:el.hidden?'none':'block',visibility:'visible'}),matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>events[k]=fn,requestAnimationFrame:fn=>fn(),Worker:class{},OffscreenCanvas:class{},createImageBitmap(){},id:(()=>{let n=0;return()=>String(++n)})(),scheduleSave(){calls.save++},renderStorageSoon(){},renderCanvas(){},cancelMarkerInteraction(){},resetReviewSelection(){},Toast:{show(){},hide(){}},lang:'en'};
   c.autoBuiltinModel=c.autoState.model;
-  c.activeImage=()=>c.P.images.find(im=>im.id===c.activeImageId);c.activeCategory=()=>category;c.autoCurrentReference=()=>category.detectionReference;c.matchingPhotos=()=>c.P.images.filter(im=>!im.detectionChecks?.some(check=>!check.reviewed));c.setMode=m=>c.mode=m;
+  c.activeImage=()=>c.P.images.find(im=>im.id===c.activeImageId);c.activeCategory=()=>category;c.autoCurrentReference=()=>category.detectionReference;c.matchingPhotos=()=>c.P.images.filter(im=>!im.detectionChecks?.length);c.setMode=m=>c.mode=m;
   c.photoFilterTarget=direction=>direction<0?images[0]:images[2];c.navigateFilteredPhoto=async id=>{calls.navigation.push(id);c.activeImageId=id};c.reviewAndNext=async()=>{calls.review++;};
   vm.createContext(c);vm.runInContext(section('const I18N=','let lang=')+section('function t(','function applyTranslatedAttributes(')+section('// AUTO:CORE:BEGIN','// AUTO:CORE:END')+section('function cloneLight()','function dataUrlBytes(')+section('function nextOrder(','function addPoint(')+section('// QUICK:CORE:BEGIN','// QUICK:CORE:END')+section('function quickDetectionBusy()','// QUICK:UI:END'),c);
   c.renderAll=()=>{c.renderQuickDetection();if(c.renderMobileReview)c.renderMobileReview()};
@@ -22,7 +22,7 @@ test('filtered run snapshots only matching photos and retains them as detection 
   c.quickInferImage=async(run,im)=>{visited.push(im.id);return{candidates:[],truncated:0}};
   await c.startQuickDetection('filtered');assert.deepEqual(visited,['one','three']);assert.deepEqual(Array.from(c.quickState.report.targets,im=>im.id),['one','three']);assert.equal(c.quickState.report.opener,'#quickFiltered');assert.equal(c.quickState.report.rows.length,2);assert.equal(c.history.length,1);assert.equal(c.matchingPhotos().length,0);
   c.undo();assert.equal(c.P.images[0].detectionChecks.length,0);assert.equal(c.P.images[2].detectionChecks.length,0);assert.equal(c.P.images[1].detectionChecks[0].reviewed,false);
-  c.redo();assert.equal(c.P.images[0].detectionChecks[0].reviewed,false);assert.equal(c.P.images[2].detectionChecks[0].reviewed,false);
+  c.redo();assert.equal(c.P.images[0].detectionChecks[0].reviewed,true);assert.equal(c.P.images[2].detectionChecks[0].reviewed,true);
 });
 
 test('filtered selection may exclude current photo without changing targets or the source ownership set',async()=>{
@@ -52,18 +52,18 @@ test('stopping a filtered run preserves earlier commits and one Undo restores th
   assert.equal(images[0].markers.length,1);assert.equal(images[2].markers.length,0);assert.equal(c.history.length,1);c.undo();assert.equal(c.P.images[0].markers.length,0);assert.equal(c.P.images[0].detectionChecks.length,0);
 });
 
-test('a successful zero-result detection returns mobile users from the inspector to the photo for review',async()=>{
+test('a successful zero-result detection returns mobile users from the inspector to the photo in their current tool',async()=>{
   const {c,$,images}=fixture();c.renderAll();c.setWorkspacePanel('detection');assert.equal($('#workspaceInspector').hidden,false);
   c.quickInferImage=async()=>({candidates:[],truncated:0});await c.startQuickDetection(false);
-  assert.equal(images[0].markers.length,0);assert.equal(images[0].detectionChecks[0].reviewed,false);assert.equal(c.history.length,1);
-  assert.equal(c.mode,'review');assert.equal($('#workspaceInspector').hidden,true);assert.equal($('#mobileReviewToggle').getAttribute('aria-expanded'),'false');
+  assert.equal(images[0].markers.length,0);assert.equal(images[0].detectionChecks[0].reviewed,true);assert.equal(c.history.length,1);
+  assert.equal(c.mode,'point');assert.equal($('#workspaceInspector').hidden,true);assert.equal($('#mobileReviewToggle').getAttribute('aria-expanded'),'false');
 });
 
 test('cancelling a partially completed mobile batch reveals the photo while retaining completed results',async()=>{
   const {c,$,images}=fixture();c.renderAll();c.setWorkspacePanel('detection');let release,started;const waiting=new Promise(resolve=>started=resolve);
   c.quickInferImage=async(run,im)=>{if(im.id==='one')return{candidates:[{x:.1,y:.1,w:.2,h:.2,score:.8}],truncated:0};started();return new Promise(resolve=>release=resolve)};
   const pending=c.startQuickDetection(true);await waiting;c.finishQuickDetection(c.quickState.run,'cancelled');release({candidates:[],truncated:0});await pending;
-  assert.equal(images[0].markers.length,1);assert.equal(images[1].markers.length,0);assert.equal(c.mode,'review');assert.equal($('#workspaceInspector').hidden,true);
+  assert.equal(images[0].markers.length,1);assert.equal(images[1].markers.length,0);assert.equal(c.mode,'point');assert.equal($('#workspaceInspector').hidden,true);
   c.undo();assert.equal(c.P.images[0].markers.length,0);
 });
 
@@ -73,9 +73,9 @@ test('detection failure before any result preserves the mobile inspector for ret
   assert.equal(c.mode,'point');assert.equal($('#workspaceInspector').hidden,false);assert.equal($('#inspectorDetection').hidden,false);
 });
 
-test('successful desktop detection retains the side inspector while entering review',async()=>{
+test('successful desktop detection retains the side inspector and the active tool',async()=>{
   const {c,$}=fixture();c.matchMedia=()=>({matches:false});c.renderAll();c.setWorkspacePanel('detection');c.quickInferImage=async()=>({candidates:[],truncated:0});
-  await c.startQuickDetection(false);assert.equal(c.mode,'review');assert.equal($('#workspaceInspector').hidden,false);assert.equal($('#inspectorDetection').hidden,false);
+  await c.startQuickDetection(false);assert.equal(c.mode,'point');assert.equal($('#workspaceInspector').hidden,false);assert.equal($('#inspectorDetection').hidden,false);
 });
 
 test('a reference change interrupts a partial run without moving the user out of the mobile inspector',async()=>{
@@ -113,7 +113,7 @@ test('resize repairs a newly hidden settings focus but preserves visible control
 });
 
 test('finishing detection focuses a visible mobile action instead of a collapsed opener, without stealing newer focus',async()=>{
-  for(const newer of [false,true]){const{c,$}=fixture();let run;c.quickProcessImages=async r=>run=r;await c.startQuickDetection(false);run.historyStarted=true;$('#quickCurrent').hidden=true;const other=$('#other');c.document.activeElement=newer?other:$('#quickProgress');c.finishQuickDetection(run,'done');assert.equal(c.mode,'review');assert.equal(c.document.activeElement,newer?other:$('#mobileReviewToggle'))}
+  for(const newer of [false,true]){const{c,$}=fixture();let run;c.quickProcessImages=async r=>run=r;await c.startQuickDetection(false);run.historyStarted=true;$('#quickCurrent').hidden=true;const other=$('#other');c.document.activeElement=newer?other:$('#quickProgress');c.finishQuickDetection(run,'done');assert.equal(c.mode,'point');assert.equal(c.document.activeElement,newer?other:$('#mobileReviewToggle'))}
 });
 
 test('mobile completion uses the same transaction and returns focus to its own button after photo decoding',async()=>{

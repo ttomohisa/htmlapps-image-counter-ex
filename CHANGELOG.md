@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Count automatic detections immediately. Manual review flags survive reruns and reopening older projects. A zero-result or duplicate-only run keeps a finished photo complete when the markers are unchanged.
+
 - Open photos, use the camera or resume saved work from a compact file panel. Each workspace tool now explains its gesture beside the photo, with the running photo count in the header.
 - A small thumbnail at the bottom of the file panel opens the brass-nut photo for counting practice.
 - Keep manual counting tools above the photo and detection, review completion and saving below it. Photos groups batch actions into a disclosure, and Detection groups sensitivity, region and rerun controls under Detection settings.

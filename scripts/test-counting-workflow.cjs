@@ -106,21 +106,21 @@ test('cancel without movement preserves existing marker and completed state',()=
 });
 
 for(const edit of ['move','resize'])test(`committed automatic rectangle ${edit} protects it from replacement and Undo restores eligibility`,()=>{
-  const automatic={...rect,needsReview:true,autoPending:true},f=fixture(0,'rect',[automatic]);
+  const automatic={...rect,needsReview:false,autoReplaceable:true},f=fixture(0,'rect',[automatic]);
   const x=edit==='move'?.35:.2,y=edit==='move'?.4:.2;
   if(edit==='resize')f.c.selectedMarkerId=automatic.id;
   f.send('pointerdown',x,y);f.send('pointermove',x+.05,y+.05);
-  assert.equal(f.c.P.images[0].markers[0].autoPending,true,'uncommitted geometry must retain provenance');
+  assert.equal(f.c.P.images[0].markers[0].autoReplaceable,true,'uncommitted geometry must retain provenance');
   f.send('pointerup',x+.05,y+.05);
-  assert.equal(f.c.P.images[0].markers[0].autoPending,undefined,'manual geometry must protect the result');
-  assert.equal(f.c.P.images[0].markers[0].needsReview,true,'editing must not silently clear the review flag');
+  assert.equal(f.c.P.images[0].markers[0].autoReplaceable,undefined,'manual geometry must protect the result');
+  assert.equal(f.c.P.images[0].markers[0].needsReview,false,'editing must not add a review flag');
   assert.equal(f.c.history.length,1);assert.equal(f.saves(),1);
   f.c.undo();assert.deepEqual(JSON.parse(JSON.stringify(f.c.P.images[0].markers)),[automatic]);
-  f.c.redo();assert.equal(f.c.P.images[0].markers[0].autoPending,undefined);
+  f.c.redo();assert.equal(f.c.P.images[0].markers[0].autoReplaceable,undefined);
 });
 
 test('cancelled automatic rectangle edits preserve replacement eligibility and review metadata',()=>{
-  const automatic={...rect,needsReview:true,autoPending:true};
+  const automatic={...rect,needsReview:false,autoReplaceable:true};
   for(const edit of ['move','resize']){
     const f=fixture(90,'rect',[automatic]);f.c.P.images[0].detectionChecks=[{categoryId:'count',detectedAt:1720000000000,reviewed:false}];
     const before=JSON.stringify(f.c.P),x=edit==='move'?.35:.2,y=edit==='move'?.4:.2;
@@ -129,7 +129,7 @@ test('cancelled automatic rectangle edits preserve replacement eligibility and r
   }
 });
 for(const outcome of ['success','failure'])test(`photo navigation ${outcome} handles an automatic rectangle drag begun during decoding`,async()=>{
-  const automatic={...rect,needsReview:true,autoPending:true},f=fixture(0,'rect',[automatic]),{c}=f;
+  const automatic={...rect,needsReview:false,autoReplaceable:true},f=fixture(0,'rect',[automatic]),{c}=f;
   c.P.images[0].dataUrl='first';c.P.images.push({...structuredClone(c.P.images[0]),id:'two',dataUrl:'second',markers:[]});
   let resolve,reject;c.imageCache=new Map();c.loadImage=()=>new Promise((ok,ng)=>{resolve=ok;reject=ng});c.resizeCanvas=()=>{};c.Toast={show(){}};c.t=key=>key;
   vm.runInContext(section('async function switchImage(', 'function displayDims('),c);
@@ -139,7 +139,7 @@ for(const outcome of ['success','failure'])test(`photo navigation ${outcome} han
     assert.equal(c.pointers.size,0);assert.equal(c.gesture,null);assert.equal(c.interaction,null);f.send('pointerup',.45,.5);unchanged(f,before);
   }else{
     const dragging=JSON.stringify(c.P);reject(new Error('broken'));assert.equal(await loading,false);assert.equal(c.activeImageId,'image-1');assert.equal(JSON.stringify(c.P),dragging);
-    assert.ok(c.interaction);assert.equal(c.pointers.size,1);f.send('pointerup',.45,.5);assert.equal(c.P.images[0].markers[0].autoPending,undefined);assert.equal(c.history.length,1);assert.equal(f.saves(),1);
+    assert.ok(c.interaction);assert.equal(c.pointers.size,1);f.send('pointerup',.45,.5);assert.equal(c.P.images[0].markers[0].autoReplaceable,undefined);assert.equal(c.history.length,1);assert.equal(f.saves(),1);
   }
 });
 test('rollback preserves unrelated marker edits, notes, and existing undo/redo entries',()=>{

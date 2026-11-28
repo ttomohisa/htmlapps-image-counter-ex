@@ -19,19 +19,23 @@ test('native viewer JSON and compressed logical dimensions roundtrip without mut
 for(const [name,change] of Object.entries({foreign:p=>p.app='other',future:p=>p.schemaVersion=99,missingVersion:p=>delete p.schemaVersion,tooMany:p=>p.images=Array.from({length:31},(_,i)=>({...p.images[0],id:'i'+i})),duplicateCategory:p=>p.categories.push({...p.categories[0]}),duplicateImage:p=>p.images.push({...p.images[0]}),duplicateMarker:p=>p.images[0].markers.push({...p.images[0].markers[0]}),reference:p=>p.images[0].markers[0].categoryId='missing',shape:p=>p.images[0].markers[0].shape='circle',nan:p=>p.images[0].markers[0].x=NaN,stringCoordinate:p=>p.images[0].markers[0].x='.5',outside:p=>p.images[0].markers[0].x=2,rectangle:p=>Object.assign(p.images[0].markers[0],{shape:'rect',w:.9,h:.2}),zeroDimension:p=>p.images[0].width=0,external:p=>p.images[0].dataUrl='https://example.com/pixel.png',svg:p=>p.images[0].dataUrl='data:image/svg+xml;base64,PHN2Zy8+',badBase64:p=>p.images[0].dataUrl='data:image/png;base64,!!!!',fakeRaster:p=>p.images[0].dataUrl='data:image/png;base64,PHN2Zy8+',badName:p=>p.images[0].name={},badBoolean:p=>p.images[0].completed='false',badSettings:p=>p.settings.opacity=Infinity,badDate:p=>p.images[0].capturedAt=1e99})){test('reject '+name,()=>{const c=setup(),p=project();change(p);assert.throws(()=>c.normalizeProject(p,{viewer:true}));});}
 test('local unversioned drafts retain intentional optional defaults',()=>{const c=setup(),p=project();delete p.app;delete p.schemaVersion;delete p.images[0].markers[0].shape;const n=c.normalizeProject(p);assert.equal(n.schemaVersion,4);assert.equal(n.images[0].markers[0].shape,'point');assert.equal(n.images[0].markers[0].needsReview,false);});
 
-test('quick detection provenance and zero-result review survive actual draft and viewer roundtrips',async()=>{
+test('legacy automatic flags migrate while manual flags and detection history survive draft and viewer roundtrips',async()=>{
   const c=setup(),p=project();
   Object.assign(p.images[0].markers[0],{shape:'rect',w:.1,h:.1,needsReview:true,autoPending:true});
   p.images[0].detectionChecks=[{categoryId:'cat',detectedAt:1720000000000,reviewed:false}];
   p.images.push({...p.images[0],id:'zero-result',markers:[],detectionChecks:[{categoryId:'cat',detectedAt:1720000000001,reviewed:false}]});
+  p.images[0].markers.push({...p.images[0].markers[0],id:'manual-flag',autoPending:undefined});
   const before=JSON.stringify(p);c.P=c.normalizeProject(p);c.P.settings.draftCompression.enabled=false;
   vm.runInContext(section('async function makeDraft(','async function saveDraft(')+section('function parseViewerProject(','async function importViewerFile('),c);
   const draft=await c.makeDraft();
   for(const restored of [c.normalizeProject(draft),c.normalizeProject(c.parseViewerProject(c.viewerHtml(draft)),{viewer:true})]){
-    assert.equal(restored.images[0].markers[0].autoPending,true);
-    assert.equal(restored.images[0].markers[0].needsReview,true);
-    assert.deepEqual(JSON.parse(JSON.stringify(restored.images[0].detectionChecks)),[{categoryId:'cat',detectedAt:1720000000000,reviewed:false}]);
-    assert.deepEqual(JSON.parse(JSON.stringify(restored.images[1].detectionChecks)),[{categoryId:'cat',detectedAt:1720000000001,reviewed:false}]);
+    assert.equal(restored.images[0].markers[0].autoReplaceable,true);
+    assert.equal(restored.images[0].markers[0].autoPending,undefined);
+    assert.equal(restored.images[0].markers[1].needsReview,true);
+    assert.equal(restored.images[0].markers[1].autoReplaceable,undefined);
+    assert.equal(restored.images[0].markers[0].needsReview,false);
+    assert.deepEqual(JSON.parse(JSON.stringify(restored.images[0].detectionChecks)),[{categoryId:'cat',detectedAt:1720000000000,reviewed:true}]);
+    assert.deepEqual(JSON.parse(JSON.stringify(restored.images[1].detectionChecks)),[{categoryId:'cat',detectedAt:1720000000001,reviewed:true}]);
     assert.equal(restored.images[1].markers.length,0);
   }
   assert.equal(JSON.stringify(p),before,'normalization must not alter imported metadata');
@@ -45,6 +49,9 @@ test('legacy flagged rectangles stay protected instead of gaining automatic repl
 });
 
 for(const [name,alter] of Object.entries({
+  'nonboolean replacement eligibility':p=>p.images[0].markers[0].autoReplaceable='true',
+  'replacement eligibility on a point':p=>p.images[0].markers[0].autoReplaceable=true,
+  'replacement eligibility on a manual flag':p=>Object.assign(p.images[0].markers[0],{shape:'rect',w:.1,h:.1,needsReview:true,autoReplaceable:true}),
   'nonboolean provenance':p=>p.images[0].markers[0].autoPending='true',
   'provenance on a reviewed result':p=>Object.assign(p.images[0].markers[0],{shape:'rect',w:.1,h:.1,needsReview:false,autoPending:true}),
   'provenance on a point':p=>Object.assign(p.images[0].markers[0],{needsReview:true,autoPending:true}),

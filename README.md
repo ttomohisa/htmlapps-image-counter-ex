@@ -10,11 +10,11 @@ Open a photo and tap each object to leave a numbered marker. Choose **Try sample
 > **Embedded-model build — 2.0.1.** The single HTML includes the 6.44 MiB YOLOE-26n model. No separate model selection is needed. The user reported successful Android Chrome operation with 1.1.0-dev.3; the newer photo workspace, detection, review, photo-filtering, bulk-delete, example-editing and pinch workflows still need physical-device confirmation.
 
 
-A privacy-focused, single-HTML app for **counting objects in photos manually or with reviewed local detection candidates**. Place point or rectangle markers yourself, keep track of what has already been counted, flag uncertain items for review, and export the result without uploading your images to a server.
+A privacy-focused, single-HTML app for **counting objects in photos manually or with local automatic detection**. Place point or rectangle markers yourself, keep track of what has already been counted, flag uncertain items for review, and export the result without uploading your images to a server.
 
 If no examples are saved for the selected type, the main action opens example setup. Nearby text explains ongoing photo loading or processing. The built-in model is used automatically.
 
-For repeated inspections, draw examples once and choose **Save & detect**. The app saves them for the selected type, adds detection results as **Needs review**, and returns to the photo for checking. Other photos can use the same examples with **Detect this photo** or **Detect all photos**. Saved examples remain available in browser autosave and saved work HTML, even after removing their original photo.
+For repeated inspections, draw examples once and choose **Save & detect**. The app saves them for the selected type, adds the detected boxes to the count, and returns to the photo. Other photos can use the same examples with **Detect this photo** or **Detect all photos**. Saved examples remain available in browser autosave and saved work HTML, even after removing their original photo.
 
 On phones, **Photos & tools** shows Photos, Detection and Summary. **Return to photo** stays at the bottom alongside Undo, Redo and Save. Summary groups photo review, totals and work name; expand **Display & correction** for marker visibility and image adjustments. [See the phone workspace](assets/screenshot-mobile-en.png).
 
@@ -73,9 +73,9 @@ The first build downloads pinned ONNX Runtime JS/WASM packages. Generated HTML e
 
 1. Select the type you want to count. Choose **Set up detection** beside the photo, or open examples from the **Detection** panel.
 2. Draw one or more examples around individual objects. Choose **Save & detect** to save those examples for this type and detect the current photo, or **Save & close** to register them for later.
-3. Check the results in the photo's **Review** mode. New automatic markers are **Needs review**. Remove unwanted markers, correct boxes or add missed objects manually, then choose **Review complete & next**.
+3. The boxes count immediately and your current tool stays active. Choose **Review** to edit or delete a box, or use **Point** to add a missed object.
 
-After examples are saved, **Detect this photo**, **Detect all photos**, and the filtered **Detect list (N)** action use them directly. Every successfully processed photo needs review, including zero or duplicate-only results. Detection runs use the built-in compact model automatically; there is no model upload, processor or precision setting.
+After examples are saved, **Detect this photo**, **Detect all photos**, and the filtered **Detect list (N)** action use them directly. Flag individual markers when you want to revisit them. Detection runs use the built-in compact model automatically; there is no model upload, processor or precision setting.
 
 ### Edit saved examples
 
@@ -91,7 +91,7 @@ Detection starts at **Standard**. Try **Find more** for missed objects or **More
 
 The **Detection** panel keeps sensitivity, the current photo's detection region and rerun behavior beside the detection actions. Start with **Standard**; use **Find more** for misses or **More selective** for fewer unwanted results. Detection uses original pixels, without brightness or contrast display corrections.
 
-**Add detections** preserves existing markers. **Replace unreviewed auto results** updates only eligible automatic markers of the selected type inside the detection region. Manual, reviewed, edited, other-type and older-version markers stay intact. A valid zero result can remove eligible old results; failed, cancelled or incomplete results cannot. Moving, resizing, changing type or toggling a marker's review flag removes its replacement eligibility.
+**Add detections** preserves existing markers. **Replace unedited detections** updates only eligible automatic markers of the selected type inside the detection region. Manual, flagged, edited and previously completed boxes stay intact, as do boxes of other types. A valid zero result can remove eligible old results; failed, cancelled or incomplete results cannot. Moving, resizing, changing type or toggling a marker's review flag removes its replacement eligibility.
 
 **Detect all photos** includes completed photos. A run prepares the model and saved examples once for its captured target list and reports elapsed time including preparation. **Stop** keeps already processed photos; one **Undo** restores the entire run. No other work can be edited while detection is running. Leaving the page stops inference and releases its runtime.
 
@@ -105,7 +105,7 @@ Use **Detect list (N)** beside the filter in **Photos** to process only the matc
 
 Set an optional detection rectangle for each target photo by drawing or entering numeric bounds, then save it. Cancel discards pending changes. To restore full-image detection, choose Full image and then Save region. A saved change reopens photo completion, preserves all existing markers and supports Undo. Regions survive draft restoration and saved-work reopening, including compressed photos; older work uses the full image.
 
-Detection still analyzes the full image and accepts boxes only when their centers are inside the rectangle, including its boundary. It does not crop inference or promise better small-object accuracy or speed. **Replace unreviewed auto results** preserves eligible automatic markers outside the region, as well as its existing protected markers. Counts and CSV/JPEG exports include all markers.
+Detection still analyzes the full image and accepts boxes only when their centers are inside the rectangle, including its boundary. It does not crop inference or promise better small-object accuracy or speed. **Replace unedited detections** preserves eligible automatic markers outside the region, as well as its existing protected markers. Counts and CSV/JPEG exports include all markers.
 
 ## Photo-first workspace
 
@@ -120,7 +120,7 @@ The photo header's **Photos & tools** button restores the panel after you close 
 3. Select the active counting type from the translucent dock along the bottom of the canvas. On desktop, keys `1`–`9` also switch types.
 4. In Point mode, tap/click an object once. In Box mode, drag around one object.
 5. In Review, select existing markers to inspect or delete them. Choose **Single**, select a marker and choose **Edit** to move it or resize a rectangle from its four corner handles.
-6. In Review's Single selection, use the flag button to set or clear **Needs review** while staying in Review. Review automatic results even when no new markers were found.
+6. In Review's Single selection, use the flag button to set or clear **Needs review** while staying in Review. Flagging a marker leaves its count unchanged.
 7. Use the memo button at the upper-right of the photo to add an image note. On desktop the memo panel can be dragged within the canvas; on mobile it opens below the canvas.
 8. Check the photo, then choose **Review complete & next**, or use the status filter in **Photos** to work through matching photos with Previous / Next or arrow keys.
 9. Open **Save** (in the bottom bar on mobile), enter a filename, and choose **Save work as HTML** or save a results ZIP. Clear **Include annotated JPEGs** to export only the two CSV files.
@@ -154,7 +154,7 @@ Choose **Review** to check existing markers; it opens in **Single**. Tapping bla
 - **Multiple** adds or removes each tapped visible marker from the selection.
 - **Range** adds visible markers whose centers fall inside the dragged rectangle. Use two fingers to pan or zoom in this submode.
 
-Check the selected count, use **Clear selection** to start again, or choose **Delete selected**. Deletion affects only those markers in the current photo, returns it to incomplete and supports one Undo for the entire deletion. Other photos and detection-review checks stay intact, so deleting all unwanted boxes does not by itself complete the review.
+Check the selected count, use **Clear selection** to start again, or choose **Delete selected**. Deletion affects only those markers in the current photo, returns it to incomplete and supports one Undo for the entire deletion. Other photos keep their counts.
 
 Hidden markers cannot be selected. Selection is temporary and is cleared or pruned when you change photos or modes, hide markers, use Undo/Redo or start detection. An interrupted range drag or pinch discards only the unfinished selection. Selection is not included in saved work; deletion and its Undo/Redo are autosaved.
 
@@ -162,13 +162,13 @@ Hidden markers cannot be selected. Selection is temporary and is cleared or prun
 
 **Needs review** is a flag layered on top of a normal marker. It does not create another marker type and does not change the count. Flagged markers show an amber `!` badge, and the remaining review count is visible in the image list and project summary.
 
-The photo status also tracks a pending detection check. A zero-result or duplicate-only detection therefore shows **Needs review** with zero flagged markers until you review the photo. The standalone completion control in **Summary → Photo review** waits for both marker flags and detection checks to be reviewed.
+A zero-result or duplicate-only run leaves the photo free of new flags. When you reopen an older draft or work HTML, the app clears identifiable automatic flags and keeps flags you set yourself.
 
 Thumbnails and the current-photo bar show **Not started**, **In progress**, **Needs review** or **Complete**; the summary counts photos in each state. Needs review takes priority over completion. A manually counted photo is In progress, and an untouched old project is not treated as previously detected. Review state is retained in drafts and viewer HTML imports.
 
 ### Filter photos by status
 
-Use **Filter photos** immediately above the thumbnails to choose **All**, **Not started**, **In progress**, **Needs review** or **Complete**. Its option counts always cover the whole project; the matching/total count shows how many thumbnails are included. Choose **Show all** to reset to All. A photo with a pending detection check belongs to Needs review even when it has no flagged markers.
+Use **Filter photos** immediately above the thumbnails to choose **All**, **Not started**, **In progress**, **Needs review** or **Complete**. Its option counts always cover the whole project; the matching/total count shows how many thumbnails are included. Choose **Show all** to reset to All. Needs review lists photos with manually flagged markers.
 
 The current photo stays on the canvas if it falls outside the filter, with **Current photo is outside this filter** explaining why its thumbnail is absent. Previous / Next and `←` / `→` visit only matching photos in project order and stop at either end. From an excluded photo, they choose the nearest match before or after it. If there are no matches, the list shows **No photos match** and both directions are unavailable.
 
@@ -339,4 +339,4 @@ Download the latest published version from [GitHub Releases](https://github.com/
 
 ### Work-file safety (v2.0.1)
 
-The editor checks that every photo can be decoded before replacing an open project. Optional photo compression keeps the original when conversion fails or would increase the payload. Pending detection checks, including checks with no detected objects, are shown in the saved viewer. When the page is hidden, any pending autosave is started; closing the browser can still interrupt the write. Save important projects as HTML.
+The editor checks that every photo can be decoded before replacing an open project. Optional photo compression keeps the original when conversion fails or would increase the payload. The saved viewer shows your manual flags. When the page is hidden, any pending autosave is started; closing the browser can still interrupt the write. Save important projects as HTML.

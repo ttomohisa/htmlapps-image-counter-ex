@@ -127,7 +127,10 @@ def desktop(browser, path, label):
         assert len(project["images"]) == 2
         assert any(m["shape"] == "point" for m in project["images"][0]["markers"])
         assert project["images"][0]["detectionChecks"], "No successful detection check"
-        assert any(not check["reviewed"] for check in project["images"][0]["detectionChecks"])
+        assert all(check["reviewed"] for check in project["images"][0]["detectionChecks"])
+        assert not any(m.get("needsReview") for m in project["images"][0]["markers"])
+        expect(page.locator("#photoReviewCount")).to_have_text("In progress")
+        expect(page.locator("#pointMode")).to_have_attribute("aria-pressed", "true")
         assert any(cat.get("detectionReference") for cat in project["categories"])
         expect(page.locator("#saveState")).to_have_text("Saved in this browser", timeout=90000)
         verify_browser(page, errors, requests)

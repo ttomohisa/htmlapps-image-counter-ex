@@ -54,14 +54,14 @@ test('keyboard Delete and Escape use review selection and respect focus, dialogs
     if(guard==='none'){f.tap(.7,.6);keydown({key:'Escape',preventDefault(){}});assert.deepEqual(f.selected(),[]);assert.equal(c.P.images[0].markers.length,2)}
   }
 });
-test('successful quick detection enters review even for zero or partially cancelled batches, stale work does not',()=>{
-  for(const phase of ['done','cancelled','error','changed'])for(const committed of [false,true]){
-    const f=fixture(),{c}=f;c.mode='point';c.quickState={run:null};const run={project:c.P,historyStarted:committed,opener:'#quickCurrent'};c.quickState.run=run;vm.runInContext(section('function finishQuickDetection(','async function startQuickDetection('),c);c.finishQuickDetection(run,phase);assert.equal(c.mode,committed&&phase!=='changed'?'review':'point');assert.equal(c.history.length,0);
+test('detection preserves the chosen tool for successful, zero, partial and stale runs',()=>{
+  for(const tool of ['point','rect','pan','review'])for(const phase of ['done','cancelled','error','changed'])for(const committed of [false,true]){
+    const f=fixture(),{c}=f;c.mode=tool;c.quickState={run:null};const run={project:c.P,historyStarted:committed,opener:'#quickCurrent'};c.quickState.run=run;vm.runInContext(section('function finishQuickDetection(','async function startQuickDetection('),c);c.finishQuickDetection(run,phase);assert.equal(c.mode,tool);assert.equal(c.history.length,0);
   }
 });
-test('dialog apply enters review only when it adds markers and keeps detection metadata',()=>{
+test('applying candidates keeps the active tool and accepted marker state',()=>{
   const f=fixture(),{c}=f;c.mode='point';c.id=()=> 'applied';vm.runInContext(section('// AUTO:CORE:BEGIN','// AUTO:CORE:END'),c);const owner={project:c.P,imageId:'photo',dataUrl:'pixels',categoryId:'one'};
-  assert.equal(c.applyAutoCandidates(owner,[{x:.8,y:.1,w:.1,h:.1,score:.9}],'one'),1);assert.equal(c.mode,'review');assert.equal(c.history.length,1);assert.equal(c.P.images[0].markers.at(-1).needsReview,false);assert.equal(c.P.images[0].markers.at(-1).autoPending,undefined);
+  assert.equal(c.applyAutoCandidates(owner,[{x:.8,y:.1,w:.1,h:.1,score:.9}],'one'),1);assert.equal(c.mode,'point');assert.equal(c.history.length,1);assert.equal(c.P.images[0].markers.at(-1).needsReview,false);assert.equal(c.P.images[0].markers.at(-1).autoPending,undefined);
 });
 test('review deletion remains available after a modal renders the same selection and closes',()=>{const f=fixture(),{c}=f;f.tap(.25,.3);let modal=true;c.document.querySelector=()=>modal?{}:null;c.renderModes();modal=false;assert.equal(c.$('#reviewDelete').disabled,false);c.deleteReviewSelection();assert.equal(c.P.images[0].markers.length,2)});
 test('selection-clear translation does not replace the existing marker-review-flag label',()=>{const c={};vm.createContext(c);vm.runInContext(section('const I18N=','let lang='),c);assert.equal(vm.runInContext('I18N.en.reviewClear',c),'Clear review');assert.equal(vm.runInContext('I18N.ja.reviewClear',c),'要確認を解除');assert.equal(vm.runInContext('I18N.en.reviewClearSelection',c),'Clear selection')});
