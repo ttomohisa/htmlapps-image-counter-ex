@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Center the desktop editor and saved viewer with a maximum content width of 1200 px.
+
 - Count automatic detections immediately. Manual review flags survive reruns and reopening older projects. A zero-result or duplicate-only run keeps a finished photo complete when the markers are unchanged.
 
 - Open photos, use the camera or resume saved work from a compact file panel. Each workspace tool now explains its gesture beside the photo, with the running photo count in the header.

@@ -257,7 +257,7 @@ Current stable desktop and mobile Chromium, Safari, and Firefox where the used b
 
 ## 10. Acceptance criteria
 
-- In the photo workspace, the header spans the same full viewport width as the workspace, with consistent outside gutters; right-align toolbar actions to the photo frame edge on wide desktops. Keep setup reachable at 320 px.
+- Above 900 px, center the workspace and align the header with its edges. The photo and tools together use 92% of the available width up to 1200 px. Apply the same width to the saved viewer. Keep setup reachable at 320 px.
 - Closing the inspector with × or an eligible Escape leaves the photo-header **Photos & tools** action reachable. Reopening retains the selected panel in the same project and updates its visible/accessible state. Verify Japanese and English, keyboard focus, busy/import guards, and header readability at 320 px without horizontally overflowing the page.
 - Outside Review, no empty review-context row or canvas completion overlay remains. Review still exposes selection controls, and standalone completion/reopening and review-only clearing remain available in Project with their original guards and Undo behavior.
 - Detection controls and their toolbar replica refresh together at photo-import start and completion (including errors), selected-type/reference changes and history restoration. Without a saved reference, the current-photo action opens example setup with an explicit setup label. All/list detection still requires saved examples. Explain loading/running/no-photo/empty-filter restrictions; an empty filter does not disable current/all-photo detection. Keep real disabled controls for unavailable operations and descriptive accessible text.

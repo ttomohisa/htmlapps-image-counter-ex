@@ -61,7 +61,7 @@ The toggle remains inside the viewer header, preserving mobile viewer-inert and 
 
 The example dialog opens new boxes or immediately loads a saved-reference draft. Save & close commits a valid reference; Save & detect first validates/commits, rechecks its captured owner, closes, then invokes the common current-photo run. A failed/empty/stale save cannot close or continue. A valid unchanged save can continue without history. Starting over on the current photo stages replacement and leaves the old saved reference intact until Save. Close and stale image decoding cannot commit a pending draft.
 
-The active workspace header uses full width with matching outer gutters; the toolbar action group aligns to the photo frame's right edge. The Detection inspector groups saved-example status/editing, detection actions, sensitivity/region/rerun choices and review guidance. Model/backend/precision details are absent. Mobile keeps wrapping and reachable setup/editor actions.
+On desktop the active workspace and header share a centered width of 92%, capped at 1200 px; the toolbar action group aligns to the photo frame's right edge. The Detection inspector groups saved-example status/editing, detection actions, sensitivity/region/rerun choices and review guidance. Model/backend/precision details are absent. Mobile keeps wrapping and reachable setup/editor actions.
 
 ## Reusable component layer
 
