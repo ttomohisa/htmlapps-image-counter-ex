@@ -6,6 +6,7 @@ does not establish Android hardware, camera permission, pinch or Safari support.
 import base64
 import json
 import re
+import zipfile
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -81,9 +82,29 @@ def no_horizontal_overflow(page):
     assert widths["scroll"] <= widths["view"] + 1, widths
 
 
-def export_project(page, path):
+def export_project(page, path, *, check_results=False):
     page.locator("#exportBtn:visible, #mobExport:visible").first.click()
     expect(page.locator("#exportDlg")).to_be_visible()
+    expect(page.locator("#saveZip")).to_be_hidden()
+    if check_results:
+        page.locator("#exportName").fill("Inventory count")
+        page.locator("#chooseResults").click()
+        expect(page.locator("#exportExt")).to_have_text(".zip")
+        for option, include_images in (("#zipCsvOnly", False), ("#zipIncludeImages", True)):
+            page.locator(option).check()
+            with page.expect_download(timeout=90000) as event:
+                page.locator("#saveZip").click()
+            download = event.value
+            assert download.suggested_filename == "Inventory count.zip"
+            with zipfile.ZipFile(download.path()) as archive:
+                entries = archive.namelist()
+                assert entries[:2] == ["markers.csv", "summary.csv"], entries
+                assert len(entries) == (4 if include_images else 2), entries
+                assert all(entry.endswith(".jpg") for entry in entries[2:])
+        page.locator("#saveBack").click()
+        expect(page.locator("#chooseResults")).to_be_focused()
+        expect(page.locator("#exportExt")).to_have_text(".html")
+        expect(page.locator("#exportName")).to_have_value("Inventory count")
     with page.expect_download(timeout=90000) as event:
         page.locator("#saveViewer").click()
     event.value.save_as(str(path))
@@ -161,7 +182,7 @@ def desktop(browser, path, label):
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
         work = OUT / (label + "-work.html")
-        project = export_project(page, work)
+        project = export_project(page, work, check_results=True)
         assert len(project["images"]) == 2
         assert any(m["shape"] == "point" for m in project["images"][0]["markers"])
         assert project["images"][0]["detectionChecks"], "No successful detection check"
@@ -221,7 +242,11 @@ def narrow(browser, path, label, project, width):
         data = base64.b64decode(im["dataUrl"].split(",", 1)[1])
         suffix = "webp" if im["dataUrl"].startswith("data:image/webp") else "jpg"
         photo_name = "long-sample-photo-" * 7 + "." + suffix
-        page.locator("#filesInput").set_input_files({"name": photo_name, "mimeType": im["dataUrl"].split(";", 1)[0][5:], "buffer": data})
+        second_name = "second." + suffix
+        page.locator("#filesInput").set_input_files([
+            {"name": name, "mimeType": im["dataUrl"].split(";", 1)[0][5:], "buffer": data}
+            for name in (photo_name, second_name)
+        ])
         expect(page.locator("#workspace")).to_be_visible()
         expect(page.locator("#currentImageName")).to_have_text(photo_name)
         page.locator("#workspaceDetect").tap()
@@ -243,6 +268,35 @@ def narrow(browser, path, label, project, width):
         expect(page.locator("#autoSaveDetect")).to_be_enabled()
         page.locator("#autoCloseEditor").tap()
         expect(page.locator("#autoDlg")).to_be_hidden()
+        complete = page.locator("#completeBtn")
+        position = page.locator("#photoPosition")
+        expect(position).to_have_text("1 / 2枚")
+        complete.click()
+        expect(complete).to_have_attribute("aria-pressed", "true")
+        expect(position).to_have_text("1 / 2枚")
+        page.locator("#nextImage").click()
+        expect(complete).to_have_attribute("aria-pressed", "false")
+        expect(position).to_have_text("2 / 2枚")
+        history_buttons = [page.locator(selector) for selector in ("#mobUndo", "#mobRedo")]
+        history_positions = [button.bounding_box() for button in history_buttons]
+        position.click()
+        sheet = page.locator('#workspaceInspector[role="dialog"]')
+        expect(sheet).to_be_visible()
+        expect(page.locator("#inspectorTabPhotos")).to_be_focused()
+        preview = page.locator("#canvasWrap").bounding_box()
+        assert preview["height"] > 40 and preview["y"] + preview["height"] <= sheet.bounding_box()["y"] + 2
+        assert [button.bounding_box() for button in history_buttons] == history_positions
+        page.locator("#inspectorTabProject").click()
+        position.click()
+        expect(page.locator("#inspectorPhotos")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
+        expect(position).to_be_focused()
+        position.click()
+        page.locator("#imageStrip .thumb").first.click()
+        expect(sheet).to_be_hidden()
+        expect(page.locator("#canvasWrap")).to_be_focused()
+        expect(complete).to_have_attribute("aria-pressed", "true")
         no_horizontal_overflow(page)
         page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")

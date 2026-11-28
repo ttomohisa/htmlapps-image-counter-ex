@@ -8,7 +8,7 @@ const check=(categoryId='a',reviewed=false)=>({categoryId,detectedAt:17200000000
 const photo=(id,extra={})=>({id,name:id+'.png',dataUrl:id,width:1200,height:800,note:'keep',completed:false,adjustments:{brightness:100,contrast:100,grayscale:0,rotation:0},markers:[],...extra});
 function setup(images=[photo('one')]){
   const nodes=new Map(),saved=[],messages=[],navigated=[];
-  const element=()=>({children:[],hidden:false,disabled:false,style:{},dataset:{},textContent:'',classList:{toggle(){}},append(...items){this.children.push(...items)},setAttribute(){}});
+  const element=()=>({children:[],hidden:false,disabled:false,style:{},dataset:{},textContent:'',classList:{toggle(){}},append(...items){this.children.push(...items)},setAttribute(k,v){this[k]=v}});
   const $=selector=>{if(!nodes.has(selector))nodes.set(selector,element());return nodes.get(selector)};
   const c={resetReviewSelection(){},cancelMarkerInteraction(){},pointers:new Map(),gesture:null,structuredClone,Date,Math,P:{title:'Workflow',updatedAt:123,categories:[{id:'a',name:'A',color:'#d15c52',visible:true},{id:'b',name:'B',color:'#16624f',visible:false}],settings:{},images:structuredClone(images)},activeImageId:images[0].id,activeCategoryId:'a',selectedMarkerId:null,history:[],future:[],busy:false,$,document:{createElement:element},Toast:{show:(...args)=>messages.push(args)},Confirm:{ask:async()=>true},t:(key,values={})=>key+Object.entries(values).map(([name,value])=>` ${name}=${value}`).join(''),setTranslatedLabel(){},renderStorageSoon(){},renderAll(){},scheduleSave:()=>saved.push(copy(c.P)),quickDetectionBusy:()=>c.busy,switchImage:id=>{navigated.push(id);c.activeImageId=id}};
   vm.createContext(c);vm.runInContext([
@@ -54,28 +54,22 @@ test('zero-result review remains actionable and ordinary completion waits for it
   await c.toggleComplete();assert.equal(c.P.images[0].completed,true);
 });
 
-test('review-and-next completes once, skips completed photos, wraps, and Undo restores pending checks',async()=>{
-  const {c,saved,navigated}=setup([photo('one'),photo('two',{completed:true}),photo('three',{markers:[marker('review')],detectionChecks:[check()]})]);
-  c.activeImageId='three';const before=copy(c.P.images);
-  assert.equal(typeof c.reviewAndNext,'function','review-and-next must be available');await c.reviewAndNext();
-  assert.equal(c.P.images[2].completed,true);assert.equal(c.P.images[2].markers[0].needsReview,false);assert.equal(c.P.images[2].markers[0].autoReplaceable,undefined);
-  assert.equal(c.P.images[2].detectionChecks[0].reviewed,true);assert.deepEqual(navigated,['one']);assert.equal(c.activeImageId,'one');
-  assert.deepEqual(copy(c.P.images.slice(0,2)),before.slice(0,2));assert.equal(c.history.length,1);assert.equal(saved.length,1);
-  const reviewed=copy(c.P.images);c.undo();assert.deepEqual(copy(c.P.images),before);c.redo();assert.deepEqual(copy(c.P.images),reviewed);
-});
-
-test('review-and-next on the final pending zero-result photo stays put and announces completion',async()=>{
-  const {c,navigated,messages}=setup([photo('one',{completed:true}),photo('two',{detectionChecks:[check()]})]);c.activeImageId='two';
-  assert.equal(typeof c.reviewAndNext,'function');await c.reviewAndNext();
-  assert.equal(c.P.images[1].completed,true);assert.equal(c.P.images[1].detectionChecks[0].reviewed,true);assert.deepEqual(navigated,[]);assert.equal(c.activeImageId,'two');
-  assert.ok(messages.some(args=>args[0].includes('noIncomplete')),'last-photo action must announce that all photos are complete');
-  assert.equal(c.history.length,1);await c.reviewAndNext();assert.equal(c.history.length,1,'repeated completed action must not add history');
+test('the completion toggle exposes its state and reopens the same photo with one reversible change per press',async()=>{
+  const {c,nodes,saved,navigated}=setup([photo('one'),photo('two')]);
+  c.renderPhotoReview();const button=nodes.get('#completeBtn');
+  assert.equal(button?.['aria-pressed'],'false');
+  await c.toggleComplete();c.renderPhotoReview();
+  assert.equal(button['aria-pressed'],'true');assert.equal(c.P.images[0].completed,true);
+  await c.toggleComplete();c.renderPhotoReview();
+  assert.equal(button['aria-pressed'],'false');assert.equal(c.activeImageId,'one');
+  assert.deepEqual(navigated,[]);assert.equal(c.history.length,2);assert.equal(saved.length,2);
+  c.undo();assert.equal(c.P.images[0].completed,true);c.redo();assert.equal(c.P.images[0].completed,false);
 });
 
 test('review actions during inference and already-reviewed no-op actions preserve history and redo',async()=>{
   const {c,saved,navigated}=setup([photo('one',{markers:[marker('review')],detectionChecks:[check()]})]);
   c.busy=true;c.future.push({sentinel:'redo'});const before=JSON.stringify(c.P);
-  c.markImageReviewed();assert.equal(typeof c.reviewAndNext,'function');await c.reviewAndNext();
+  c.markImageReviewed();await c.toggleComplete();
   assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,0);assert.equal(c.future.length,1);assert.equal(saved.length,0);assert.deepEqual(navigated,[]);
   c.busy=false;c.P.images[0].markers=[];c.P.images[0].detectionChecks=[check('a',true)];c.markImageReviewed();
   assert.equal(c.history.length,0);assert.equal(c.future.length,1);assert.equal(saved.length,0);
@@ -97,15 +91,6 @@ test('clearing a manual flag keeps untouched boxes replaceable until the photo i
   await c.toggleComplete();assert.equal(c.photoStatus(c.P.images[0]),'complete');
   assert.equal(c.P.images[0].markers[0].autoReplaceable,undefined);
   c.undo();assert.equal(c.P.images[0].markers[0].autoReplaceable,true);
-});
-
-for(const movedFocus of [false,true])test(`review-and-next restores keyboard focus after decoding without stealing newer focus (${movedFocus})`,async()=>{
-  const {c,nodes}=setup([photo('one'),photo('two')]);c.renderPhotoReview();
-  const button=nodes.get('#reviewNext'),other={id:'new-owner'};let focused=0;
-  c.document.body={id:'body'};c.document.activeElement=button;button.focus=()=>{focused++;c.document.activeElement=button};
-  c.renderAll=()=>{c.renderPhotoReview();if(button.disabled)c.document.activeElement=c.document.body};
-  c.switchImage=async id=>{await Promise.resolve();c.activeImageId=id;c.renderAll();if(movedFocus)c.document.activeElement=other;return true};
-  await c.reviewAndNext();assert.equal(focused,movedFocus?0:1);assert.equal(c.document.activeElement,movedFocus?other:button);
 });
 
 test('manual type changes protect automatic results and remain reversible',()=>{

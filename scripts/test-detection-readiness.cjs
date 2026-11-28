@@ -44,6 +44,7 @@ test('photo import completion releases the panel opener without a resize or unre
   assert.equal($('#mobileReviewToggle').disabled,true);assert.equal($('#workspaceInspector').hidden,true);
   c.addFiles.pending=0;c.quickSync();
   assert.equal($('#mobileReviewToggle').disabled,false,'the import finally refresh must release panel navigation too');
+  assert.equal($('#photoPosition').disabled,false,'the photo list must open immediately after an import');
   $('#mobileReviewToggle').onclick();assert.equal($('#workspaceInspector').hidden,false);
 });
 
