@@ -51,9 +51,9 @@ test('dialog accepts only candidate centers within the target region',()=>{
   const region={x:.2,y:.2,w:.4,h:.4},candidates=[{x:.1,y:.25,w:.2,h:.1},{x:.6,y:.25,w:.2,h:.1},{x:.3,y:.3,w:.1,h:.1}];
   const result=env.autoFilter(candidates,[],region);assert.equal(result.accepted.length,2);assert.equal(result.accepted[0].x,.1);assert.equal(result.accepted[1].x,.3);
 });
-test('Replace preserves pending markers outside the target region',()=>{
+test('Replace preserves untouched auto markers outside the target region',()=>{
   const ref={},cat={id:'a',detectionReference:ref},region={x:.2,y:.2,w:.3,h:.3};
-  const marker=(id,x)=>({id,shape:'rect',categoryId:'a',x,y:.25,w:.1,h:.1,order:1,createdAt:1,needsReview:true,autoPending:true});
+  const marker=(id,x)=>({id,shape:'rect',categoryId:'a',x,y:.25,w:.1,h:.1,order:1,createdAt:1,needsReview:false,autoReplaceable:true});
   const im={id:'p',dataUrl:'pixels',detectionRegion:region,markers:[marker('outside',.7),marker('inside',.25)],detectionChecks:[],completed:true};
   const project={images:[im],categories:[cat],settings:{}},model={},run={project,category:cat,reference:ref,model,mode:'replace',sources:[{image:im,dataUrl:'pixels'}],targets:[im],historyStarted:false,added:0,removed:0};
   const history=[],env={Number,Math,Date,Set,Map,Array,Error,structuredClone,P:project,autoState:{model},quickState:{run},history,future:[],activeImage:()=>im,activeCategory:()=>cat,pushHistory(){history.push({})},nextOrder:()=>2,id:()=> 'new',touch(){},renderAll(){}};

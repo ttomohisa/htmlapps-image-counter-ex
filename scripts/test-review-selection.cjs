@@ -18,7 +18,7 @@ function fixture(rotation=0,width=1200,height=800){
 for(const rot of [0,90,180,270])for(const [w,h]of [[1200,800],[800,1200]])test(`review tap/drag including rectangle corners preserves data at ${rot} degrees ${w}x${h}`,()=>{
   const f=fixture(rot,w,h),{c}=f,before=JSON.stringify(c.P);f.tap(.25,.3);assert.deepEqual(f.selected(),['a']);
   for(const [x,y]of [[.25,.3],[.15,.2],[.35,.4],[.7,.6]]){const p=f.point(x,y),v={...c.view};f.send('pointerdown',p.x,p.y);f.send('pointermove',p.x+30,p.y+20);f.send('pointerup',p.x+30,p.y+20);assert.ok(Math.abs(c.view.panX-v.panX-30)<1e-9);assert.ok(Math.abs(c.view.panY-v.panY-20)<1e-9)}
-  f.tap(.92,.92);assert.deepEqual(f.selected(),[]);assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,0);assert.equal(f.saves(),0);
+  f.tap(.92,.92);assert.deepEqual(f.selected(),['a'],'a blank tap keeps the existing bulk selection');assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,0);assert.equal(f.saves(),0);
 });
 test('multiple taps toggle visible markers and range adds only centers from all visible types',()=>{
   const f=fixture(),{c}=f;c.setReviewKind('multiple');f.tap(.25,.3);f.tap(.7,.6);assert.deepEqual(f.selected(),['a','b']);f.tap(.25,.3);assert.deepEqual(f.selected(),['b']);
@@ -41,10 +41,14 @@ for(const change of ['project','photo','pixels','hidden','global','mode','undo']
   const before=JSON.stringify(c.P),n=c.history.length;c.deleteReviewSelection();assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,n);assert.deepEqual(f.selected(),[]);
 });
 test('stale toast cannot undo a newer edit or another project',()=>{const f=fixture(),{c}=f;f.tap(.25,.3);c.deleteReviewSelection();const undo=f.toast()[2];c.pushHistory();c.P.images[0].note='newer';const before=JSON.stringify(c.P);undo();assert.equal(JSON.stringify(c.P),before)});
-test('Edit explicitly selects the matching edit mode and preserves only the one marker',()=>{const f=fixture(),{c}=f;f.tap(.25,.3);c.editReviewMarker();assert.equal(c.mode,'rect');assert.equal(c.selectedMarkerId,'a');assert.deepEqual(f.selected(),[]);assert.equal(c.history.length,0);c.setMode('review');f.tap(.7,.6);c.editReviewMarker();assert.equal(c.mode,'point');assert.equal(c.selectedMarkerId,'b')});
+test('tapping an existing rectangle immediately selects it for editing while Point stays active',()=>{
+  const f=fixture(),{c}=f;c.setMode('point');const before=JSON.stringify(c.P);
+  f.tap(.25,.3);assert.equal(c.selectedMarkerId,'a');assert.equal(c.mode,'point');
+  assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,0);assert.equal(f.saves(),0);
+});
 test('empty, hidden, dialog and busy selections never delete data or clear redo',()=>{for(const guard of ['empty','dialog','busy','inert']){const f=fixture(),{c}=f;if(guard!=='empty')f.tap(.25,.3);if(guard==='dialog')c.document.querySelector=()=>({});if(guard==='busy')c.quickDetectionBusy=()=>true;if(guard==='inert')c.$('#workspace').inert=true;const before=JSON.stringify(c.P);c.deleteReviewSelection();assert.equal(JSON.stringify(c.P),before);assert.equal(c.future.length,1);assert.equal(f.saves(),0)}});
 test('dragging away and returning to the start never selects a marker',()=>{const f=fixture(),p=f.point(.25,.3);f.send('pointerdown',p.x,p.y);f.send('pointermove',p.x+30,p.y+30);f.send('pointerup',p.x,p.y);assert.deepEqual(f.selected(),[]);assert.equal(f.saves(),0)});
-for(const kind of ['single','multiple'])for(const end of ['pointercancel','lostpointercapture'])test(`${kind} ${end} preserves existing selection and abandons the pending tap`,()=>{const f=fixture(),{c}=f;f.tap(.7,.6);c.setReviewKind(kind);const p=f.point(.25,.3);f.send('pointerdown',p.x,p.y);f.send(end,p.x,p.y);f.send('pointerup',p.x,p.y);assert.deepEqual(f.selected(),['b']);assert.equal(f.saves(),0)});
+for(const kind of ['multiple','range'])for(const end of ['pointercancel','lostpointercapture'])test(`${kind} ${end} preserves existing selection and abandons the pending tap`,()=>{const f=fixture(),{c}=f;f.tap(.7,.6);c.setReviewKind(kind);const p=f.point(.25,.3);f.send('pointerdown',p.x,p.y);f.send(end,p.x,p.y);f.send('pointerup',p.x,p.y);assert.deepEqual(f.selected(),['b']);assert.equal(f.saves(),0)});
 test('keyboard Delete and Escape use review selection and respect focus, dialogs, hidden state and busy guards',()=>{
   for(const guard of ['none','input','textarea','select','button','contenteditable','dialog','busy','inert','hidden']){
     const f=fixture(),{c}=f;let keydown,prevented=0;c.document.addEventListener=(type,fn)=>{if(type==='keydown')keydown=fn};vm.runInContext(section('// EDITOR:KEYBOARD:BEGIN','// EDITOR:KEYBOARD:END'),c);f.tap(.25,.3);
@@ -54,14 +58,36 @@ test('keyboard Delete and Escape use review selection and respect focus, dialogs
     if(guard==='none'){f.tap(.7,.6);keydown({key:'Escape',preventDefault(){}});assert.deepEqual(f.selected(),[]);assert.equal(c.P.images[0].markers.length,2)}
   }
 });
-test('successful quick detection enters review even for zero or partially cancelled batches, stale work does not',()=>{
-  for(const phase of ['done','cancelled','error','changed'])for(const committed of [false,true]){
-    const f=fixture(),{c}=f;c.mode='point';c.quickState={run:null};const run={project:c.P,historyStarted:committed,opener:'#quickCurrent'};c.quickState.run=run;vm.runInContext(section('function finishQuickDetection(','async function startQuickDetection('),c);c.finishQuickDetection(run,phase);assert.equal(c.mode,committed&&phase!=='changed'?'review':'point');assert.equal(c.history.length,0);
+test('detection preserves the chosen tool for successful, zero, partial and stale runs',()=>{
+  for(const tool of ['point','rect','pan','review'])for(const phase of ['done','cancelled','error','changed'])for(const committed of [false,true]){
+    const f=fixture(),{c}=f;c.mode=tool;c.quickState={run:null};const run={project:c.P,historyStarted:committed,opener:'#quickCurrent'};c.quickState.run=run;vm.runInContext(section('function finishQuickDetection(','async function startQuickDetection('),c);c.finishQuickDetection(run,phase);assert.equal(c.mode,tool);assert.equal(c.history.length,0);
   }
 });
-test('dialog apply enters review only when it adds markers and keeps detection metadata',()=>{
+test('applying candidates keeps the active tool and accepted marker state',()=>{
   const f=fixture(),{c}=f;c.mode='point';c.id=()=> 'applied';vm.runInContext(section('// AUTO:CORE:BEGIN','// AUTO:CORE:END'),c);const owner={project:c.P,imageId:'photo',dataUrl:'pixels',categoryId:'one'};
-  assert.equal(c.applyAutoCandidates(owner,[{x:.8,y:.1,w:.1,h:.1,score:.9}],'one'),1);assert.equal(c.mode,'review');assert.equal(c.history.length,1);assert.equal(c.P.images[0].markers.at(-1).needsReview,false);assert.equal(c.P.images[0].markers.at(-1).autoPending,undefined);
+  assert.equal(c.applyAutoCandidates(owner,[{x:.8,y:.1,w:.1,h:.1,score:.9}],'one'),1);assert.equal(c.mode,'point');assert.equal(c.history.length,1);assert.equal(c.P.images[0].markers.at(-1).needsReview,false);assert.equal(c.P.images[0].markers.at(-1).autoPending,undefined);
 });
 test('review deletion remains available after a modal renders the same selection and closes',()=>{const f=fixture(),{c}=f;f.tap(.25,.3);let modal=true;c.document.querySelector=()=>modal?{}:null;c.renderModes();modal=false;assert.equal(c.$('#reviewDelete').disabled,false);c.deleteReviewSelection();assert.equal(c.P.images[0].markers.length,2)});
 test('selection-clear translation does not replace the existing marker-review-flag label',()=>{const c={};vm.createContext(c);vm.runInContext(section('const I18N=','let lang='),c);assert.equal(vm.runInContext('I18N.en.reviewClear',c),'Clear review');assert.equal(vm.runInContext('I18N.ja.reviewClear',c),'要確認を解除');assert.equal(vm.runInContext('I18N.en.reviewClearSelection',c),'Clear selection')});
+test('counting exposes a method selector and starts bulk selection from a numbered mark',()=>{
+  assert.match(source,/<select id="countingMethod"[^>]*>[\s\S]*?<option value="point"[^>]*>[\s\S]*?<option value="rect"/);
+  assert.doesNotMatch(source,/<button id="(?:pointMode|rectMode|reviewMode)"/);
+  assert.match(source,/id="markerPop"[\s\S]*?<button id="selectMoreMarkers"/);
+  const f=fixture(),{c}=f;c.setMode('rect');f.tap(.25,.3);
+  assert.equal(c.selectedMarkerId,'a');c.startMarkSelection();
+  assert.equal(c.mode,'review');assert.deepEqual(f.selected(),['a']);
+  f.tap(.7,.6);assert.deepEqual(f.selected(),['a','b']);
+  c.finishMarkSelection();assert.equal(c.mode,'rect');assert.equal(c.selectedMarkerId,null);assert.equal(f.saves(),0);
+});
+for(const rotation of [0,90,180,270])test('contextual Move uses original coordinates without setting review at '+rotation,()=>{
+  const f=fixture(rotation),{c}=f;c.setMode('point');f.tap(.7,.6);c.toggleMarkerMove();
+  f.tap(.3,.4);const m=c.activeImage().markers.find(m=>m.id==='b');
+  assert.ok(Math.abs(m.x-.3)<1e-8&&Math.abs(m.y-.4)<1e-8);
+  assert.equal(m.needsReview,false);assert.equal(c.activeImage().markers.length,3);assert.equal(c.history.length,1);
+  c.undo();assert.equal(c.activeImage().markers.find(m=>m.id==='b').x,.7);
+});
+test('cancelled move destination preserves its geometry and history',()=>{
+  const f=fixture(),{c}=f;c.setMode('point');f.tap(.7,.6);c.toggleMarkerMove();
+  const before=JSON.stringify(c.P),p=f.point(.3,.4);f.send('pointerdown',p.x,p.y);f.send('pointercancel',p.x,p.y);f.send('pointerup',p.x,p.y);
+  assert.equal(JSON.stringify(c.P),before);assert.equal(f.saves(),0);assert.equal(c.history.length,0);
+});

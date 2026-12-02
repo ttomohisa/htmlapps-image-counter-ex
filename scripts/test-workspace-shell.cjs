@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 let source=fs.readFileSync(process.env.IMAGE_COUNTER_HTML||require('node:path').join(__dirname,'../src/index.template.html'),'utf8');
 if(source.includes('id="self-extract-payload"'))source=require('node:zlib').gunzipSync(Buffer.from(source.match(/<script id="self-extract-payload" type="application\/octet-stream">([A-Za-z0-9+/=\r\n]+)<\/script>/)[1],'base64')).toString('utf8');
-function fixture(){const nodes=new Map(),events={},calls=[];let c;function node(id){const classes=new Set();return{id,hidden:false,disabled:false,inert:false,textContent:'',attributes:{},classList:{toggle(name,on){if(on===undefined)on=!classes.has(name);if(on)classes.add(name);else classes.delete(name);return on},contains:name=>classes.has(name)},setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]},getClientRects(){return this.hidden?[]:[{}]},focus(){c.document.activeElement=this},contains(n){return n===this},addEventListener(k,f){this[k]=f}}}const $=s=>{if(!nodes.has(s))nodes.set(s,node(s));return nodes.get(s)};c={lang:'en',P:{images:[{}]},mode:'point',$,activeImage:()=>({}),matchMedia:()=>({matches:false}),quickDetectionBusy:()=>false,document:{body:node('body'),activeElement:null,querySelector:()=>null},getComputedStyle:()=>({visibility:'visible'}),cancelMarkerInteraction:()=>calls.push('cancel'),pointers:new Map([[1,{}]]),gesture:{},requestAnimationFrame:f=>f(),resizeCanvas:()=>calls.push('resize'),renderCanvas(){},addEventListener:(k,f)=>events[k]=f,t:k=>k,photoFilterTarget:()=>null,navigateFilteredPhoto(){},reviewAndNext(){}};c.document.activeElement=c.document.body;vm.createContext(c);vm.runInContext(source.slice(source.indexOf('const I18N='),source.indexOf('let lang='))+source.slice(source.indexOf('function t('),source.indexOf('function applyTranslatedAttributes(')),c);const a=source.indexOf('// MOBILE:REVIEW:BEGIN'),b=source.indexOf('// MOBILE:REVIEW:END');vm.runInContext(source.slice(a,b),c);return{c,$,events,calls}}
+function fixture(){const nodes=new Map(),events={},calls=[];let c;function node(id){const classes=new Set();return{id,hidden:false,disabled:false,inert:false,textContent:'',attributes:{},classList:{toggle(name,on){if(on===undefined)on=!classes.has(name);if(on)classes.add(name);else classes.delete(name);return on},contains:name=>classes.has(name)},setAttribute(k,v){this.attributes[k]=v},getAttribute(k){return this.attributes[k]},getClientRects(){return this.hidden?[]:[{}]},focus(){c.document.activeElement=this},contains(n){return n===this},addEventListener(k,f){this[k]=f}}}const $=s=>{if(!nodes.has(s))nodes.set(s,node(s));return nodes.get(s)};c={lang:'en',P:{images:[{}]},mode:'point',$,activeImage:()=>({}),matchMedia:()=>({matches:false}),quickDetectionBusy:()=>false,document:{body:node('body'),activeElement:null,querySelector:()=>null},getComputedStyle:()=>({visibility:'visible'}),cancelMarkerInteraction:()=>calls.push('cancel'),pointers:new Map([[1,{}]]),gesture:{},requestAnimationFrame:f=>f(),resizeCanvas:()=>calls.push('resize'),renderCanvas(){},addEventListener:(k,f)=>events[k]=f,t:k=>k,photoFilterTarget:()=>null,navigateFilteredPhoto(){}};c.document.activeElement=c.document.body;vm.createContext(c);vm.runInContext(source.slice(source.indexOf('const I18N='),source.indexOf('let lang='))+source.slice(source.indexOf('function t('),source.indexOf('function applyTranslatedAttributes(')),c);const a=source.indexOf('// MOBILE:REVIEW:BEGIN'),b=source.indexOf('// MOBILE:REVIEW:END');vm.runInContext(source.slice(a,b),c);return{c,$,events,calls}}
 test('inspector state belongs to accepted project, survives modes and language without serializing',()=>{const{c,$}=fixture();assert.equal(typeof c.setWorkspacePanel,'function');const before=JSON.stringify(c.P);c.renderWorkspaceShell();c.setWorkspacePanel('detection');assert.equal($('#inspectorDetection').hidden,false);c.mode='review';c.renderWorkspaceShell();assert.equal($('#inspectorDetection').hidden,false);assert.equal(JSON.stringify(c.P),before);c.P={images:[{}]};c.renderWorkspaceShell();assert.equal($('#inspectorPhotos').hidden,false)});
 test('layout transitions abandon gestures before geometry changes and cannot commit later',()=>{const{c,calls,events}=fixture();c.renderWorkspaceShell();c.setWorkspacePanel('project');assert.equal(calls[0],'cancel');assert.equal(c.pointers.size,0);assert.equal(c.gesture,null);calls.length=0;events.resize();assert.equal(calls[0],'cancel')});
 test('busy and modal guards reject inspector changes; close repairs only hidden focus',()=>{const{c,$}=fixture();c.renderWorkspaceShell();c.quickDetectionBusy=()=>true;c.setWorkspacePanel('project');assert.equal($('#inspectorPhotos').hidden,false);c.quickDetectionBusy=()=>false;c.setWorkspacePanel('project');const input=$('#projectTitle');c.document.activeElement=input;input.hidden=true;c.setWorkspaceOpen(false);assert.equal(c.document.activeElement,$('#mobileReviewToggle'));c.document.activeElement=$('#other');c.setWorkspaceOpen(true);assert.equal(c.document.activeElement,$('#other'))});
@@ -20,7 +20,16 @@ for(const mode of ['point','rect','review'])for(const transition of ['panel','re
 });
 
 
-test('mobile inspector opening and breakpoint repair choose its visible tab; newer focus is preserved',()=>{const{c,$,events}=fixture();c.matchMedia=()=>({matches:true});const viewer={inert:false};$('#canvasWrap').closest=()=>viewer;for(const id of ['#mobileReviewToggle','#canvasWrap','#workspaceDetect']){$(id).getClientRects=()=>viewer.inert?[]:[{}]};c.renderWorkspaceShell();c.document.activeElement=$('#mobileReviewToggle');c.setWorkspaceOpen(true);assert.equal(c.document.activeElement,$('#inspectorTabPhotos'));c.document.activeElement=$('#workspaceDetect');events.resize();assert.equal(c.document.activeElement,$('#inspectorTabPhotos'));c.document.activeElement=$('#other');events.resize();assert.equal(c.document.activeElement,$('#other'))});
+test('mobile tools keep the header navigable and move focus from covered canvas controls into the sheet',()=>{
+  const {c,$,events}=fixture();c.matchMedia=()=>({matches:true});
+  const stage={inert:false};$('#canvasWrap').closest=selector=>selector==='.canvas-stage'?stage:selector==='[inert]'&&stage.inert?stage:null;
+  c.renderWorkspaceShell();c.document.activeElement=$('#mobileReviewToggle');$('#mobileReviewToggle').onclick();
+  assert.equal(c.document.activeElement,$('#inspectorTabPhotos'));assert.equal(stage.inert,true);
+  c.document.activeElement=$('#canvasWrap');events.resize();assert.equal(c.document.activeElement,$('#inspectorTabPhotos'));
+  c.document.activeElement=$('#photoPosition');events.resize();assert.equal(c.document.activeElement,$('#photoPosition'));
+  c.setWorkspacePanel('detection');$('#photoPosition').onclick();assert.equal($('#inspectorPhotos').hidden,false);
+  c.setWorkspaceOpen(false);assert.equal(stage.inert,false);
+});
 test('live correction restores mobile photo before showing nonmodal dialog',()=>{const{c,$}=fixture();c.matchMedia=()=>({matches:true});c.renderAdjust=()=>{};let previewOpen=false;$('#adjustDlg').show=()=>{previewOpen=$('#workspaceInspector').hidden};c.renderWorkspaceShell();c.setWorkspacePanel('project');assert.equal(typeof c.openWorkspaceAdjust,'function');c.openWorkspaceAdjust();assert.equal(previewOpen,true)});
 test('history and photo add controls retain translated accessible names',()=>{for(const id of ['undoBtn','redoBtn','addImagesBtn'])assert.match(source,new RegExp('<button id="'+id+'"[^>]+data-i18n-aria-label='))});
 
@@ -28,7 +37,7 @@ test('completed filtered run returns focus to tools when its launcher becomes di
 
 test('native dialog closing in mobile tools returns to visible inspector without stealing another owner',()=>{const{c,$}=fixture();c.matchMedia=()=>({matches:true});const viewer={inert:false};$('#canvasWrap').closest=()=>viewer;$('#mobileReviewToggle').getClientRects=()=>viewer.inert?[]:[{}];c.renderWorkspaceShell();c.setWorkspacePanel('detection');c.document.activeElement=c.document.body;$('#autoDlg').close();assert.equal(c.document.activeElement,$('#inspectorTabDetection'));c.document.activeElement=$('#other');$('#autoDlg').close();assert.equal(c.document.activeElement,$('#other'));c.lang='ja';c.renderWorkspaceShell();assert.equal($('#workspaceInspector').attributes['aria-label'],'写真と作業の設定');c.lang='en';c.renderWorkspaceShell();assert.equal($('#inspectorTabs').attributes['aria-label'],'Workspace tools')});
 
-for(const [language,openLabel,closeLabel] of [['ja','パネルを開く','パネルを閉じる'],['en','Open panel','Hide panel']])test(`closing the inspector returns focus to its explicit ${language} opener and reopening preserves the selected panel`,()=>{
+for(const [language,openLabel,closeLabel] of [['ja','写真・ツール','ツールを閉じる'],['en','Photos & tools','Hide tools']])test(`closing the inspector returns focus to its explicit ${language} opener and reopening preserves the selected panel`,()=>{
   const{c,$}=fixture();c.lang=language;c.renderWorkspaceShell();c.setWorkspacePanel('detection');
   const before=JSON.stringify(c.P),toggle=$('#mobileReviewToggle'),label=$('#workspacePanelLabel');
   assert.equal(label.textContent,closeLabel);assert.equal(toggle.getAttribute('aria-expanded'),'true');
@@ -62,12 +71,13 @@ for(const guard of ['import','busy','modal','inert'])test(`panel close and reope
   assert.equal($('#inspectorDetection').hidden,false);assert.equal(JSON.stringify(c.P),before);
 });
 
-test('the prominent action follows counting versus review mode without changing inspector state or saved work',()=>{
+test('the mode guide follows counting and selection without changing inspector state or saved work',()=>{
   const{c,$}=fixture();c.renderWorkspaceShell();c.setWorkspacePanel('project');const before=JSON.stringify(c.P);
   for(const mode of ['point','review','rect','pan','review']){
     c.mode=mode;c.renderWorkspaceShell();
-    assert.equal($('#workspaceDetect').classList.contains('primary'),mode!=='review',mode+' detection priority');
-    assert.equal($('#reviewNext').classList.contains('primary'),mode==='review',mode+' review priority');
+    assert.equal($('#workspaceDetect').classList.contains('primary'),false,mode+' detection priority');
+    const guide={point:'guidePoint',rect:'guideRect',pan:'guidePan',review:'guideReview'}[mode];
+    assert.equal($('#modeGuide').textContent,c.t(guide));
     assert.equal($('#inspectorProject').hidden,false);assert.equal(JSON.stringify(c.P),before);
   }
 });
@@ -131,4 +141,31 @@ test('finished detection details leave photo view and return outside inert works
  c.placeQuickProgress(panel,true);assert.equal(panel.parentElement,hosts['.main']);
  c.placeQuickProgress(panel,false);assert.equal(panel.parentElement,hosts['#inspectorDetection']);
  c.placeQuickProgress(panel,true);assert.equal(panel.parentElement,hosts['.main']);
+});
+
+test('the position control always opens Photos and returns focus to the same control when dismissed',()=>{
+  const {c,$,events}=fixture();
+  c.matchMedia=()=>({matches:true});
+  c.renderWorkspaceShell();c.setWorkspacePanel('project');c.setWorkspaceOpen(false);
+  const position=$('#photoPosition');
+  assert.equal(typeof position.onclick,'function','photo position has a direct list action');
+  c.document.activeElement=position;position.onclick();
+  assert.equal($('#workspaceInspector').getAttribute('role'),'dialog');
+  assert.equal($('#inspectorPhotos').hidden,false);
+  assert.equal(c.document.activeElement,$('#inspectorTabPhotos'));
+  assert.equal(position.getAttribute('aria-expanded'),'true');
+  events.keydown({key:'Escape',preventDefault(){}});
+  assert.equal($('#workspaceInspector').hidden,true);
+  assert.equal(c.document.activeElement,position);
+});
+
+test('selecting a thumbnail reveals and focuses the photo only after a successful phone selection',async()=>{
+  const {c,$}=fixture();c.matchMedia=()=>({matches:true});
+  c.renderWorkspaceShell();c.setWorkspacePanel('photos');const thumb=$('#thumb');
+  assert.equal(typeof c.selectThumbnailPhoto,'function','thumbnail selection can return to the photo');
+  c.document.activeElement=thumb;c.navigateFilteredPhoto=async()=>false;
+  assert.equal(await c.selectThumbnailPhoto('one'),false);assert.equal($('#workspaceInspector').hidden,false);
+  c.navigateFilteredPhoto=async()=>true;
+  await c.selectThumbnailPhoto('one');assert.equal($('#workspaceInspector').hidden,true);
+  assert.equal(c.document.activeElement,$('#canvasWrap'));
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Open photos, resume work or try a small brass-nut photo sample from the compact start screen. The desktop workspace and saved viewer are centered with a maximum width of 1200 px.
+- Draw the first automatic-count example on the current photo. Reuse it on later photos and see added counts, totals and detection undo below the image. New detections count immediately. Hand-set review flags survive reruns and reopening saved work.
+- Tap to count, or tap a number to edit its marker. Multiple selection and range selection open from the selected marker. Mobile Undo and Redo stay in consistent positions.
+- Switch photos with the arrows or position indicator. Completion is independent. Phone tools and thumbnails open over the lower portion of the workspace.
+- Show autosave status while counting. Save work HTML directly to continue editing, or choose whether to include numbered JPEGs in a results ZIP.
+
 ## 2.0.1
 
 - Validate saved work and drafts; retain originals when optional compression fails or grows the payload; decode every imported photo before replacing work.

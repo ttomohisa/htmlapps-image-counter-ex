@@ -69,6 +69,23 @@ test('closing and reopening the export dialog preserves its session-only image c
   vm.runInContext(section('function showPairedDialog(', 'function setMarkersVisible(')+section("$('#exportBtn').onclick=", ";$('#completeBtn').addEventListener")+';',f.c);
   f.$('#exportBtn').onclick();assert.equal(f.$('#zipIncludeImages').checked,false);f.$('#mobExport').onclick();assert.equal(opens,2);assert.equal(f.$('#zipIncludeImages').checked,false);assert.equal(JSON.stringify(f.c.P),before);
 });
+test('choosing an export destination preserves the filename and moves focus to its options',()=>{
+  const f=fixture({includeImages:false,name:'Evening count'});
+  const focused=[];
+  for(const selector of ['#zipCsvOnly','#zipIncludeImages','#chooseResults']){
+    f.$(selector).focus=()=>focused.push(selector);
+  }
+  vm.runInContext(section('function showExportChoices(', 'function setMarkersVisible('),f.c);
+  f.c.showExportChoices(false);
+  assert.equal(f.$('#resultChoices').hidden,true);
+  assert.equal(f.$('#exportExt').textContent,'.html');
+  f.c.showExportChoices(true,true);
+  assert.equal(f.$('#saveChoices').hidden,true);
+  assert.equal(f.$('#exportExt').textContent,'.zip');
+  f.c.showExportChoices(false,true);
+  assert.deepEqual(focused,['#zipCsvOnly','#chooseResults']);
+  assert.equal(f.$('#exportName').value,'Evening count');
+});
 test('CSV-only retains all hidden markers, review counts and original coordinates at every rotation',async()=>{
   for(const rotation of [0,90,180,270]){const f=fixture({includeImages:false});f.c.P.images[0].adjustments.rotation=rotation;f.c.P.settings.markersVisible=false;f.c.P.categories.forEach(c=>c.visible=false);await f.click();assert.deepEqual(f.errors,[]);assert.deepEqual(f.calls,[]);const files=await readZip(f.saves[0].blob);assert.equal(files.get('markers.csv').toString('utf8'),expectedMarkers.replaceAll(',120,0,90,',`,120,0,${rotation},`));assert.equal(files.get('summary.csv').toString('utf8'),expectedSummary);}
 });
@@ -77,8 +94,8 @@ test('CSV-only ZIP is valid for a project with no images and uses safe edited fi
   f.$('#exportName').value='...';await f.click();assert.equal(f.saves[1].name,'image-counter.zip');
 });
 test('ZIP image option is an initially checked native input with a translated accessible label',()=>{
-  const input=source.match(/<input\b[^>]*id="zipIncludeImages"[^>]*>/);assert.ok(input,'ZIP image option must exist');assert.match(input[0],/type="checkbox"/);assert.match(input[0],/\bchecked\b/);assert.match(source,/<label[^>]*for="zipIncludeImages"[^>]*data-i18n="includeAnnotatedJpegs"/);
-  const c={};vm.createContext(c);vm.runInContext(section('const I18N=', 'let lang=').replace('const I18N=','globalThis.I18N='),c);for(const lang of ['ja','en'])assert.ok(c.I18N[lang].includeAnnotatedJpegs);
+  const input=source.match(/<input\b[^>]*id="zipIncludeImages"[^>]*>/);assert.ok(input,'ZIP image option must exist');assert.match(input[0],/type="radio"/);assert.match(input[0],/\bchecked\b/);assert.match(source,/<label[^>]*for="zipIncludeImages"[^>]*data-i18n="csvWithPhotos"/);
+  const c={};vm.createContext(c);vm.runInContext(section('const I18N=', 'let lang=').replace('const I18N=','globalThis.I18N='),c);for(const lang of ['ja','en'])assert.ok(c.I18N[lang].csvWithPhotos);
 });
 
 

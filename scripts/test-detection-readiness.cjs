@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // workspace code, including translations, from each source/release variant.
 const harness=fs.readFileSync(path.join(__dirname,'test-scoped-review.cjs'),'utf8').split("test('filtered run snapshots")[0];
 const context={require,__dirname,process,console,structuredClone,Buffer};
-vm.runInNewContext(harness+'\nglobalThis.makeFixture=fixture;',context);
+vm.runInNewContext(harness+'\nglobalThis.makeFixture=fixture; globalThis.workflow=section("// QUICK:CORE:BEGIN","// QUICK:CORE:END");globalThis.geometry=section("function toDisplayNorm(","function canvasCssSize(")+section("function screenToOriginal(","function originalToScreen(");',context);
 function fixture(){
   const f=context.makeFixture(),{c}=f;
   c.activeCategory=()=>c.P?.categories.find(category=>category.id===c.activeCategoryId)||null;
@@ -44,13 +44,14 @@ test('photo import completion releases the panel opener without a resize or unre
   assert.equal($('#mobileReviewToggle').disabled,true);assert.equal($('#workspaceInspector').hidden,true);
   c.addFiles.pending=0;c.quickSync();
   assert.equal($('#mobileReviewToggle').disabled,false,'the import finally refresh must release panel navigation too');
+  assert.equal($('#photoPosition').disabled,false,'the photo list must open immediately after an import');
   $('#mobileReviewToggle').onclick();assert.equal($('#workspaceInspector').hidden,false);
 });
 
 test('missing reference offers actionable setup for the selected category instead of a disabled detection dead end',()=>{
   const {c,$,category}=fixture();category.name='Small steel tubes';delete category.detectionReference;c.quickSync();
   blocked($,['#quickAll','#quickFiltered']);
-  for(const selector of ['#workspaceDetect','#quickCurrent']){assert.equal($(selector).disabled,false,selector);assert.equal($(selector).textContent,c.t('quickSetup'));}
+  for(const selector of ['#workspaceDetect','#quickCurrent']){assert.equal($(selector).disabled,false,selector);assert.equal($(selector).textContent,c.t(selector==='#workspaceDetect'?'photoAutoCount':'quickSetup'));}
   assert.equal($('#autoOpen').disabled,false);assert.equal($('#autoOpen').textContent,c.t('quickAddExamples'));
   assert.ok($('#quickReferenceHint').textContent.includes(category.name));
 });
@@ -59,9 +60,9 @@ test('switching categories and changing references refreshes the action labels w
   const {c,$,category}=fixture(),reference=category.detectionReference;
   c.P.categories.push({id:'b',name:'Washers'});c.activeCategoryId='b';c.quickSync();
   blocked($,['#quickAll']);assert.ok($('#quickReferenceHint').textContent.includes('Washers'));
-  assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetect').textContent,c.t('quickSetup'));
-  c.activeCategoryId=category.id;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('quickCurrent'));
-  delete category.detectionReference;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('quickSetup'));
+  assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
+  c.activeCategoryId=category.id;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
+  delete category.detectionReference;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
   category.detectionReference=reference;const before=JSON.stringify(c.P);c.quickSync();
   assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetectionHint').hidden,true);
   assert.equal($('#autoOpen').textContent,c.t('quickEditExamples'));
@@ -69,7 +70,7 @@ test('switching categories and changing references refreshes the action labels w
   assert.ok($('#quickReferenceHint').textContent.includes(c.t('quickReference',{type:category.name,count:reference.examples.length})));
 });
 
-for(const selector of ['#workspaceDetect','#quickCurrent'])test(`${selector} opens the example editor when unregistered and directly detects after registration`,async()=>{
+for(const selector of ['#quickCurrent'])test(`${selector} opens the example editor when unregistered and directly detects after registration`,async()=>{
   const {c,$,category,calls}=fixture(),reference=category.detectionReference;delete category.detectionReference;c.renderAll();
   await $(selector).click();assert.equal(calls.setup,1);assert.equal(calls.detection,undefined);assert.equal(c.history.length,0);
   category.detectionReference=reference;c.renderAll();await $(selector).click();
@@ -115,4 +116,98 @@ test('running detection explains unavailable actions consistently in photo view 
 test('no photos disables all detection actions with a visible reason',()=>{
   const {c,$}=fixture();c.P.images=[];c.activeImageId=null;c.quickSync();
   blocked($,['#workspaceDetect','#quickCurrent','#quickAll','#quickFiltered']);visibleReason($);
+});
+
+
+test('starting from the photo keeps the first examples in place and never counts a draft',async()=>{
+  const {c,$,category,calls}=fixture();delete category.detectionReference;c.renderAll();
+  const initial=JSON.stringify(c.P);await $('#workspaceDetect').click();
+  assert.equal(calls.setup,undefined);assert.equal($('#photoExampleTools').hidden,false);
+  assert.equal($('#workspaceDetect').disabled,true);
+  assert.equal($('#photoExampleLayer').hidden,false);
+  assert.equal($('#workspaceDetect').textContent,c.t('autoRun'));
+  $('#photoExampleCancel').onclick();
+  assert.equal($('#photoExampleLayer').hidden,true);assert.equal($('#workspaceDetect').disabled,false);
+  assert.equal(JSON.stringify(c.P),initial);assert.equal(c.history.length,0);
+});
+
+test('saved examples run from the photo in one click, and repeated runs report duplicates and zero additions',async()=>{
+  const {c,$,images}=fixture();c.mode='pan';c.lang='ja';
+  // Run the actual batch commit and UI, replacing the inference boundary only.
+  vm.runInContext(context.workflow,c);
+  c.quickInferImage=async()=>({candidates:[{x:.1,y:.2,w:.2,h:.2}]});await $('#workspaceDetect').click();
+  assert.equal(c.mode,'pan');assert.equal(images[0].markers.length,1);
+  assert.equal($('#photoDetectionSummary').textContent,'1個追加・合計1個');
+  assert.equal($('#photoDetectionUndo').hidden,false);assert.equal(c.quickState.report.opener,'#workspaceDetect');
+  await $('#workspaceDetect').click();assert.equal(images[0].markers.length,1);
+  assert.match($('#photoDetectionSummary').textContent,/0個追加・合計1個.*重複.*1/);
+  assert.equal($('#photoRetryExample').hidden,true);
+  $('#photoDetectionUndo').onclick();assert.equal(images[0].markers.length,1);
+  assert.equal($('#photoDetectionResult').hidden,true);
+});
+
+test('an empty run offers example editing beside the result',async()=>{
+  const {c,$}=fixture();vm.runInContext(context.workflow,c);
+  c.quickInferImage=async()=>({candidates:[]});
+  await $('#workspaceDetect').click();
+  assert.equal($('#photoDetectionSummary').textContent,c.t('photoResult',{added:0,total:0}));
+  assert.equal($('#photoRetryExample').hidden,false);
+});
+
+test('a detection-specific undo cannot overwrite later history or changes made without creating history',async()=>{
+  for(const withHistory of [true,false]){
+    const {c,$,images}=fixture();vm.runInContext(context.workflow,c);
+    c.quickInferImage=async()=>({candidates:[{x:.1,y:.2,w:.2,h:.2}]});await $('#workspaceDetect').click();
+    const stale=$('#photoDetectionUndo').onclick;
+    if(withHistory)c.pushHistory();
+    images[0].note='Later edit';c.touch();
+    assert.equal($('#photoDetectionResult').hidden,true);stale();
+    assert.equal(images[0].note,'Later edit');assert.equal(images[0].markers.length,1);
+  }
+});
+
+test('a failed or stopped photo run shows its reason next to the photo without an undo action',async()=>{
+  for(const outcome of ['autoInvalidImage','autoModelError','cancelled']){
+    const {c,$,images}=fixture();vm.runInContext(context.workflow,c);
+    c.quickInferImage=async run=>{if(outcome==='cancelled'){c.finishQuickDetection(run,'cancelled');return}throw Error(outcome)};
+    await $('#workspaceDetect').click();
+    assert.equal($('#photoDetectionResult').hidden,false);
+    assert.ok($('#photoDetectionSummary').textContent.includes(c.t(outcome==='cancelled'?'quickState_cancelled':outcome)));
+    assert.equal($('#photoDetectionUndo').hidden,true);assert.equal(images[0].markers.length,0);
+  }
+});
+
+
+test('photo examples use the current rotated display geometry and abandon interrupted or stale gestures',async()=>{
+  const {c,$,category}=fixture();delete category.detectionReference;c.renderAll();
+  const frame={ox:10,oy:20,dw:200,dh:100,rot:90};
+  c.layout=()=>({...frame});c.screenPoint=e=>({x:e.clientX,y:e.clientY});
+  vm.runInContext(context.geometry,c);
+  let advanced;c.openAutoDetection=boxes=>{advanced=boxes};
+  const layer=$('#photoExampleLayer');layer.setPointerCapture=()=>{};
+  function send(type,id,x,y){
+    layer[type]({pointerId:id,isPrimary:id===1,clientX:x,clientY:y,button:0,stopPropagation(){},preventDefault(){}});
+  }
+  await $('#workspaceDetect').click();
+  send('pointerdown',1,50,40);send('pointermove',1,110,80);send('pointerdown',2,80,70);
+  send('pointerup',2,80,70);send('pointerup',1,110,80);
+  send('pointerdown',1,50,40);send('pointercancel',1,110,80);send('pointerup',1,110,80);
+  send('pointerdown',1,50,40);frame.ox=24;send('pointerup',1,110,80);
+  assert.equal($('#workspaceDetect').disabled,true);
+  frame.ox=10;send('pointerdown',1,50,40);send('pointerup',1,110,80);
+  send('pointerdown',1,130,30);send('pointerup',1,170,60);
+  assert.equal($('#workspaceDetect').disabled,false);
+  $('#photoExampleEdit').onclick();
+  const rounded=Array.from(advanced,b=>[b.x,b.y,b.w,b.h].map(n=>Math.round(n*100)));
+  assert.deepEqual(rounded,[[20,50,40,30],[10,20,30,20]]);
+  assert.equal($('#photoExampleLayer').hidden,true);assert.equal(c.history.length,0);
+});
+
+
+test('unsupported detection leaves the reason on the photo and preserves all markers and history',async()=>{
+  const {c,$,images}=fixture();c.Worker=undefined;
+  await $('#workspaceDetect').click();
+  assert.equal($('#photoDetectionResult').hidden,false);
+  assert.ok($('#photoDetectionSummary').textContent.includes(c.t('autoUnsupported')));
+  assert.equal($('#photoDetectionUndo').hidden,true);assert.equal(images[0].markers.length,0);assert.equal(c.history.length,0);
 });

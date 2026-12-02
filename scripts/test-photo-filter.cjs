@@ -11,12 +11,12 @@ function fixture(images=photos()){
   const element=(tag='div')=>{const el={tagName:tag.toUpperCase(),children:[],style:{},dataset:{},hidden:false,inert:false,disabled:false,value:'',attributes:{},classList:{remove(){},toggle(){},add(){}},append(...items){this.children.push(...items)},setAttribute(k,v){this.attributes[k]=v},querySelector(sel){return this.children.find(x=>x.className===sel.slice(1))||element()},focus(){c.document.activeElement=this}};Object.defineProperty(el,'textContent',{get(){return this._text||''},set(v){this._text=String(v);this.children=[]}});return el};
   const $=selector=>{if(!nodes.has(selector))nodes.set(selector,element());return nodes.get(selector)};
   const select=$('#photoFilter');select.tagName='SELECT';select.options=['all','undetected','working','review','complete'].map(value=>Object.assign(element('option'),{value}));
-  const c={structuredClone,Date,Math,Set,Map,console,P:{title:'Filter',updatedAt:123,categories:[{id:'a',name:'A',visible:true,color:'#16624f'}],settings:{markersVisible:true},images:structuredClone(images)},activeImageId:images[0].id,activeCategoryId:'a',selectedMarkerId:'keep-selection',mode:'point',history:[],future:[{keep:'redo'}],pointers:new Map(),gesture:null,interaction:null,draftRect:null,view:{zoom:2,panX:5,panY:8},imageCache:new Map(),draftImageCache:new Map(),wrap:element(),$,document:{body:element('body'),activeElement:element('body'),createElement:element,querySelector:()=>null,addEventListener:(name,fn)=>{if(name==='keydown')keyHandler=fn}},quickDetectionBusy:()=>false,renderStorageSoon(){},renderCanvas(){},renderModes(){},resizeCanvas(){},fitView(){},resetReviewSelection(){c.selectedMarkerId=null},scheduleSave(){saves++},Toast:{show:(...args)=>messages.push(args)},Confirm:{ask:async()=>true},loadImage:dataUrl=>new Promise((resolve,reject)=>decodes.push({dataUrl,resolve,reject})),requestAnimationFrame:fn=>fn(),retireRestoreOffer(){},lang:'en'};
+  const c={workspaceShell:{open:false},structuredClone,Date,Math,Set,Map,console,P:{title:'Filter',updatedAt:123,categories:[{id:'a',name:'A',visible:true,color:'#16624f'}],settings:{markersVisible:true},images:structuredClone(images)},activeImageId:images[0].id,activeCategoryId:'a',selectedMarkerId:'keep-selection',mode:'point',history:[],future:[{keep:'redo'}],pointers:new Map(),gesture:null,interaction:null,draftRect:null,view:{zoom:2,panX:5,panY:8},imageCache:new Map(),draftImageCache:new Map(),wrap:element(),$,document:{body:element('body'),activeElement:element('body'),createElement:element,querySelector:()=>null,addEventListener:(name,fn)=>{if(name==='keydown')keyHandler=fn}},quickDetectionBusy:()=>false,renderStorageSoon(){},renderCanvas(){},renderModes(){},resizeCanvas(){},fitView(){},resetReviewSelection(){c.selectedMarkerId=null},scheduleSave(){saves++},Toast:{show:(...args)=>messages.push(args)},Confirm:{ask:async()=>true},loadImage:dataUrl=>new Promise((resolve,reject)=>decodes.push({dataUrl,resolve,reject})),requestAnimationFrame:fn=>fn(),retireRestoreOffer(){},lang:'en'};
   vm.createContext(c);vm.runInContext([
     section('const I18N=','let lang='),section('function t(','function applyTranslatedAttributes('),
     section('function activeImage()','function normalizeProject('),section('function cloneLight()','function dataUrlBytes('),
     section('function imageReviewCount(','function drawReviewBadge('),section('function cancelMarkerInteraction(','function pointerCancel('),
-    section('async function switchImage(','function displayDims('),section('function renderImages(','function renderSummary('),
+    section('async function selectThumbnailPhoto(','for(const [index,panel]'),section('async function switchImage(','function displayDims('),section('function renderImages(','function renderSummary('),
     section('function renderPhotoReview()','function updateAdjustment('),section('function csvEsc(','function markersCsv('),section('function markersCsv(','function drawImageAdjusted('),
     section('// EDITOR:KEYBOARD:BEGIN','// EDITOR:KEYBOARD:END'),
     source.includes('// PHOTO:FILTER:BEGIN')?section('// PHOTO:FILTER:BEGIN','// PHOTO:FILTER:END'):'',
@@ -31,7 +31,7 @@ function fixture(images=photos()){
 
 test('status filter uses review-first priority and all-project option counts without altering data or selection',()=>{
   const f=fixture(),{c,$}=f,before=JSON.stringify(c.P),view=plain(c.view);f.set('review');
-  assert.deepEqual(f.names(),['zero.png','flag.png']);assert.deepEqual(f.select.options.map(o=>o.textContent),['All (5)','Undetected (1)','In progress (1)','Needs review (2)','Complete (1)']);
+  assert.deepEqual(f.names(),['zero.png','flag.png']);assert.deepEqual(f.select.options.map(o=>o.textContent),['All (5)','Not started (1)','In progress (1)','Needs review (2)','Complete (1)']);
   assert.equal($('#photoFilterCount').textContent,'2/5 photos');assert.equal($('#photoFilterReset').hidden,false);assert.equal($('#photoFilterOutside').hidden,false);assert.equal(c.activeImageId,'fresh');assert.equal(c.selectedMarkerId,'keep-selection');assert.deepEqual(plain(c.view),view);
   assert.equal(JSON.stringify(c.P),before);assert.equal(c.history.length,0);assert.equal(c.future.length,1);assert.equal(f.saves(),0);
   f.set('complete');assert.deepEqual(f.names(),['done.png']);f.set('working');assert.deepEqual(f.names(),['manual.png']);f.set('undetected');assert.deepEqual(f.names(),['fresh.png']);assert.equal($('#photoFilterOutside').hidden,true);
@@ -64,7 +64,7 @@ test('review/completion edits and Undo/Redo update matches and counts without re
   c.undo();assert.deepEqual(f.names(),['zero.png','flag.png']);c.redo();assert.deepEqual(f.names(),['flag.png']);
   c.P.images.push(photo('new'));c.renderImages();assert.equal(f.select.value,'review');assert.equal($('#photoFilterCount').textContent,'1/6 photos');
   c.P.images=c.P.images.filter(im=>im.id!=='manual');c.renderImages();assert.equal(f.select.value,'review');assert.equal($('#photoFilterCount').textContent,'1/5 photos');
-  c.lang='ja';c.renderImages();assert.equal(f.select.value,'review');assert.deepEqual(f.select.options.map(o=>o.textContent),['すべて (5)','未検出 (2)','作業中 (0)','要確認 (1)','完了 (2)']);assert.equal($('#photoFilterCount').textContent,'1/5枚');
+  c.lang='ja';c.renderImages();assert.equal(f.select.value,'review');assert.deepEqual(f.select.options.map(o=>o.textContent),['すべて (5)','未着手 (2)','作業中 (0)','要確認 (1)','完了 (2)']);assert.equal($('#photoFilterCount').textContent,'1/5枚');
 });
 
 test('project replacement resets transient filtering even if image IDs are reused',()=>{
@@ -128,13 +128,13 @@ test('detect-all captures all photos even when the list is empty and zero-result
   Object.assign(c,{autoState:{model:{size:1},busy:false},quickState:{run:null},quickImportsBusy:()=>false,autoCurrentReference:()=>c.P.categories[0].detectionReference,Worker:class{},OffscreenCanvas:class{},createImageBitmap(){},setMode(){}});c.autoBuiltinModel=c.autoState.model;c.P.categories[0].detectionReference={examples:[{}]};c.Toast.hide=()=>{};c.$('#quickProgress').scrollIntoView=()=>{};
   vm.runInContext(section('// AUTO:CORE:BEGIN','// AUTO:CORE:END')+section('function nextOrder(','function addPoint(')+section('// QUICK:CORE:BEGIN','async function quickProcessImages(')+section('async function startQuickDetection(',"$('#quickMode').onchange="),c);
   let captured;c.quickProcessImages=async run=>{captured=run;c.quickCommitResult(run,run.targets[0],[])};await c.startQuickDetection(true);
-  assert.deepEqual(Array.from(captured.targets,im=>im.id),['one','two']);assert.deepEqual(f.names(),[]);assert.equal(f.select.options[3].textContent,'Needs review (1)');assert.equal(f.select.value,'complete');
-  c.quickState.run=null;c.undo();assert.equal(f.select.options[3].textContent,'Needs review (0)');assert.equal(f.select.value,'complete');c.redo();assert.equal(f.select.options[3].textContent,'Needs review (1)');
+  assert.deepEqual(Array.from(captured.targets,im=>im.id),['one','two']);assert.deepEqual(f.names(),[]);assert.equal(f.select.options[2].textContent,'In progress (1)');assert.equal(f.select.value,'complete');
+  c.quickState.run=null;c.undo();assert.equal(f.select.options[3].textContent,'Needs review (0)');assert.equal(f.select.value,'complete');c.redo();assert.equal(f.select.options[2].textContent,'In progress (1)');
 });
 
-test('next unfinished and review-next still traverse the full project; CSV includes every photo',async()=>{
+test('next unfinished traverses the full project, completing that photo preserves position and filter, and CSV includes every photo',async()=>{
   const f=fixture(),{c}=f;f.set('complete');c.imageCache.set('manual',{});c.nextIncomplete();assert.equal(c.activeImageId,'manual');
-  c.imageCache.set('zero',{});await c.reviewAndNext();assert.equal(c.activeImageId,'zero');assert.equal(f.select.value,'complete');assert.equal(c.P.images[1].completed,true);
+  await c.toggleComplete();assert.equal(c.activeImageId,'manual');assert.equal(f.select.value,'complete');assert.equal(c.P.images[1].completed,true);
   const csv=c.summaryCsv();for(const id of ['fresh','manual','zero','done','flag'])assert.ok(csv.includes(id+'.png'),id);assert.ok(c.markersCsv().includes('manual.png'));assert.ok(c.markersCsv().includes('flag.png'));
 });
 

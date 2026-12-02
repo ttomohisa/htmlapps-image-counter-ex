@@ -6,6 +6,7 @@ does not establish Android hardware, camera permission, pinch or Safari support.
 import base64
 import json
 import re
+import zipfile
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -81,14 +82,44 @@ def no_horizontal_overflow(page):
     assert widths["scroll"] <= widths["view"] + 1, widths
 
 
-def export_project(page, path):
+def export_project(page, path, *, check_results=False):
     page.locator("#exportBtn:visible, #mobExport:visible").first.click()
     expect(page.locator("#exportDlg")).to_be_visible()
+    expect(page.locator("#saveZip")).to_be_hidden()
+    if check_results:
+        page.locator("#exportName").fill("Inventory count")
+        page.locator("#chooseResults").click()
+        expect(page.locator("#exportExt")).to_have_text(".zip")
+        for option, include_images in (("#zipCsvOnly", False), ("#zipIncludeImages", True)):
+            page.locator(option).check()
+            with page.expect_download(timeout=90000) as event:
+                page.locator("#saveZip").click()
+            download = event.value
+            assert download.suggested_filename == "Inventory count.zip"
+            with zipfile.ZipFile(download.path()) as archive:
+                entries = archive.namelist()
+                assert entries[:2] == ["markers.csv", "summary.csv"], entries
+                assert len(entries) == (4 if include_images else 2), entries
+                assert all(entry.endswith(".jpg") for entry in entries[2:])
+        page.locator("#saveBack").click()
+        expect(page.locator("#chooseResults")).to_be_focused()
+        expect(page.locator("#exportExt")).to_have_text(".html")
+        expect(page.locator("#exportName")).to_have_value("Inventory count")
     with page.expect_download(timeout=90000) as event:
         page.locator("#saveViewer").click()
     event.value.save_as(str(path))
     page.locator("#exportDlg .dlg-close").click()
     return project_from_html(path)
+
+
+def sample_photo_point(page, u, v):
+    # The viewer fits the unrotated brass-nut sample inside 96% of the canvas.
+    # Re-read its frame after tools/results open because the canvas can resize.
+    frame = page.locator("#canvas").bounding_box()
+    width, height = page.locator("#practicePhoto").evaluate("(p) => [p.naturalWidth, p.naturalHeight]")
+    scale = min(frame["width"] / width, frame["height"] / height) * .96
+    return (frame["x"] + frame["width"]/2 + (u-.5)*width*scale,
+            frame["y"] + frame["height"]/2 + (v-.5)*height*scale)
 
 
 def desktop(browser, path, label):
@@ -97,24 +128,59 @@ def desktop(browser, path, label):
         page.locator("#sampleBtn").click()
         expect(page.locator("#workspace")).to_be_visible()
         expect(page.locator("#currentImageName")).to_have_text("sample-1.jpg")
-        page.locator("#pointMode").click()
+        expect(page.locator("#countingMethod")).to_have_value("point")
         page.locator("#canvas").click()
         expect(page.locator("#summaryTotal")).to_have_text("1")
         page.locator("#undoBtn").click()
         expect(page.locator("#summaryTotal")).to_have_text("0")
         page.locator("#redoBtn").click()
         expect(page.locator("#summaryTotal")).to_have_text("1")
-        # Reference uses normalized bounds around the first round part of the
-        # built-in sample; success does not require a particular detection count.
+        page.locator("#canvas").click()
+        expect(page.locator("#markerPop")).to_be_visible()
+        page.locator("#reviewMarker").click()
+        expect(page.locator("#reviewMarker")).to_have_attribute("aria-pressed", "true")
+        page.locator("#reviewMarker").click()
+        page.locator("#moveMarker").click()
+        canvas = page.locator("#canvas")
+        box = canvas.bounding_box()
+        canvas.click(position={"x": box["width"] * .60, "y": box["height"] * .55})
+        expect(page.locator("#markerPop")).to_be_visible()
+        expect(page.locator("#reviewMarker")).to_have_attribute("aria-pressed", "false")
+        page.locator("#selectMoreMarkers").click()
+        expect(page.locator("#reviewSelectionCount")).to_have_text("1 selected")
+        page.locator("#reviewRange").click()
+        expect(page.locator("#reviewRange")).to_have_attribute("aria-pressed", "true")
+        page.locator("#reviewDelete").click()
+        expect(page.locator("#summaryTotal")).to_have_text("0")
+        page.locator("#undoBtn").click()
+        expect(page.locator("#summaryTotal")).to_have_text("1")
+        page.locator("#finishSelection").click()
+        page.locator("#countingMethod").select_option("rect")
+        expect(page.locator("#canvasWrap")).to_have_attribute("data-mode", "rect")
+        page.locator("#panMode").click()
+        expect(page.locator("#panMode")).to_have_attribute("aria-pressed", "true")
+        page.locator("#panMode").click()
+        expect(page.locator("#canvasWrap")).to_have_attribute("data-mode", "rect")
+        page.locator("#countingMethod").select_option("point")
+        canvas.click(position={"x": box["width"] * .60, "y": box["height"] * .55})
+        page.locator("#deleteMarker").click()
+        expect(page.locator("#summaryTotal")).to_have_text("0")
+        # At the standard sensitivity this middle-right example finds eight
+        # nuts, leaving the bottom-left nut for a manual correction.
         page.locator("#workspaceDetect").click()
-        expect(page.locator("#autoDlg")).to_be_visible()
-        page.locator("#autoBoundsDetails summary").click()
-        for field, value in (("Left", "3.5"), ("Top", "14"), ("Right", "8.5"), ("Bottom", "22")):
-            page.locator("#auto" + field).fill(value)
-        page.locator("#autoAddBounds").click()
-        expect(page.locator("#autoSaveDetect")).to_be_enabled()
-        page.locator("#autoSaveDetect").click()
-        expect(page.locator("#autoDlg")).to_be_hidden()
+        layer = page.locator("#photoExampleLayer")
+        expect(layer).to_be_visible()
+        expect(page.locator("#workspaceDetect")).to_be_disabled()
+        page.mouse.move(*sample_photo_point(page, .728, .346))
+        page.mouse.down()
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
+        page.mouse.up()
+        expect(page.locator("#summaryTotal")).to_have_text("0")
+        expect(page.locator("#workspaceDetect")).to_be_enabled()
+        page.locator("#workspaceDetect").click()
+        expect(layer).to_be_hidden()
+        expect(page.locator("#photoDetectionSummary")).to_have_text("8 added · 8 total", timeout=180000)
+        expect(page.locator("#photoDetectionUndo")).to_be_visible()
         expect(page.locator("#quickProgressText")).to_contain_text(
             re.compile(r"Finished|Stopped on error|Cancelled|Work changed"), timeout=180000
         )
@@ -122,12 +188,22 @@ def desktop(browser, path, label):
         rows = page.locator("#quickResults").text_content()
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
+        expect(page.locator("#countingMethod")).to_have_value("point")
+        page.mouse.click(*sample_photo_point(page, .206, .795))
+        expect(page.locator("#mobileCount")).to_have_text("9")
+        expect(page.locator("#photoDetectionResult")).to_be_hidden()
         work = OUT / (label + "-work.html")
-        project = export_project(page, work)
+        project = export_project(page, work, check_results=True)
         assert len(project["images"]) == 2
-        assert any(m["shape"] == "point" for m in project["images"][0]["markers"])
+        markers = project["images"][0]["markers"]
+        assert len(markers) == 9 and sum(m["shape"] == "rect" for m in markers) == 8
+        point = next(m for m in markers if m["shape"] == "point")
+        assert abs(point["x"] - .206) < .01 and abs(point["y"] - .795) < .01
         assert project["images"][0]["detectionChecks"], "No successful detection check"
-        assert any(not check["reviewed"] for check in project["images"][0]["detectionChecks"])
+        assert all(check["reviewed"] for check in project["images"][0]["detectionChecks"])
+        assert not any(m.get("needsReview") for m in project["images"][0]["markers"])
+        expect(page.locator("#photoReviewCount")).to_have_text("In progress")
+        expect(page.locator("#countingMethod")).to_have_value("point")
         assert any(cat.get("detectionReference") for cat in project["categories"])
         expect(page.locator("#saveState")).to_have_text("Saved in this browser", timeout=90000)
         verify_browser(page, errors, requests)
@@ -180,9 +256,61 @@ def narrow(browser, path, label, project, width):
         data = base64.b64decode(im["dataUrl"].split(",", 1)[1])
         suffix = "webp" if im["dataUrl"].startswith("data:image/webp") else "jpg"
         photo_name = "long-sample-photo-" * 7 + "." + suffix
-        page.locator("#filesInput").set_input_files({"name": photo_name, "mimeType": im["dataUrl"].split(";", 1)[0][5:], "buffer": data})
+        second_name = "second." + suffix
+        page.locator("#filesInput").set_input_files([
+            {"name": name, "mimeType": im["dataUrl"].split(";", 1)[0][5:], "buffer": data}
+            for name in (photo_name, second_name)
+        ])
         expect(page.locator("#workspace")).to_be_visible()
         expect(page.locator("#currentImageName")).to_have_text(photo_name)
+        page.locator("#workspaceDetect").tap()
+        layer = page.locator("#photoExampleLayer")
+        expect(layer).to_be_visible()
+        frame = layer.bounding_box()
+        touch = context.new_cdp_session(page)
+        for kind, u, v in (("touchStart", .45, .45), ("touchMove", .55, .55), ("touchEnd", 0, 0)):
+            points = [] if kind == "touchEnd" else [{"x": frame["x"]+frame["width"]*u, "y": frame["y"]+frame["height"]*v}]
+            touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+        touch.detach()
+        expect(page.locator("#workspaceDetect")).to_be_enabled()
+        expect(page.locator("#mobileCount")).to_have_text("0")
+        no_horizontal_overflow(page)
+        # The numeric editor is the keyboard-accessible path for this same draft.
+        page.locator("#photoExampleEdit").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#autoDlg")).to_be_visible()
+        expect(page.locator("#autoSaveDetect")).to_be_enabled()
+        page.locator("#autoCloseEditor").tap()
+        expect(page.locator("#autoDlg")).to_be_hidden()
+        complete = page.locator("#completeBtn")
+        position = page.locator("#photoPosition")
+        expect(position).to_have_text("1 / 2枚")
+        complete.click()
+        expect(complete).to_have_attribute("aria-pressed", "true")
+        expect(position).to_have_text("1 / 2枚")
+        page.locator("#nextImage").click()
+        expect(complete).to_have_attribute("aria-pressed", "false")
+        expect(position).to_have_text("2 / 2枚")
+        history_buttons = [page.locator(selector) for selector in ("#mobUndo", "#mobRedo")]
+        history_positions = [button.bounding_box() for button in history_buttons]
+        position.click()
+        sheet = page.locator('#workspaceInspector[role="dialog"]')
+        expect(sheet).to_be_visible()
+        expect(page.locator("#inspectorTabPhotos")).to_be_focused()
+        preview = page.locator("#canvasWrap").bounding_box()
+        assert preview["height"] > 40 and preview["y"] + preview["height"] <= sheet.bounding_box()["y"] + 2
+        assert [button.bounding_box() for button in history_buttons] == history_positions
+        page.locator("#inspectorTabProject").click()
+        position.click()
+        expect(page.locator("#inspectorPhotos")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
+        expect(position).to_be_focused()
+        position.click()
+        page.locator("#imageStrip .thumb").first.click()
+        expect(sheet).to_be_hidden()
+        expect(page.locator("#canvasWrap")).to_be_focused()
+        expect(complete).to_have_attribute("aria-pressed", "true")
         no_horizontal_overflow(page)
         page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
