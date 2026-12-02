@@ -20,6 +20,8 @@ The photo position above the image opens thumbnails. On phones the list and tool
 
 To add another view of the same object, select the same type on another photo and choose **Add examples from this photo**. Box the object and choose **Save & detect** to use all saved examples.
 
+On phones, tap Point, Rectangle or Pan below the photo. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
+
 ## 🚀 Live demo
 
 ### [Open Image Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-counter-ex/)

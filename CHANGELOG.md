@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Put mobile counting modes below the photo and add an original/result comparison after detection.
+
 - Add examples from another photo directly beside Count automatically, keeping earlier examples for the selected type.
 
 - Open photos, resume work or try a small brass-nut photo sample from the compact start screen. The desktop workspace and saved viewer are centered with a maximum width of 1200 px.

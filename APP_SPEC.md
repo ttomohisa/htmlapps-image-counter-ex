@@ -2,6 +2,8 @@
 
 Users can append examples from the current photo to a selected type directly beside Count automatically. Save composes the old and new object crops into one 640 × 640 visual prompt (up to 20 boxes), with a single undo step.
 
+Mobile counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and uses a keyboard-accessible slider.
+
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX

@@ -232,6 +232,28 @@ body:has(#startScreen:not([hidden]))>footer{width:min(760px,100%);padding-inline
   .workspace-tools #exportBtn{display:none}
   .workspace .photo-filter label{grid-column:1}.workspace .inspector-body .photo-filter select{grid-column:1/-1}
 }
+.touch-methods{display:none}
+#compareDlg .dlg-close{width:auto;min-width:44px;padding:0 8px;white-space:nowrap}
+#compareDlg{width:min(800px,94vw);padding:0;overflow:auto}
+.compare-stage{position:relative;background:#dae1dc;width:fit-content;max-width:100%;margin:auto}
+.compare-stage canvas{display:block;max-width:100%;max-height:60dvh;width:auto;height:auto}
+#compareBase{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0);background:#dae1dc}
+.compare-stage i{position:absolute;inset:0 auto 0 var(--split);border-left:2px solid white;box-shadow:0 0 2px black;pointer-events:none}
+.compare-controls{padding:10px 16px}.compare-controls div{display:flex;justify-content:space-between;font-weight:650}.compare-controls input{width:100%;height:44px;accent-color:var(--accent)}
+@media(max-width:900px){
+  .workspace:not(.inspector-open) .viewer>.canvas-stage{order:-1}
+  .workspace:not(.inspector-open) .viewer>.viewer-head{order:-2}
+  .workspace:not(.inspector-open) .viewer-head .image-title #currentImageMeta{display:none}
+  .workspace .canvas-wrap{background:#263731}
+  .workspace .count-method{display:none}
+  .touch-methods{display:contents}
+  .workspace .count-tools{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--surface2);padding:3px;border-radius:10px}
+  .workspace .count-tools .btn{min-height:44px;padding:4px;border:0;background:transparent;color:var(--muted);font-size:13px}
+  .workspace .count-tools .btn[aria-pressed=true]{background:var(--accent);color:white}
+  .workspace .workspace-tools #workspaceDetect{flex:1;background:var(--accent);color:white;border-color:var(--accent)}
+  .workspace .mode-guide{text-align:center}
+  .viewer:has(#photoExampleLayer:not([hidden])) .workspace-toolbar{display:none}
+}
 /* The fraction and arrows stay together as the header wraps. */
 .photo-stepper{display:inline-flex;align-items:center;gap:1px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .photo-stepper .icon-btn,.photo-stepper .photo-position{min-height:42px;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -336,6 +358,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       <div class="viewer-head-actions"><button id="fitBtn" class="icon-btn" type="button" aria-label="全体表示" data-i18n-aria-label="fit"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="mobileReviewToggle" class="btn small panel-toggle" type="button" aria-expanded="true" aria-controls="workspaceInspector"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M15 4v16" stroke="currentColor" stroke-width="1.8"/></svg><span id="workspacePanelLabel">ツールを閉じる</span></button></div></div>
     <div class="workspace-toolbar"><div id="countTools" class="count-tools">
       <div class="count-method"><label id="countMethodLabel" for="countingMethod" data-i18n="countMethodLabel">数え方</label><select id="countingMethod"><option value="point" data-i18n="pointMode">点を打つ</option><option value="rect" data-i18n="rectMode">枠で囲む</option></select></div>
+      <div class="touch-methods"><button class="btn" data-touch-mode="point" data-i18n="pointMode" type="button">点を打つ</button><button class="btn" data-touch-mode="rect" data-i18n="rectMode" type="button">枠で囲む</button></div>
       <button id="panMode" class="btn small pan-toggle" type="button" aria-pressed="false" data-i18n="panPhoto">写真を移動</button>
     </div><button id="cancelMarkerMove" class="btn small" type="button" data-i18n="cancel" hidden>キャンセル</button><div class="history-bar"><button id="undoBtn" aria-label="戻す" data-i18n-aria-label="undo" title="戻す" data-i18n-title="undo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M9 8 5 12l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h7.5a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="undo">戻す</span></button><button id="redoBtn" aria-label="やり直す" data-i18n-aria-label="redo" title="やり直す" data-i18n-title="redo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="m15 8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 12h-7.5a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="redo">やり直す</span></button></div>
     </div><p id="modeGuide" class="mode-guide" aria-live="polite"></p>
@@ -353,6 +376,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
     <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
     <div id="photoDetectionResult" class="photo-detection-result" hidden>
       <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="comparePhoto" class="btn small" type="button" data-i18n="comparePhoto">元写真と比較</button>
       <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
       <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
     </div>
@@ -429,12 +453,18 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
   </div>
 </div></dialog>
 <dialog id="cameraDlg"><div class="dlg-head"><h2 data-i18n="camera">カメラで撮る</h2><button id="cameraClose" class="dlg-close" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dlg-body"><div class="camera-shell"><video id="cameraVideo" autoplay playsinline muted hidden></video><img id="cameraReview" class="camera-review" alt="撮影プレビュー" data-i18n-alt="capturePreview" hidden><div id="cameraState" class="camera-state" data-i18n="cameraStarting">カメラを起動しています…</div></div><p id="cameraHelp" data-i18n="cameraHelp">撮影後にプレビューしてから追加できます。画像は端末外へ送信しません。</p><div id="cameraActionsLive" class="camera-actions"><button id="cameraFallback" class="btn" type="button" data-i18n="openDeviceCamera">端末のカメラを開く</button><button id="captureBtn" class="btn primary" type="button" disabled><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="currentColor"/></svg><span data-i18n="capture">撮影</span></button></div><div id="cameraActionsReview" class="camera-actions review" hidden><button id="retakeBtn" class="btn" type="button" data-i18n="retake">撮り直す</button><button id="usePhotoBtn" class="btn primary" type="button" data-i18n="usePhoto">この写真を使う</button><button id="useContinueBtn" class="btn soft" type="button" data-i18n="useAndContinue">使って続けて撮る</button></div><div class="camera-tip"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.8 2.8 8 7 10 4.2-2 7-5.2 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7"/></svg><span data-i18n="local">完全ローカル処理</span></div></div></dialog>
+<dialog id="compareDlg" aria-labelledby="compareTitle">
+  <div class="dlg-head"><h2 id="compareTitle" data-i18n="comparePhoto">元写真と比較</h2><button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる" data-i18n="close">閉じる</button></div>
+  <div class="compare-stage"><canvas id="compareMarked"></canvas><canvas id="compareBase"></canvas><i aria-hidden="true"></i></div>
+  <div class="compare-controls"><div><span data-i18n="basePhoto">元写真</span><span data-i18n="countedPhoto">カウント結果</span></div><input id="compareRange" type="range" min="0" max="100" value="50" data-i18n-aria-label="compareSplit" aria-label="比較の境界"></div>
+</dialog>
 <dialog id="helpDlg"><div class="dlg-head"><h2 data-i18n="help">使い方と注意事項</h2><button class="dlg-close" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dlg-body"><!-- APP:HELP:BEGIN -->
 <section class="dlg-section">
 <h3 data-i18n="helpQuickTitle">まずは3ステップ</h3>
 <ol class="help-list">
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
 <li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
+<li data-i18n="compareHelp">検出後は「元写真と比較」で番号を確認できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
 </ol>
 </section>
@@ -605,6 +635,8 @@ Object.assign(I18N.en,{
   helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. On another photo, choose the same type and Add examples from this photo to detect using both sets.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
+Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'検出後は「元写真と比較」を開き、スライダーで番号と元の写真を見比べられます。'});
+Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'After detection, choose Compare with original and move the slider to check the markers against the photo.'});
 function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a,b] of Object.entries(p))s=s.replaceAll('{'+a+'}',String(b));return s}
 function applyTranslatedAttributes(){for(const [attribute,key] of [['aria-label','i18nAriaLabel'],['title','i18nTitle'],['alt','i18nAlt']])$$('[data-i18n-'+attribute+']').forEach(e=>e.setAttribute(attribute,t(e.dataset[key])))}
 function setTranslatedLabel(el,key,withTitle=false){el.setAttribute('data-i18n-aria-label',key);el.setAttribute('aria-label',t(key));if(withTitle){el.setAttribute('data-i18n-title',key);el.title=t(key)}}
@@ -1037,7 +1069,7 @@ function fitView(){view={zoom:1,panX:0,panY:0};renderCanvas()}function zoomAt(f,
 function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function screenToOriginal(x,y,clamp=true){const L=layout();if(!L)return null;let u=(x-L.ox)/L.dw,v=(y-L.oy)/L.dh;if(clamp){u=Math.max(0,Math.min(1,u));v=Math.max(0,Math.min(1,v))}if(u<0||u>1||v<0||v>1)return null;return fromDisplayNorm(u,v,L.rot)}
 function originalToScreen(x,y){const L=layout();if(!L)return{x:0,y:0};const q=toDisplayNorm(x,y,L.rot);return{x:L.ox+q.u*L.dw,y:L.oy+q.v*L.dh}}
-function drawBaseImage(){const im=activeImage(),image=imageCache.get(im?.id),L=layout();if(!im||!image||!L)return;ctx.save();ctx.filter=`brightness(${im.adjustments.brightness}%) contrast(${im.adjustments.contrast}%) grayscale(${im.adjustments.grayscale}%)`;const r=((L.rot%360)+360)%360;if(r===0)ctx.drawImage(image,L.ox,L.oy,L.dw,L.dh);else if(r===90){ctx.translate(L.ox+L.dw,L.oy);ctx.rotate(Math.PI/2);ctx.drawImage(image,0,0,L.dh,L.dw)}else if(r===180){ctx.translate(L.ox+L.dw,L.oy+L.dh);ctx.rotate(Math.PI);ctx.drawImage(image,0,0,L.dw,L.dh)}else{ctx.translate(L.ox,L.oy+L.dh);ctx.rotate(-Math.PI/2);ctx.drawImage(image,0,0,L.dh,L.dw)}ctx.restore()}
+function drawBaseImage(target=ctx){const im=activeImage(),image=imageCache.get(im?.id),L=layout();if(!im||!image||!L)return;target.save();target.filter=`brightness(${im.adjustments.brightness}%) contrast(${im.adjustments.contrast}%) grayscale(${im.adjustments.grayscale}%)`;const r=((L.rot%360)+360)%360;if(r===0)target.drawImage(image,L.ox,L.oy,L.dw,L.dh);else if(r===90){target.translate(L.ox+L.dw,L.oy);target.rotate(Math.PI/2);target.drawImage(image,0,0,L.dh,L.dw)}else if(r===180){target.translate(L.ox+L.dw,L.oy+L.dh);target.rotate(Math.PI);target.drawImage(image,0,0,L.dw,L.dh)}else{target.translate(L.ox,L.oy+L.dh);target.rotate(-Math.PI/2);target.drawImage(image,0,0,L.dh,L.dw)}target.restore()}
 function markerNumbers(sorted){const counts=new Map(),numbers=new Map();for(const m of sorted){const n=(counts.get(m.categoryId)||0)+1;counts.set(m.categoryId,n);numbers.set(m.id,n)}return numbers}
 function categoryNumber(im,m){const list=[...im.markers].sort((a,b)=>(a.order||0)-(b.order||0));return markerNumbers(list).get(m.id)||0}
 function markerRectScreen(m){const p1=originalToScreen(m.x,m.y),p2=originalToScreen(m.x+m.w,m.y),p3=originalToScreen(m.x+m.w,m.y+m.h),p4=originalToScreen(m.x,m.y+m.h);const pts=[p1,p2,p3,p4],xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys),points:[{key:'tl',orig:{x:m.x,y:m.y},p:p1},{key:'tr',orig:{x:m.x+m.w,y:m.y},p:p2},{key:'br',orig:{x:m.x+m.w,y:m.y+m.h},p:p3},{key:'bl',orig:{x:m.x,y:m.y+m.h},p:p4}]}}
@@ -1107,6 +1139,9 @@ function setMode(m){
   renderModes();renderCanvas();
 }
 function renderModes(){
+  for(const method of ['point','rect']){
+    $('[data-touch-mode="'+method+'"]').setAttribute('aria-pressed',String(mode===method));
+  }
   wrap.dataset.mode=mode;$('#countingMethod').value=countingMethod;
   if(movingMarker&&(!activeImage()?.markers.includes(movingMarker)||movingMarker.id!==selectedMarkerId||!reviewVisibleMarker(movingMarker)))movingMarker=null;
   $('#countTools').hidden=mode==='review'||!!movingMarker;$('#cancelMarkerMove').hidden=!movingMarker;
@@ -1278,7 +1313,7 @@ async function sampleProject(){
   if(P===sample)touch();
 }
 $('#chooseStart').onclick=()=>$('#filesInput').click();$('#addImagesBtn').onclick=$('#mobAdd').onclick=()=>$('#filesInput').click();$('#filesInput').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await addFiles(fs,{newProjectIfEmpty:!P})};$('#cameraStart').onclick=$('#cameraAddBtn').onclick=startCamera;$('#cameraFallback').onclick=()=>$('#cameraInput').click();$('#cameraInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)reviewCameraFile(f)};$('#captureBtn').onclick=captureCamera;$('#retakeBtn').onclick=startCamera;$('#usePhotoBtn').onclick=()=>acceptCamera(false);$('#useContinueBtn').onclick=()=>acceptCamera(true);$('#cameraClose').onclick=()=>{$('#cameraDlg').close();stopCamera()};$('#cameraDlg').addEventListener('close',stopCamera);$('#importViewerStart').onclick=$('#importViewerWork').onclick=()=>$('#viewerInput').click();$('#viewerInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await importViewerFile(f)};$('#sampleBtn').onclick=sampleProject;
-$('#reviewPhoto').onclick=markImageReviewed;$('#undoBtn').onclick=$('#mobUndo').onclick=undo;$('#redoBtn').onclick=$('#mobRedo').onclick=redo;$('#countingMethod').onchange=e=>setMode(e.target.value);
+$('#reviewPhoto').onclick=markImageReviewed;$('#undoBtn').onclick=$('#mobUndo').onclick=undo;$('#redoBtn').onclick=$('#mobRedo').onclick=redo;$$('[data-touch-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.touchMode));$('#countingMethod').onchange=e=>setMode(e.target.value);
 $('#panMode').onclick=()=>setMode(mode==='pan'?countingMethod:'pan');
 $('#moveMarker').onclick=$('#cancelMarkerMove').onclick=toggleMarkerMove;
 $('#selectMoreMarkers').onclick=startMarkSelection;$('#finishSelection').onclick=finishMarkSelection;
@@ -1293,6 +1328,21 @@ $('#markerPop').addEventListener('pointerdown',e=>e.stopPropagation());$('#marke
 $('#sideMarkers').onchange=e=>setMarkersVisible(e.target.checked);$('#dlgMarkers').onchange=e=>setMarkersVisible(e.target.checked);$('#sideNumbers').onchange=e=>setNumbersVisible(e.target.checked);$('#dlgNumbers').onchange=e=>setNumbersVisible(e.target.checked);bindRange(['#sideSize','#dlgSize'],'markerSize',v=>+v);bindRange(['#sideOpacity','#dlgOpacity'],'opacity',v=>+v/100);$('#guideToggle').onchange=e=>{pushHistory();P.settings.guideVisible=e.target.checked;touch();renderAll()};$$('#guideSegment button').forEach(b=>b.onclick=()=>{pushHistory();P.settings.guideOrient=b.dataset.orient;touch();renderAll()});$('#addCat').onclick=()=>{const v=$('#newCat').value.trim()||`${t('type')} ${P.categories.length+1}`;pushHistory();const c={id:id(),name:v,color:COLORS[P.categories.length%COLORS.length],visible:true};P.categories.push(c);activeCategoryId=c.id;$('#newCat').value='';touch();renderAll();renderCatDialog()};
 let adjustBefore=null;for(const idv of ['#brightness','#contrast','#grayscale']){$(idv).oninput=e=>{if(!adjustBefore)adjustBefore=cloneLight();const key=idv.slice(1);activeImage().adjustments[key]=+e.target.value;renderAdjust();renderCanvas()};$(idv).onchange=()=>{if(adjustBefore){history.push(adjustBefore);if(history.length>60)history.shift();adjustBefore=null;future=[]}markActiveIncomplete();touch();renderAll()}}$('#rotateLeft').onclick=()=>rotate(-90);$('#rotateRight').onclick=()=>rotate(90);$('#resetCorrection').onclick=resetCorrection;
 $('#draftCompress').onchange=e=>{P.settings.draftCompression.enabled=e.target.checked;draftImageCache.clear();touch();renderStorage()};$('#draftQuality').oninput=e=>{$('#draftQualityOut').textContent=e.target.value+'%'};$('#draftQuality').onchange=e=>{P.settings.draftCompression.quality=+e.target.value/100;draftImageCache.clear();touch()};$('#viewerCompress').onchange=e=>{P.settings.viewerCompression.enabled=e.target.checked;touch()};$('#viewerQuality').oninput=e=>{$('#viewerQualityOut').textContent=e.target.value+'%'};$('#viewerQuality').onchange=e=>{P.settings.viewerCompression.quality=+e.target.value/100;touch()};$('#chooseResults').onclick=()=>showExportChoices(true,true);$('#saveBack').onclick=()=>showExportChoices(false,true);$('#saveViewer').onclick=saveViewer;$('#saveZip').onclick=()=>exportZip(P,null,$('#zipIncludeImages').checked);$('#exportName').onblur=safeName;
+$('#comparePhoto').onclick=()=>{
+  const dialog=$('#compareDlg'),base=$('#compareBase'),marked=$('#compareMarked');
+  for(const layer of [base,marked]){
+    layer.width=canvas.width;
+    layer.height=canvas.height;
+  }
+  marked.getContext('2d').drawImage(canvas,0,0);
+  const original=base.getContext('2d');
+  original.setTransform(ctx.getTransform());
+  drawBaseImage(original);
+  $('#compareRange').value=50;
+  dialog.style.setProperty('--split','50%');
+  dialog.showModal();
+};
+$('#compareRange').oninput=e=>$('#compareDlg').style.setProperty('--split',e.target.value+'%');
 $('#helpBtn').onclick=()=>$('#helpDlg').showModal();$('#langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem(APP_CONFIG.slug+':lang',lang)}catch{}applyLang()};$$('.dlg-close').forEach(b=>{if(b.id==='cameraClose')return;b.onclick=()=>b.closest('dialog').close()});$$('dialog:not(#confirmDlg):not(#cameraDlg)').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 $('#restoreDraft').onclick=async()=>{const offer=restoreOffer;if(!offer)return;try{const d=await dbGet();if(restoreOffer!==offer||!d?.images?.length)return;const next=normalizeProject(d);let firstImage=null;for(const im of next.images){const decoded=await loadImage(im.dataUrl);if(restoreOffer!==offer)return;if(!firstImage)firstImage=decoded}P=next;activeImageId=P.images[0].id;activeCategoryId=P.categories.find(c=>c.visible)?.id||P.categories[0].id;imageCache.clear();imageCache.set(activeImageId,firstImage);draftImageCache.clear();updateDraftStatus('saved');showWorkspace();await switchImage(activeImageId);lastDraftBytes=new Blob([JSON.stringify(d)]).size;renderStorage()}catch(e){console.error(e);if(restoreOffer===offer)Toast.show(t('viewerImportFail'))}};$('#discardDraft').onclick=async()=>{const offer=restoreOffer;if(!offer)return;if(await Confirm.ask(t('draftDiscardTitle'),t('draftDiscardMsg'),true)){if(restoreOffer!==offer)return;await dbDel();if(restoreOffer===offer)retireRestoreOffer()}};
 document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addFiles(fs,{newProjectIfEmpty:!P})}});document.addEventListener('paste',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const fs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(fs.length)addFiles(fs,{newProjectIfEmpty:!P})});// EDITOR:KEYBOARD:BEGIN
