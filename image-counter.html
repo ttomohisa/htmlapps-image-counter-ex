@@ -356,7 +356,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
       <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
     </div>
-    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
+    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
     <div class="viewer-foot"><div id="nowCountingBar" class="now-counting"><span id="nowDot" class="now-dot"></span><div class="now-copy"><small data-i18n="nowCounting">今数えているもの</small><strong id="nowName">—</strong></div><div id="nowCount" class="now-number">0<small data-i18n="items">個</small></div></div><div id="categoryRow" class="category-row"></div><div class="category-hint"><span data-i18n="catHint">種類を1タップで切り替え。PCでは数字キー1〜9でも切り替えられます。</span><button id="manageCatsInline" type="button" data-i18n="manageTypes">種類を管理</button></div></div>
   </div>
 
@@ -434,7 +434,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 <h3 data-i18n="helpQuickTitle">まずは3ステップ</h3>
 <ol class="help-list">
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
-<li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。次回は同じ種類の見本を使います。</li>
+<li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
 </ol>
 </section>
@@ -589,18 +589,20 @@ Object.assign(I18N.en,{
   helpReviewDetails:'Tap a number to move it, change its type, flag it for review or delete it. You can also drag marks and resize boxes from their corners. Choose Select more to tap other marks or drag a Range, then delete the selection together. With the photo focused, use Up or Down to select a mark and Enter to reach its actions.'
 });
 Object.assign(I18N.ja,{
+  appendExamples:'この写真から見本を追加', combinedExamples:'登録済みの見本', exampleLimit:'見本は1種類につき20個までです。見本を編集して枠を減らしてください。', appendHint:'「{type}」として追加する対象をこの写真で囲んでください。登録済みの見本は{count}個です。',
   photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
   photoExampleHint:'写真上の「{type}」を1つ、輪郭に沿って囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
   photoResult:'{added}個追加・合計{total}個',photoTotalResult:'合計{total}個',photoDuplicates:'重複 {count}個',
   photoUndoDetection:'検出を取り消す',photoUndoBatch:'{count}枚の検出を取り消す',
-  helpQuickCount:'手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。次回は同じ種類の見本を使います。'
+  helpQuickCount:'手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。'
 });
 Object.assign(I18N.en,{
+  appendExamples:'Add examples from this photo', combinedExamples:'Saved examples', exampleLimit:'Each type supports 20 examples. Edit the saved examples to remove a box.', appendHint:'Box the objects to add to “{type}” on this photo. Currently saved: {count}.',
   photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
   photoExampleHint:'Draw a box tightly around one “{type}” in the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
   photoResult:'{added} added · {total} total',photoTotalResult:'{total} total',photoDuplicates:'Duplicates: {count}',
   photoUndoDetection:'Undo detection',photoUndoBatch:'Undo detection on {count} photos',
-  helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. Future runs reuse the examples for that type.'
+  helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. On another photo, choose the same type and Add examples from this photo to detect using both sets.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a,b] of Object.entries(p))s=s.replaceAll('{'+a+'}',String(b));return s}
@@ -1341,14 +1343,25 @@ function autoSyncOwner(){
   if((autoState.referenceEdit&&autoState.referenceEdit.reference!==autoCurrentReference())||(autoState.replaceReference&&autoState.replaceReference!==autoCurrentReference())){$('#autoDlg').close();return}
   renderAutoControls();renderAutoPreview();
 }
-async function openAutoDetection(initialExamples=[]){
+async function openAutoDetection(initialExamples=[],append=false){
   if((typeof quickDetectionBusy==='function'&&quickDetectionBusy())||(typeof quickImportsBusy==='function'&&quickImportsBusy()))return;
   const im=activeImage();if(!im)return;
   cancelMarkerInteraction();pointers.clear();gesture=null;selectedMarkerId=null;renderAll();
   autoStopJob();autoState.owner={project:P,imageId:im.id,dataUrl:im.dataUrl,categoryId:activeCategoryId};autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView();autoResetResults();
+  autoState.appendSource=null;
   if(Array.isArray(initialExamples)&&!autoCurrentReference())autoState.examples=initialExamples.slice();
   $('#autoDlg').showModal();autoStatus('autoReady');
-  if(autoCurrentReference()){await editAutoReference();return}
+  if(autoCurrentReference()){
+    if(!append){await editAutoReference();return}
+    const reference=autoCurrentReference(),owner=autoState.owner;
+    autoState.busy=true;autoStatus('autoLoadingImage','loading-runtime');
+    try{
+      const image=await loadImage(reference.dataUrl);
+      if(autoState.owner!==owner||!autoOwnerCurrent(owner)||autoCurrentReference()!==reference||!$('#autoDlg').open)return;
+      autoState.appendSource={reference,image};autoState.busy=false;await replaceAutoExamples();
+    }catch{if(autoState.owner===owner){autoState.busy=false;autoStatus('autoInvalidImage','error')}}
+    return;
+  }
   if(!imageCache.has(im.id)){
     autoState.busy=true;autoStatus('autoLoadingImage','loading-runtime');
     const owner=autoState.owner;
@@ -1367,6 +1380,7 @@ function renderAutoControls(){
   $('#autoTargetName').textContent=t('autoEditorTarget',{type:activeCategory()?.name||'',source:editing?autoState.referenceEdit.reference.sourceName:activeImage()?.name||''});
   $('#autoInstructions').hidden=editing;$('#autoInstructions').textContent=t(editing?'autoEditInstructions':'autoInstructions');
   for(const key of ['autoLeft','autoTop','autoRight','autoBottom'])$('#'+key).disabled=!editable;
+  if(autoState.appendSource)$('#autoInstructions').textContent=t('appendHint',{type:activeCategory()?.name,count:autoState.appendSource.reference.examples.length});
   renderAutoExampleTools();renderAutoViewTools();
   $('#autoExampleCount').textContent=t('autoExampleCount',{count:examples});
 }
@@ -1391,6 +1405,7 @@ function renderAutoPreview(){
 }
 function addAutoExample(b){
   if(!autoExamplesEditable())return;
+  if(autoState.appendSource&&autoState.examples.length+autoState.appendSource.reference.examples.length>=20){autoStatus('exampleLimit','error');return}
   if(!autoValidRect(b)||autoState.examples.length>=20){autoStatus('autoSmallExample','error');return}
   invalidateAutoDetection();autoState.examples.push(b);autoState.selectedExample=autoState.examples.length-1;syncAutoExampleBounds();autoStatus('autoReady');renderAutoPreview();
 }
@@ -1540,13 +1555,28 @@ function saveAutoReferenceEdit(){
     pushHistory();cat.detectionReference=ref;autoState.referenceEdit=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();touch();renderAll();Toast.show(t('autoEditSaved'),t('undo'),undo);return true;
   }catch(error){autoReferenceFailure(error);return false}
 }
-function savePhotoReference(boxes){
+// Build one visual prompt from tightly cropped objects while preserving their aspect ratios.
+function composeExampleSheet(canvas,source,boxes,image){
+  const entries=[...source.reference.examples.map(box=>({box,image:source.image})),...boxes.map(box=>({box,image}))];
+  if(entries.length>20)throw new Error('exampleLimit');
+  const columns=Math.ceil(Math.sqrt(entries.length)),rows=Math.ceil(entries.length/columns);
+  const cellW=canvas.width/columns,cellH=canvas.height/rows,ctx=canvas.getContext('2d');
+  ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  return entries.map(({box,image},i)=>{
+    const sw=box.w*image.naturalWidth,sh=box.h*image.naturalHeight;
+    const scale=Math.min((cellW-8)/sw,(cellH-8)/sh),w=sw*scale,h=sh*scale;
+    const x=(i%columns)*cellW+(cellW-w)/2,y=Math.floor(i/columns)*cellH+(cellH-h)/2;
+    ctx.drawImage(image,box.x*image.naturalWidth,box.y*image.naturalHeight,sw,sh,x,y,w,h);
+    return Object.freeze({x:x/canvas.width,y:y/canvas.height,w:w/canvas.width,h:h/canvas.height});
+  });
+}
+function savePhotoReference(boxes,appendSource=null){
   const im=activeImage(),image=imageCache.get(im.id);if(!image)throw new Error('image');
   const m=autoLetterbox(image.naturalWidth,image.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;
   const x=c.getContext('2d');x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,640,640);x.drawImage(image,m.padX,m.padY,m.w,m.h);
   // Immutable independent snapshot: history can safely share it, even after the source photo is removed.
-  const examples=boxes.map(b=>Object.freeze({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
-  const ref=Object.freeze({version:1,sourceName:im.name,dataUrl:c.toDataURL('image/png'),examples:Object.freeze(examples)});
+  const examples=appendSource?composeExampleSheet(c,appendSource,boxes,image):boxes.map(b=>Object.freeze({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
+  const ref=Object.freeze({version:1,sourceName:appendSource?t('combinedExamples'):im.name,dataUrl:c.toDataURL('image/png'),examples:Object.freeze(examples)});
   validateDetectionReference(ref);if(!autoPromptMask(examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
   const cat=activeCategory();validateProject({...P,categories:P.categories.map(c=>c===cat?{...c,detectionReference:ref}:c)});
   pushHistory();cat.detectionReference=ref;touch();
@@ -1554,7 +1584,7 @@ function savePhotoReference(boxes){
 function pinAutoExamples(){
   if(autoState.busy||!autoOwnerCurrent(autoState.owner)||(autoCurrentReference()&&autoState.replaceReference!==autoCurrentReference())||!autoState.examples.length)return false;
   try{
-    savePhotoReference(autoState.examples);autoState.replaceReference=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();renderAll();Toast.show(t('autoPinned'),t('undo'),undo);return true;
+    savePhotoReference(autoState.examples,autoState.appendSource);autoState.appendSource=null;autoState.replaceReference=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();renderAll();Toast.show(t('autoPinned'),t('undo'),undo);return true;
   }catch(error){console.error(error);autoReferenceFailure(error);return false}
 }
 // Saving is the only commit point; closing or replacing the draft never changes the saved reference.
@@ -1582,8 +1612,9 @@ $('#autoSave').onclick=()=>saveAutoExamples(false);$('#autoSaveDetect').onclick=
 $('#autoReplaceExamples').onclick=replaceAutoExamples;
 $('#autoCloseEditor').onclick=()=>$('#autoDlg').close();
 $('#autoOpen').onclick=openAutoDetection;
+$('#photoAppendExample').onclick=()=>openAutoDetection([],true);
 $('#photoRetryExample').onclick=()=>openAutoDetection();
-$('#autoDlg').addEventListener('close',()=>{autoStopJob();autoResetResults();autoState.owner=null;autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView()});
+$('#autoDlg').addEventListener('close',()=>{autoStopJob();autoResetResults();autoState.appendSource=null;autoState.owner=null;autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView()});
 $('#autoDlg').addEventListener('cancel',()=>autoStopJob());
 $('#autoDlg').addEventListener('keydown',e=>e.stopPropagation());
 $('#autoAddMode').onclick=()=>setAutoExampleMode('add');$('#autoSelectMode').onclick=()=>setAutoExampleMode('select');
@@ -1936,6 +1967,8 @@ function countFromPhoto(){
 function renderPhotoDetection(run,report,currentReason){
   if(quickState.exampleDraft&&(!photoDraftCurrent()||run||quickImportsBusy()))quickState.exampleDraft=null;
   const d=quickState.exampleDraft;
+  $('#photoAppendExample').hidden=!autoCurrentReference()||!!d;
+  $('#photoAppendExample').disabled=!!currentReason||!!run;
   $('#photoExampleTools').hidden=$('#photoExampleLayer').hidden=!d;
   $('#workspaceDetect').disabled=$('#quickCurrent').disabled||!!d&&!d.boxes.length;
   $('#workspaceDetect').textContent=t(d?'autoRun':'photoAutoCount');
