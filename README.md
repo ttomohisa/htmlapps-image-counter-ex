@@ -18,6 +18,8 @@ For automatic counting, draw a box around one example on the photo and run detec
 
 The photo position above the image opens thumbnails. On phones the list and tools open in a bottom sheet. Undo and Redo keep their places while you count, edit or browse photos. [Phone workspace](assets/screenshot-mobile-en.png).
 
+To add another view of the same object, select the same type on another photo and choose **Add examples from this photo**. Box the object and choose **Save & detect** to use all saved examples.
+
 ## 🚀 Live demo
 
 ### [Open Image Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-counter-ex/)

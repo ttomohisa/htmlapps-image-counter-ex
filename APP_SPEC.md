@@ -1,5 +1,7 @@
 # APP_SPEC.md — Image Counter EX / 画像カウンター EX
 
+Users can append examples from the current photo to a selected type directly beside Count automatically. Save composes the old and new object crops into one 640 × 640 visual prompt (up to 20 boxes), with a single undo step.
+
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX

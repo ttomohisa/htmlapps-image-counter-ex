@@ -811,3 +811,18 @@ test('preview resize redraws fixed-size handles and abandons a pending example e
   for(const handle of handles){assert.ok(Math.abs(handle.w*120/canvas.width-12)<1e-10);assert.ok(Math.abs(handle.h*90/canvas.height-12)<1e-10)}
   pointer('pointerup',{x:198,y:194});assert.deepEqual(exampleState(c),before);assert.equal(vm.runInContext('autoState.drag',c),null);
 });
+
+test('appending examples crops both source photos and maps each box back to its own tile',()=>{
+  const {c}=validatedReferenceEditor(),oldImage={naturalWidth:640,naturalHeight:640},newImage={naturalWidth:800,naturalHeight:400};
+  const calls=[],ctx={fillRect(){},drawImage(...args){calls.push(args)}};
+  const canvas={width:640,height:640,getContext:()=>ctx};
+  const reference={examples:[box(.25,.25,.25,.5)]};
+  const result=c.composeExampleSheet(canvas,{reference,image:oldImage},[box(.5,0,.25,.25)],newImage);
+  assert.deepEqual(calls.map(args=>args.slice(0,5)),[[oldImage,160,160,160,320],[newImage,400,0,200,100]]);
+  for(const [i,b] of result.entries()){
+    assert.deepEqual([b.x,b.y,b.w,b.h].map(v=>v*640),calls[i].slice(5));
+    assert.ok(b.x>=i/2 && b.x+b.w<=(i+1)/2 && c.autoValidRect(b));
+  }
+  assert.equal(reference.examples.length,1);
+  assert.throws(()=>c.composeExampleSheet(canvas,{reference,image:oldImage},Array(20).fill(box(0,0,1,1)),newImage),/exampleLimit/);
+});

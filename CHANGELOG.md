@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add examples from another photo directly beside Count automatically, keeping earlier examples for the selected type.
+
 - Open photos, resume work or try a small brass-nut photo sample from the compact start screen. The desktop workspace and saved viewer are centered with a maximum width of 1200 px.
 - Draw the first automatic-count example on the current photo. Reuse it on later photos and see added counts, totals and detection undo below the image. New detections count immediately. Hand-set review flags survive reruns and reopening saved work.
 - Tap to count, or tap a number to edit its marker. Multiple selection and range selection open from the selected marker. Mobile Undo and Redo stay in consistent positions.
