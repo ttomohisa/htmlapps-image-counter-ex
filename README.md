@@ -133,7 +133,7 @@ Tap the photo position to open thumbnails, or open tools for detection and proje
 8. Mark the photo complete when finished. Use the arrows or the photo position to choose another photo.
 9. Choose **Save to keep editing** to download work HTML. **Export results** offers a ZIP with CSV only or CSV and numbered JPEGs.
 
-The top-right EN / JA and Help controls remain available on narrow screens. **How to use & notes** starts with three steps and four short notes about AI review, saving, privacy and loading time. Optional control and saving tips are collapsed. License, source-code and build information are preserved. Help keeps its heading visible while the contents scroll. At phone widths, the start screen opens with photo and camera actions; Build info and the page footer are hidden as before. Build info remains available on wider screens.
+The top-right EN / JA and Help controls remain available on narrow screens. **How to use & notes** starts with three steps and four short notes about AI review, saving, privacy and loading time. Open **About this app** on any screen size for the version, license and build time (UTC). **Full license text** also links to the source code.
 
 ### Keyboard shortcuts
 

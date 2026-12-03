@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move the header version into About this app and the footer. Include the build time, license and source in Help on phones and desktops.
+
 - Label the photo counting action according to whether the selected type already has saved examples.
 
 - Use a split workspace when counting on a phone in landscape.
