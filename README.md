@@ -14,7 +14,7 @@ A privacy-focused, single-HTML app for **counting objects in photos manually or 
 
 Tap an unmarked object to count it. Tap an existing number to change its type, flag it, move it or delete it.
 
-For automatic counting, draw a box around one example on the photo and run detection. Later photos reuse this example. The result beneath the photo shows how many objects were added and the new total. Tap any missed objects to add them.
+Choose **Box an example to count**, draw a box around one example on the photo, then run detection. On later photos, choose **Count automatically** to reuse the saved example for that type. The result beneath the photo shows how many objects were added and the new total. Tap any missed objects to add them.
 
 The photo position above the image opens thumbnails. On phones the list and tools open in a bottom sheet. Undo and Redo keep their places while you count, edit or browse photos. [Phone workspace](assets/screenshot-mobile-en.png).
 
@@ -79,7 +79,7 @@ The first build downloads pinned ONNX Runtime JS/WASM packages. Generated HTML e
 
 ## Try automatic detection
 
-1. Select a counting type and choose the automatic count action below the photo.
+1. Select a counting type and choose **Box an example to count**.
 2. Draw a box around an example on the photo, then start detection. Use the Detection panel for numeric bounds or advanced example editing.
 3. Check the added count and total below the photo. Tap missed objects to add them, or tap a numbered marker to correct it.
 

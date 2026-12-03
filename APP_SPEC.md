@@ -4,6 +4,8 @@ Users can append examples from the current photo to a selected type directly bes
 
 Mobile counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and uses a keyboard-accessible slider.
 
+The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.
+
 The workspace shows saved example crops for the active type and offers a read-only gallery of all boxes on the stored reference image.
 
 On short landscape phone screens, counting controls scroll independently to the right of the canvas; opening the inspector uses that same side.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Label the photo counting action according to whether the selected type already has saved examples.
+
 - Use a split workspace when counting on a phone in landscape.
 
 - Show saved example crops and a full gallery per counting type.
