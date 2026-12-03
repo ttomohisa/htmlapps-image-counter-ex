@@ -59,10 +59,28 @@ def session(browser, path, label, *, width=1280, height=900, mobile=False):
     try:
         page.goto(path.resolve().as_uri(), wait_until="load", timeout=90000)
         expect(page.locator("#startScreen")).to_be_visible(timeout=90000)
-        expect(page.locator("#versionBadge")).to_have_text("v" + VERSION)
+        expect(page.locator("header #versionBadge")).to_have_count(0)
+        expect(page.locator("#footerVersion")).to_have_text("v" + VERSION)
+        expect(page.locator("#buildVersion")).to_have_text(VERSION)
         if page.locator("html").get_attribute("lang") != "en":
             page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
+        footer = page.locator("body > footer")
+        if width > 600:
+            expect(footer).to_be_visible()
+        else:
+            expect(footer).to_be_hidden()
+        expect(footer.get_by_role("link", include_hidden=True)).to_have_attribute("href", "https://github.com/ttomohisa/htmlapps-image-counter-ex")
+        page.locator("#helpBtn").click()
+        about = page.locator("#helpDlg .build-details > summary")
+        expect(about).to_have_text("About this app")
+        about.press("Enter")
+        expect(page.locator("#buildVersion")).to_be_visible()
+        expect(page.locator("#builtAt")).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$"))
+        page.locator("#appLicenseDetails > summary").click()
+        expect(page.locator("#appLicenseText")).to_contain_text("GNU AFFERO GENERAL PUBLIC LICENSE")
+        page.keyboard.press("Escape")
+        expect(page.locator("#helpDlg")).to_be_hidden()
         return context, page, errors, requests
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-startup-failure.png")))
@@ -165,6 +183,12 @@ def desktop(browser, path, label):
         canvas.click(position={"x": box["width"] * .60, "y": box["height"] * .55})
         page.locator("#deleteMarker").click()
         expect(page.locator("#summaryTotal")).to_have_text("0")
+        if not page.locator("#inspectorTabProject").is_visible():
+            page.locator("#mobileReviewToggle").click()
+        page.locator("#inspectorTabProject").click()
+        if not page.locator("#quickMarkers").is_visible():
+            page.locator("#workspaceDisplay > summary").click()
+        page.locator("#quickMarkers").click()
         # At the standard sensitivity this middle-right example finds eight
         # nuts, leaving the bottom-left nut for a manual correction.
         page.locator("#workspaceDetect").click()
@@ -185,6 +209,13 @@ def desktop(browser, path, label):
             re.compile(r"Finished|Stopped on error|Cancelled|Work changed"), timeout=180000
         )
         status = page.locator("#quickProgressText").inner_text()
+        page.locator("#comparePhoto").click()
+        assert page.evaluate("""() => {
+            const original = document.querySelector('#compareBase').toDataURL();
+            return original !== document.querySelector('#compareMarked').toDataURL();
+        }"""), "Hidden workspace markers must remain visible in the counted comparison."
+        page.locator("#compareDlg .dlg-close").click()
+        expect(page.locator("#quickMarkers")).not_to_have_class(re.compile(r"\bactive\b"))
         rows = page.locator("#quickResults").text_content()
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"

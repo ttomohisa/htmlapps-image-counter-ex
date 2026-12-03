@@ -126,14 +126,14 @@ test('header language control stays available at narrow widths', () => {
   }
 });
 
-test('brand title can shrink while version and header controls keep their allocation', () => {
+test('brand title can shrink while header controls keep their allocation', () => {
   assert.match(declarations('.brand'), /(?:^|;)flex:1(?:;|$)/);
   assert.match(declarations('.brand-mark'), /(?:^|;)flex:none(?:;|$)/);
   assert.match(declarations('.brand-copy'), /(?:^|;)min-width:0(?:;|$)/);
   assert.match(declarations('.brand-name'), /(?:^|;)display:flex(?:;|$)/);
   assert.match(declarations('.brand-name [data-i18n="appName"]'), /(?:^|;)min-width:0(?:;|$)/);
   assert.match(declarations('.brand-name [data-i18n="appName"]'), /(?:^|;)text-overflow:ellipsis(?:;|$)/);
-  assert.match(declarations('.version'), /(?:^|;)flex:none(?:;|$)/);
+  assert.doesNotMatch(source, /id="versionBadge"/);
   assert.match(declarations('.head-actions'), /(?:^|;)flex:none(?:;|$)/);
 });
 
@@ -159,7 +159,7 @@ test('Help allocates the available height between a fixed header and scrollable 
 });
 
 test('start screen offers direct file actions and an optional sample in both languages', () => {
-  assert.match(css, /@media\(max-width:760px\)\{#helpDlg \.build,body>footer\{display:none\}\}/);
+  assert.match(css, /@media\(max-width:600px\)\{body>footer\{display:none\}\}/);
   const start = source.slice(source.indexOf('<section id="startScreen"'), source.indexOf('<section id="quickProgress"'));
   const sampleButton = start.match(/<button id="sampleBtn"[^>]*>([\s\S]*?)<\/button>/)[1];
   assert.equal((start.match(/<img\b/g) || []).length, 1);

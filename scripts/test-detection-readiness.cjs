@@ -51,7 +51,7 @@ test('photo import completion releases the panel opener without a resize or unre
 test('missing reference offers actionable setup for the selected category instead of a disabled detection dead end',()=>{
   const {c,$,category}=fixture();category.name='Small steel tubes';delete category.detectionReference;c.quickSync();
   blocked($,['#quickAll','#quickFiltered']);
-  for(const selector of ['#workspaceDetect','#quickCurrent']){assert.equal($(selector).disabled,false,selector);assert.equal($(selector).textContent,c.t(selector==='#workspaceDetect'?'photoAutoCount':'quickSetup'));}
+  for(const selector of ['#workspaceDetect','#quickCurrent']){assert.equal($(selector).disabled,false,selector);assert.equal($(selector).textContent,c.t(selector==='#workspaceDetect'?'photoSetupCount':'quickSetup'));}
   assert.equal($('#autoOpen').disabled,false);assert.equal($('#autoOpen').textContent,c.t('quickAddExamples'));
   assert.ok($('#quickReferenceHint').textContent.includes(category.name));
 });
@@ -60,9 +60,9 @@ test('switching categories and changing references refreshes the action labels w
   const {c,$,category}=fixture(),reference=category.detectionReference;
   c.P.categories.push({id:'b',name:'Washers'});c.activeCategoryId='b';c.quickSync();
   blocked($,['#quickAll']);assert.ok($('#quickReferenceHint').textContent.includes('Washers'));
-  assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
+  assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetect').textContent,c.t('photoSetupCount'));
   c.activeCategoryId=category.id;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
-  delete category.detectionReference;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('photoAutoCount'));
+  delete category.detectionReference;c.quickSync();assert.equal($('#workspaceDetect').textContent,c.t('photoSetupCount'));
   category.detectionReference=reference;const before=JSON.stringify(c.P);c.quickSync();
   assert.equal($('#workspaceDetect').disabled,false);assert.equal($('#workspaceDetectionHint').hidden,true);
   assert.equal($('#autoOpen').textContent,c.t('quickEditExamples'));
@@ -128,6 +128,7 @@ test('starting from the photo keeps the first examples in place and never counts
   assert.equal($('#workspaceDetect').textContent,c.t('autoRun'));
   $('#photoExampleCancel').onclick();
   assert.equal($('#photoExampleLayer').hidden,true);assert.equal($('#workspaceDetect').disabled,false);
+  assert.equal($('#workspaceDetect').textContent,c.t('photoSetupCount'));
   assert.equal(JSON.stringify(c.P),initial);assert.equal(c.history.length,0);
 });
 

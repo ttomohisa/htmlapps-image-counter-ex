@@ -1,13 +1,13 @@
-name: Publish Image Counter EX v2.0.1
+name: Publish Image Counter EX
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/release-v2.0.1.yml"]
+    paths: ["app.config.json"]
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/release-v2.0.1.yml"
-      - "docs/RELEASE_V2_0_1.md"
+      - ".github/workflows/release.yml"
+      - "docs/RELEASE_*.md"
       - "app.config.json"
       - "src/**"
       - "image-counter.html"
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: image-counter-ex-v2.0.1-${{ github.ref }}
+  group: image-counter-ex-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -39,7 +39,9 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $config = Get-Content app.config.json -Raw | ConvertFrom-Json
-          if ($config.version -ne '2.0.1') { throw 'Wrong release version' }
+          if ($config.version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected a stable release version' }
+          $notes = "docs/RELEASE_V$($config.version.Replace('.', '_')).md"
+          if (!(Test-Path -LiteralPath $notes -PathType Leaf)) { throw "Missing release notes: $notes" }
           ./scripts/check-repository.ps1
       - uses: actions/setup-python@v6
         with:
@@ -75,7 +77,7 @@ jobs:
           [IO.File]::WriteAllText((Join-Path $PWD 'release-dist/SHA256SUMS.txt'), ($sums -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
       - uses: actions/upload-artifact@v7
         with:
-          name: image-counter-ex-v2.0.1-release
+          name: image-counter-ex-release
           path: release-dist/*
           if-no-files-found: error
           retention-days: 14
@@ -96,7 +98,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: image-counter-ex-v2.0.1-release
+          name: image-counter-ex-release
           path: release-dist
       - name: Verify exact release asset set and checksums
         shell: bash
@@ -110,7 +112,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag=v2.0.1
+          version=$(jq -er '.version' app.config.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          notes="docs/RELEASE_V${version//./_}.md"
           # Never move an existing tag. Only create a missing tag on the verified commit.
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             test "$(git rev-parse "refs/tags/$tag^{}")" = "$GITHUB_SHA"
@@ -124,7 +129,7 @@ jobs:
             fi
             gh release upload "$tag" release-dist/* --clobber
           else
-            gh release create "$tag" release-dist/* --verify-tag --draft --title "Image Counter EX v2.0.1" --notes-file docs/RELEASE_V2_0_1.md
+            gh release create "$tag" release-dist/* --verify-tag --draft --title "Image Counter EX $tag" --notes-file "$notes"
           fi
           test "$(gh release view "$tag" --json assets --jq '.assets | length')" = 3
           downloaded="$(mktemp -d)"

@@ -1,11 +1,25 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
+
+- Draw all numbered markers in Compare with original, including markers hidden in the counting workspace.
+
+- Move the header version into About this app and the footer. Include the build time, license and source in Help on phones and desktops.
+
+- Label the photo counting action according to whether the selected type already has saved examples.
+
+- Use a split workspace when counting on a phone in landscape.
+
+- Show saved example crops and a full gallery per counting type.
+
+- Put mobile counting modes below the photo and add an original/result comparison after detection.
+
+- Add examples from another photo directly beside Count automatically, keeping earlier examples for the selected type.
 
 - Open photos, resume work or try a small brass-nut photo sample from the compact start screen. The desktop workspace and saved viewer are centered with a maximum width of 1200 px.
 - Draw the first automatic-count example on the current photo. Reuse it on later photos and see added counts, totals and detection undo below the image. New detections count immediately. Hand-set review flags survive reruns and reopening saved work.
 - Tap to count, or tap a number to edit its marker. Multiple selection and range selection open from the selected marker. Mobile Undo and Redo stay in consistent positions.
-- Switch photos with the arrows or position indicator. Completion is independent. Phone tools and thumbnails open over the lower portion of the workspace.
+- Switch photos with the arrows or position indicator. Completion is independent. In phone portrait, tools and thumbnails open over the lower portion of the workspace.
 - Show autosave status while counting. Save work HTML directly to continue editing, or choose whether to include numbered JPEGs in a results ZIP.
 
 ## 2.0.1

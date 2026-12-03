@@ -1,9 +1,19 @@
 # APP_SPEC.md — Image Counter EX / 画像カウンター EX
 
+Users can append examples from the current photo to a selected type directly beside Count automatically. Save composes the old and new object crops into one 640 × 640 visual prompt (up to 20 boxes), with a single undo step.
+
+In phone portrait, counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input.
+
+The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.
+
+The workspace shows saved example crops for the active type and offers a read-only gallery of all boxes on the stored reference image.
+
+On short landscape phone screens, counting controls scroll independently to the right of the canvas; opening the inspector uses that same side.
+
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX
-- **Version:** 2.0.1
+- **Version:** 2.1.0
 - **Repository:** `ttomohisa/htmlapps-image-counter-ex`
 - **Distribution:** `dist/index.html`, `dist/index.self-extract.html`, and the tracked readable alias `image-counter.html`
 - **Purpose:** Count objects in photos manually or with local automatic detection, without uploads.
@@ -203,9 +213,9 @@ result.zip
 
 ## 6. UI / UX requirements
 
-- Keep the photo editor centered, up to 1200 px wide. Show Photos, Detection and Summary in a side panel on desktop and a bottom sheet on phones. Keep the photo visible above the sheet.
+- Keep the photo editor centered, up to 1200 px wide. Show Photos, Detection and Summary in a side panel on desktop and landscape phones, and a bottom sheet in phone portrait.
 - The photo-position button opens thumbnails. Photos owns filters and management, Detection owns advanced examples and run settings, and Summary owns totals, work data and display settings.
-- Above the photo show total, position and independent completion. Counting starts on the canvas. Select point or box with the method selector and tap an existing number to edit it. Place automatic counting below the photo.
+- Show the photo total, position and independent completion together. Counting starts on the canvas. Select point or box with the method selector and tap an existing number to edit it. Place automatic counting with the photo controls.
 - Photos places list detection and removal in **List actions**. Detection places sensitivity, rerun behavior and target region under **Detection settings**. Both disclosures start closed.
 - Inspector open/selected-panel state is temporary and scoped to the active project. Reset it on accepted project replacement, preserve it across same-project edits and language changes, and omit it from drafts, saved work and exports. Cancel unfinished marker gestures before layout/panel transitions or responsive changes; never recreate the cached canvas/stage or duplicate IDs.
 - Keep quick-detection progress and Stop outside inert workspace roots. New controls obey existing processing/import/modal guards. Repair focus only if its previous owner becomes hidden, without taking it from another modal or control; dialog launchers remain reachable after resize. Escape may close the inspector only when a native dialog, editor or input does not own it. Support normal keyboard navigation and panel-selector keys.
@@ -217,7 +227,7 @@ result.zip
 - On smartphone widths, the old duplicate type-switching area below the canvas is hidden; type management remains available from the canvas `+` button and Project, with a bottom-bar shortcut outside Review.
 - Type switching is one tap.
 - Mobile Undo and Redo keep their first two slots across tools and panels. Photo movement stays in the photo header. The bottom Save control opens the same dialog as desktop Save.
-- On phones the inspector is a bottom sheet with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
+- In phone portrait the inspector is a bottom sheet, and in landscape it occupies the side panel, with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
 - Project groups the current photo name and review actions, totals, work name, collapsed **Display & correction**, and storage. Type totals are expandable. Project text controls have explicit content-sized widths and at least 44 px touch height on phones; do not apply obsolete icon-only widths to them.
 - Undo/Redo must be easy to reach on both desktop and mobile.
 - The canvas has no competing completion button. Standalone completion and reopening remain in **Summary → Photo review**, separate from the toolbar's review-and-advance action.
@@ -225,9 +235,9 @@ result.zip
 - Advanced display settings remain discoverable but do not dominate the counting workflow.
 - Destructive actions use confirmation where data loss is meaningful; single-marker and selected-marker deletion are immediately undoable.
 - Keyboard focus is visible and motion respects `prefers-reduced-motion`.
-- Header language and Help controls remain visible and reachable from 320 px upward; the title can truncate while the version and action controls retain space.
-- Help is titled **使い方と注意事項 / How to use & notes**. Initially show three quick-start steps and four short notes covering AI errors/misses and manual review, browser-autosave loss risk and HTML saving, local/offline privacy, and initial loading/preparation time. Practical controls and saving tips stay in a default-collapsed details section. Preserve license/source markup and translations, dynamic license loading, and build markup/IDs/content exactly. A non-shrinking header and flexible, scrollable body share the dialog height. Native Escape, Close button, backdrop dismissal, and the modal background-scroll lock remain available. Do not restore redundant navigation or implementation-audit prose.
-- At widths up to 760 px, hide the Help Build info section and page footer; retain both on wider screens. An expanded desktop Build info section must not clip Help after resizing. Keyboard activation of desktop Build info must not dismiss Help.
+- Header language and Help controls remain visible and reachable from 320 px upward; the title can truncate while the action controls retain space.
+- Help is titled **使い方と注意事項 / How to use & notes**. Initially show three quick-start steps and four short notes covering AI errors/misses and manual review, browser-autosave loss risk and HTML saving, local/offline privacy, and initial loading/preparation time. Practical controls and saving tips stay in a default-collapsed details section. Group version, license and UTC build time in About this app, with an expandable full license and source link. A non-shrinking header and flexible, scrollable body share the dialog height. Native Escape, Close button, backdrop dismissal, and the modal background-scroll lock remain available. Do not restore redundant navigation or implementation-audit prose.
+- About this app stays accessible at every width. The footer shows the app version, GNU AGPL v3 and the GitHub repository above 600 px. Keyboard activation of the disclosure keeps Help open.
 - The start screen shows a single file panel with photo selection and camera capture, followed by saved-work import. The bottom row shows a small thumbnail of the brass nuts beside the sample button label. Selecting the row opens the pictured photo with zero markers and a second practice image in the photo list. Show the resume offer above the panel when a local draft exists.
 - After Types or Export closes across a desktop/mobile layout change, a hidden or wholly offscreen paired opener can yield focus to its visible desktop/mobile counterpart. This applies only while focus remains on the recorded opener, BODY, or inside that now-closed dialog; a reopened dialog, another modal, or unrelated focused control keeps ownership. Other launchers and ordinary native Tab/BODY stops remain unchanged.
 - Japanese/English switching updates accessible labels, tooltips, camera preview alternative text, confirmation buttons, and dynamic type controls without changing project values or unfinished type-name input.
@@ -268,7 +278,7 @@ Current stable desktop and mobile Chromium, Safari, and Firefox where the used b
 - At 1360 × 900, verify the ordinary photo workspace starts its canvas within approximately the top 220 CSS px, gives it at least 55% of viewport height, and requires no document-level vertical scroll for normal counting; the inspector may scroll.
 - At Japanese 390 × 844 and English 320 × 740, keep the canvas within approximately the top 260 CSS px with no document-level horizontal overflow. The mobile sheet leaves part of the photo visible and scrolls independently. Short or landscape screens may scroll to preserve usable controls.
 - Verify all four modes, inspector panels, close/return controls, keyboard focus and panel keys, native dialogs across resize, gestures interrupted by layout changes, language changes, project replacement and same-project edits around the 900 px breakpoint. Record physical touch checks separately from viewport checks.
-- Verify Help's three steps, four notes and default-collapsed practical tips in both languages, with license/source/build contents and dynamic nodes unchanged. Check opening/closing details, Help scrolling and existing 760 px build visibility separately from the workspace breakpoint.
+- Verify Help's three steps, four notes and default-collapsed practical tips in both languages, including expandable app and license information. Check Help scrolling and footer visibility across the 600 px breakpoint.
 - Detect list processes exactly the matching-photo snapshot captured at start, including status changes, empty lists, Stop and one-step Undo; Detect all, totals and exports remain project-wide.
 - Check region drawing/numeric bounds and center inclusion at 0°, 90°, 180° and 270°, outside-marker preservation in Replace, Save/Cancel, interrupted gestures, exact Undo/Redo, stale ownership, strict import validation and compressed draft/work round trips. Old projects use the full image.
 
