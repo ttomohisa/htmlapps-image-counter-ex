@@ -47,9 +47,9 @@ Inference inputs remain full images. Validate the complete raw output before app
 
 ## Photo workspace (dev.18)
 
-All counting tools share a bounded photo workspace. The photo position opens Photos. Photos, Detection and Summary use a desktop side panel and a mobile bottom sheet. Closing the sheet or choosing a thumbnail returns to the canvas.
+All counting tools share a bounded photo workspace. The photo position opens Photos. Photos, Detection and Summary use a side panel in desktop and phone landscape layouts, and a bottom sheet in phone portrait. Closing the sheet or choosing a thumbnail returns to the canvas.
 
-The photo header separates position and completion. The canvas owns marker selection and contextual editing, including the entry to bulk selection. The action below the photo reuses saved references and exposes the result in place.
+The photo header separates position and completion. The canvas owns marker selection and contextual editing, including the entry to bulk selection. The photo counting action reuses saved references and exposes the result in place.
 
 Inspector open/selected-panel state belongs to the active project but is not serialized or added to history. Accepted project replacement resets it; same-project edits and language changes retain it. Cancel pending canvas gestures before panel visibility or responsive changes can alter coordinate transforms. Keep progress and Stop outside inert editing roots, and apply the existing processing/import/modal guards to new actions. Focus repair applies only when its owner is hidden and must respect newer native-dialog/control ownership. Escape closes the inspector only when a dialog, editor or input does not own the key. These presentation changes do not change detection scope, schema 4, model assets, inference or export behavior.
 

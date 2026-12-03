@@ -2,7 +2,7 @@
 
 Users can append examples from the current photo to a selected type directly beside Count automatically. Save composes the old and new object crops into one 640 × 640 visual prompt (up to 20 boxes), with a single undo step.
 
-Mobile counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and uses a keyboard-accessible slider.
+In phone portrait, counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input.
 
 The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.
 
@@ -13,7 +13,7 @@ On short landscape phone screens, counting controls scroll independently to the 
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX
-- **Version:** 2.0.1
+- **Version:** 2.1.0
 - **Repository:** `ttomohisa/htmlapps-image-counter-ex`
 - **Distribution:** `dist/index.html`, `dist/index.self-extract.html`, and the tracked readable alias `image-counter.html`
 - **Purpose:** Count objects in photos manually or with local automatic detection, without uploads.
@@ -213,9 +213,9 @@ result.zip
 
 ## 6. UI / UX requirements
 
-- Keep the photo editor centered, up to 1200 px wide. Show Photos, Detection and Summary in a side panel on desktop and a bottom sheet on phones. Keep the photo visible above the sheet.
+- Keep the photo editor centered, up to 1200 px wide. Show Photos, Detection and Summary in a side panel on desktop and landscape phones, and a bottom sheet in phone portrait.
 - The photo-position button opens thumbnails. Photos owns filters and management, Detection owns advanced examples and run settings, and Summary owns totals, work data and display settings.
-- Above the photo show total, position and independent completion. Counting starts on the canvas. Select point or box with the method selector and tap an existing number to edit it. Place automatic counting below the photo.
+- Show the photo total, position and independent completion together. Counting starts on the canvas. Select point or box with the method selector and tap an existing number to edit it. Place automatic counting with the photo controls.
 - Photos places list detection and removal in **List actions**. Detection places sensitivity, rerun behavior and target region under **Detection settings**. Both disclosures start closed.
 - Inspector open/selected-panel state is temporary and scoped to the active project. Reset it on accepted project replacement, preserve it across same-project edits and language changes, and omit it from drafts, saved work and exports. Cancel unfinished marker gestures before layout/panel transitions or responsive changes; never recreate the cached canvas/stage or duplicate IDs.
 - Keep quick-detection progress and Stop outside inert workspace roots. New controls obey existing processing/import/modal guards. Repair focus only if its previous owner becomes hidden, without taking it from another modal or control; dialog launchers remain reachable after resize. Escape may close the inspector only when a native dialog, editor or input does not own it. Support normal keyboard navigation and panel-selector keys.
@@ -227,7 +227,7 @@ result.zip
 - On smartphone widths, the old duplicate type-switching area below the canvas is hidden; type management remains available from the canvas `+` button and Project, with a bottom-bar shortcut outside Review.
 - Type switching is one tap.
 - Mobile Undo and Redo keep their first two slots across tools and panels. Photo movement stays in the photo header. The bottom Save control opens the same dialog as desktop Save.
-- On phones the inspector is a bottom sheet with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
+- In phone portrait the inspector is a bottom sheet, and in landscape it occupies the side panel, with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
 - Project groups the current photo name and review actions, totals, work name, collapsed **Display & correction**, and storage. Type totals are expandable. Project text controls have explicit content-sized widths and at least 44 px touch height on phones; do not apply obsolete icon-only widths to them.
 - Undo/Redo must be easy to reach on both desktop and mobile.
 - The canvas has no competing completion button. Standalone completion and reopening remain in **Summary → Photo review**, separate from the toolbar's review-and-advance action.

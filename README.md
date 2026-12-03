@@ -7,22 +7,22 @@ Open a photo and tap each object to leave a numbered marker. Choose **Try sample
 
 [日本語版 README](README.ja.md)
 
-> **Embedded-model build — 2.0.1.** The single HTML includes the 6.44 MiB YOLOE-26n model. No separate model selection is needed. The user reported successful Android Chrome operation with 1.1.0-dev.3; the newer photo workspace, detection, review, photo-filtering, bulk-delete, example-editing and pinch workflows still need physical-device confirmation.
+> **Embedded-model build — 2.1.0.** The single HTML includes the 6.44 MiB YOLOE-26n model. No separate model selection is needed. The user reported successful Android Chrome operation with 1.1.0-dev.3; the newer photo workspace, detection, review, photo-filtering, bulk-delete, example-editing and pinch workflows still need physical-device confirmation.
 
 
 A privacy-focused, single-HTML app for **counting objects in photos manually or with local automatic detection**. Place point or rectangle markers yourself, keep track of what has already been counted, flag uncertain items for review, and export the result without uploading your images to a server.
 
 Tap an unmarked object to count it. Tap an existing number to change its type, flag it, move it or delete it.
 
-Choose **Box an example to count**, draw a box around one example on the photo, then run detection. On later photos, choose **Count automatically** to reuse the saved example for that type. The result beneath the photo shows how many objects were added and the new total. Tap any missed objects to add them.
+Choose **Box an example to count**, draw a box around one example on the photo, then run detection. On later photos, choose **Count automatically** to reuse the saved example for that type. The detection summary shows how many objects were added and the new total. Tap any missed objects to add them.
 
-The photo position above the image opens thumbnails. On phones the list and tools open in a bottom sheet. Undo and Redo keep their places while you count, edit or browse photos. [Phone workspace](assets/screenshot-mobile-en.png).
+The photo position indicator opens thumbnails. In portrait the list and tools open below the photo. In phone landscape they open on the right. Undo and Redo keep their places while you count, edit or browse photos. [Phone workspace](assets/screenshot-mobile-en.png).
 
 To add another view of the same object, select the same type on another photo and choose **Add examples from this photo**. Box the object and choose **Save & detect** to use all saved examples.
 
-On phones, tap Point, Rectangle or Pan below the photo. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
+Tap Point, Rectangle or Pan in the counting controls. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
 
-The saved examples for the selected type appear below the photo. Select **View all** to inspect every cropped example.
+The counting controls show the saved examples for the selected type. Select **View all** to inspect every cropped example.
 
 In landscape on a phone, the photo stays on the left. Counting controls and the photo list use the right side.
 
@@ -81,7 +81,7 @@ The first build downloads pinned ONNX Runtime JS/WASM packages. Generated HTML e
 
 1. Select a counting type and choose **Box an example to count**.
 2. Draw a box around an example on the photo, then start detection. Use the Detection panel for numeric bounds or advanced example editing.
-3. Check the added count and total below the photo. Tap missed objects to add them, or tap a numbered marker to correct it.
+3. Check the added count and total in the detection summary. Tap missed objects to add them, or tap a numbered marker to correct it.
 
 After examples are saved, **Detect this photo**, **Detect all photos**, and the filtered **Detect list (N)** action use them directly. Flag individual markers when you want to revisit them. Detection runs use the built-in compact model automatically; there is no model upload, processor or precision setting.
 
@@ -119,13 +119,13 @@ Detection still analyzes the full image and accepts boxes only when their center
 
 Tap the photo to count, or select boxes in the counting method selector. Tap an existing marker to edit it. The total, completion control and photo position stay together above the image.
 
-Tap the photo position to open thumbnails, or open tools for detection and project settings. On phones the sheet leaves the upper part of the photo visible. Selecting a thumbnail returns directly to counting.
+Tap the photo position to open thumbnails, or open tools for detection and project settings. In portrait the photo stays above the sheet. In landscape it stays to the left of the controls. Selecting a thumbnail returns directly to counting.
 
 ## Usage
 
 1. Add one or more JPG / JPEG / PNG / WebP images, or use the camera. A readable SVG is converted locally to PNG when added, while keeping its original filename and format metadata.
 2. Tap to count, or switch the counting method to boxes.
-3. Select the active counting type from the translucent dock along the bottom of the canvas. On desktop, keys `1`–`9` also switch types.
+3. Select the active counting type from the type buttons along the lower edge of the photo. On desktop, keys `1`–`9` also switch types.
 4. In Point mode, tap/click an object once. In Box mode, drag around one object.
 5. Tap a marker to change its type, move it or delete it. For a box, use its corner handles to resize it.
 6. Use the flag in a marker’s controls to set or clear **Needs review**.
@@ -342,7 +342,7 @@ CSV text that resembles a formula is prefixed with an apostrophe in both editor 
 
 Example editing uses Add / Edit boxes / Pan image. Tap the zoom percentage to return to 100%. Finished detection details are available in the Detection panel.
 
-Download the latest published version from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). See the [v2.0.1 release checklist](docs/RELEASE_V2_0_1.md) for verification status and the [v2.0.0 record](docs/RELEASE_V2.md) for previous results.
+Download the latest published version from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). See the [v2.1.0 release notes](docs/RELEASE_V2_1_0.md) and the [physical Android checks](docs/ANDROID_FILE_TEST.md).
 
 
 ### Work-file safety (v2.0.1)

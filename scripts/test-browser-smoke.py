@@ -183,6 +183,12 @@ def desktop(browser, path, label):
         canvas.click(position={"x": box["width"] * .60, "y": box["height"] * .55})
         page.locator("#deleteMarker").click()
         expect(page.locator("#summaryTotal")).to_have_text("0")
+        if not page.locator("#inspectorTabProject").is_visible():
+            page.locator("#mobileReviewToggle").click()
+        page.locator("#inspectorTabProject").click()
+        if not page.locator("#quickMarkers").is_visible():
+            page.locator("#workspaceDisplay > summary").click()
+        page.locator("#quickMarkers").click()
         # At the standard sensitivity this middle-right example finds eight
         # nuts, leaving the bottom-left nut for a manual correction.
         page.locator("#workspaceDetect").click()
@@ -203,6 +209,13 @@ def desktop(browser, path, label):
             re.compile(r"Finished|Stopped on error|Cancelled|Work changed"), timeout=180000
         )
         status = page.locator("#quickProgressText").inner_text()
+        page.locator("#comparePhoto").click()
+        assert page.evaluate("""() => {
+            const original = document.querySelector('#compareBase').toDataURL();
+            return original !== document.querySelector('#compareMarked').toDataURL();
+        }"""), "Hidden workspace markers must remain visible in the counted comparison."
+        page.locator("#compareDlg .dlg-close").click()
+        expect(page.locator("#quickMarkers")).not_to_have_class(re.compile(r"\bactive\b"))
         rows = page.locator("#quickResults").text_content()
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
