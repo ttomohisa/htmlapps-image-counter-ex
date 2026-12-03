@@ -22,6 +22,8 @@ To add another view of the same object, select the same type on another photo an
 
 On phones, tap Point, Rectangle or Pan below the photo. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
 
+The saved examples for the selected type appear below the photo. Select **View all** to inspect every cropped example.
+
 ## 🚀 Live demo
 
 ### [Open Image Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-counter-ex/)

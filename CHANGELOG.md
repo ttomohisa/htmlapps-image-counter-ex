@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show saved example crops and a full gallery per counting type.
+
 - Put mobile counting modes below the photo and add an original/result comparison after detection.
 
 - Add examples from another photo directly beside Count automatically, keeping earlier examples for the selected type.

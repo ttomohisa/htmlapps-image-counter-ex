@@ -232,6 +232,16 @@ body:has(#startScreen:not([hidden]))>footer{width:min(760px,100%);padding-inline
   .workspace-tools #exportBtn{display:none}
   .workspace .photo-filter label{grid-column:1}.workspace .inspector-body .photo-filter select{grid-column:1/-1}
 }
+.reference-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 12px;min-height:28px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
+#referenceLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#showReferences{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+#showReferences[hidden],.viewer:has(#photoExampleLayer:not([hidden])) .reference-summary{display:none}
+.reference-faces{display:flex;gap:3px}.reference-faces canvas{width:34px;height:34px;border-radius:6px}
+#referenceDlg{width:min(620px,94vw);padding:0}#referenceDlg .dlg-close{width:auto;min-width:44px;padding-inline:8px;white-space:nowrap}
+#referenceGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;margin:0;padding:16px;list-style:none}
+#referenceGrid li{min-width:0;font-size:.8rem;font-weight:650}#referenceGrid canvas{display:block;width:100%;border-radius:8px;margin-bottom:4px}
+.reference-summary canvas,#referenceGrid canvas{background:#e8edea}
+@media(max-width:900px){.inspector-open .reference-summary{display:none}}
 .touch-methods{display:none}
 #compareDlg .dlg-close{width:auto;min-width:44px;padding:0 8px;white-space:nowrap}
 #compareDlg{width:min(800px,94vw);padding:0;overflow:auto}
@@ -380,6 +390,10 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
       <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
     </div>
+    <div class="reference-summary" id="referenceSummary">
+      <span id="referenceLabel"></span>
+      <button type="button" id="showReferences" aria-haspopup="dialog" hidden><span class="reference-faces" aria-hidden="true"></span><span data-i18n="viewExamples">一覧を見る</span></button>
+    </div>
     <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
     <div class="viewer-foot"><div id="nowCountingBar" class="now-counting"><span id="nowDot" class="now-dot"></span><div class="now-copy"><small data-i18n="nowCounting">今数えているもの</small><strong id="nowName">—</strong></div><div id="nowCount" class="now-number">0<small data-i18n="items">個</small></div></div><div id="categoryRow" class="category-row"></div><div class="category-hint"><span data-i18n="catHint">種類を1タップで切り替え。PCでは数字キー1〜9でも切り替えられます。</span><button id="manageCatsInline" type="button" data-i18n="manageTypes">種類を管理</button></div></div>
   </div>
@@ -453,6 +467,10 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
   </div>
 </div></dialog>
 <dialog id="cameraDlg"><div class="dlg-head"><h2 data-i18n="camera">カメラで撮る</h2><button id="cameraClose" class="dlg-close" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dlg-body"><div class="camera-shell"><video id="cameraVideo" autoplay playsinline muted hidden></video><img id="cameraReview" class="camera-review" alt="撮影プレビュー" data-i18n-alt="capturePreview" hidden><div id="cameraState" class="camera-state" data-i18n="cameraStarting">カメラを起動しています…</div></div><p id="cameraHelp" data-i18n="cameraHelp">撮影後にプレビューしてから追加できます。画像は端末外へ送信しません。</p><div id="cameraActionsLive" class="camera-actions"><button id="cameraFallback" class="btn" type="button" data-i18n="openDeviceCamera">端末のカメラを開く</button><button id="captureBtn" class="btn primary" type="button" disabled><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="currentColor"/></svg><span data-i18n="capture">撮影</span></button></div><div id="cameraActionsReview" class="camera-actions review" hidden><button id="retakeBtn" class="btn" type="button" data-i18n="retake">撮り直す</button><button id="usePhotoBtn" class="btn primary" type="button" data-i18n="usePhoto">この写真を使う</button><button id="useContinueBtn" class="btn soft" type="button" data-i18n="useAndContinue">使って続けて撮る</button></div><div class="camera-tip"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.8 2.8 8 7 10 4.2-2 7-5.2 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7"/></svg><span data-i18n="local">完全ローカル処理</span></div></div></dialog>
+<dialog id="referenceDlg" aria-labelledby="referenceTitle">
+  <div class="dlg-head"><h2 id="referenceTitle"></h2><button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる" data-i18n="close">閉じる</button></div>
+  <ol id="referenceGrid"></ol>
+</dialog>
 <dialog id="compareDlg" aria-labelledby="compareTitle">
   <div class="dlg-head"><h2 id="compareTitle" data-i18n="comparePhoto">元写真と比較</h2><button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる" data-i18n="close">閉じる</button></div>
   <div class="compare-stage"><canvas id="compareMarked"></canvas><canvas id="compareBase"></canvas><i aria-hidden="true"></i></div>
@@ -464,6 +482,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 <ol class="help-list">
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
 <li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
+<li data-i18n="galleryHelp">「一覧を見る」で選択中の種類の見本を確認できます。</li>
 <li data-i18n="compareHelp">検出後は「元写真と比較」で番号を確認できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
 </ol>
@@ -637,6 +656,8 @@ Object.assign(I18N.en,{
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'検出後は「元写真と比較」を開き、スライダーで番号と元の写真を見比べられます。'});
 Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'After detection, choose Compare with original and move the slider to check the markers against the photo.'});
+Object.assign(I18N.ja,{examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',galleryHelp:'写真の下に登録済みの見本が表示されます。「一覧を見る」で選択中の種類の見本をすべて確認できます。'});
+Object.assign(I18N.en,{examplesTitle:'Examples for {type} ({count})',examplesEmpty:'No examples saved for {type}',viewExamples:'View all',exampleNumber:'Example {n}',galleryHelp:'Saved examples appear below the photo. Choose View all to see every example for the selected type.'});
 function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a,b] of Object.entries(p))s=s.replaceAll('{'+a+'}',String(b));return s}
 function applyTranslatedAttributes(){for(const [attribute,key] of [['aria-label','i18nAriaLabel'],['title','i18nTitle'],['alt','i18nAlt']])$$('[data-i18n-'+attribute+']').forEach(e=>e.setAttribute(attribute,t(e.dataset[key])))}
 function setTranslatedLabel(el,key,withTitle=false){el.setAttribute('data-i18n-aria-label',key);el.setAttribute('aria-label',t(key));if(withTitle){el.setAttribute('data-i18n-title',key);el.title=t(key)}}
@@ -1150,7 +1171,41 @@ function renderModes(){
 }
 function syncCatDock(){const d=$('#canvasCatDock'),b=$('#canvasDockToggle');if(!d||!b)return;d.classList.toggle('collapsed',catDockCollapsed);b.setAttribute('aria-expanded',String(!catDockCollapsed));const label=t(catDockCollapsed?'dockShow':'dockHide');b.setAttribute('aria-label',label);b.title=label}function setCatDockCollapsed(v){catDockCollapsed=!!v;syncCatDock()}
 function renderCategoryButtons(root,{dock=false}={}){const im=activeImage();if(!root||!P||!im)return;const oldScroll=root.scrollLeft;root.textContent='';for(const [i,c] of P.categories.entries()){const count=im.markers.filter(m=>m.categoryId===c.id).length,b=document.createElement('button');b.type='button';b.className='fast-cat'+(c.id===activeCategoryId?' active':'')+(c.visible?'':' hidden-cat');b.style.setProperty('--c',c.color);b.innerHTML=`<span class="fast-dot"></span><span class="fast-name"></span><strong>${count}</strong>${i<9?`<kbd>${i+1}</kbd>`:''}`;b.querySelector('.fast-name').textContent=c.name;b.onclick=()=>{if(!c.visible){pushHistory();c.visible=true;touch()}activeCategoryId=c.id;renderAll()};root.append(b)}if(!dock){const add=document.createElement('button');add.type='button';add.className='fast-add';add.textContent='+ '+t('newType');add.onclick=openTypes;root.append(add)}root.scrollLeft=oldScroll;if(dock){const a=root.querySelector('.fast-cat.active');if(a){const left=a.offsetLeft,right=left+a.offsetWidth,viewLeft=root.scrollLeft,viewRight=viewLeft+root.clientWidth;if(left<viewLeft+4)root.scrollLeft=Math.max(0,left-6);else if(right>viewRight-4)root.scrollLeft=Math.max(0,right-root.clientWidth+12)}}}
-function renderCategories(){const im=activeImage();if(!P||!im)return;renderCategoryButtons($('#categoryRow'));renderCategoryButtons($('#canvasCategoryRow'),{dock:true});syncCatDock();const c=activeCategory(),count=im.markers.filter(m=>m.categoryId===c?.id).length;$('#nowDot').style.background=c?.color||'#16624f';$('#nowName').textContent=c?.name||'—';$('#nowCount').innerHTML=`${count}<small> ${t('items')}</small>`;$('#activeCatLabel').querySelector('.dot').style.background=c?.color||'#16624f';$('#activeCatLabel').querySelector('span:last-child').textContent=(c?.name||'—')+' · '+count}
+let displayedReference;
+function referenceTile(box,imagePromise,size){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=size;
+  imagePromise.then(image=>{
+    const width=box.w*image.naturalWidth,height=box.h*image.naturalHeight;
+    const scale=Math.min(size/width,size/height);
+    const w=width*scale,h=height*scale;
+    tile.getContext('2d').drawImage(image,box.x*image.naturalWidth,box.y*image.naturalHeight,width,height,(size-w)/2,(size-h)/2,w,h);
+  }).catch(()=>{tile.replaceWith(document.createTextNode(t('autoInvalidImage')))});
+  return tile;
+}
+function renderReferenceGallery(){
+  const cat=activeCategory(),ref=cat?.detectionReference;
+  const label=t(ref?'examplesTitle':'examplesEmpty',{type:cat?.name||'',count:ref?.examples.length||0});
+  $('#referenceLabel').textContent=label;
+  $('#referenceTitle').textContent=label;
+  const button=$('#showReferences');
+  button.hidden=!ref;
+  button.setAttribute('aria-label',label+' · '+t('viewExamples'));
+  if(displayedReference?.ref===ref && displayedReference?.lang===lang)return;
+  displayedReference={ref,lang};
+  const faces=button.querySelector('.reference-faces'),grid=$('#referenceGrid');
+  faces.replaceChildren();grid.replaceChildren();
+  if(!ref)return;
+  const image=loadImage(ref.dataUrl);
+  ref.examples.forEach((box,index)=>{
+    const item=document.createElement('li');
+    item.append(referenceTile(box,image,240),document.createTextNode(t('exampleNumber',{n:index+1})));
+    grid.append(item);
+    if(index<2)faces.append(referenceTile(box,image,68));
+  });
+}
+$('#showReferences').onclick=()=>$('#referenceDlg').showModal();
+function renderCategories(){renderReferenceGallery();const im=activeImage();if(!P||!im)return;renderCategoryButtons($('#categoryRow'));renderCategoryButtons($('#canvasCategoryRow'),{dock:true});syncCatDock();const c=activeCategory(),count=im.markers.filter(m=>m.categoryId===c?.id).length;$('#nowDot').style.background=c?.color||'#16624f';$('#nowName').textContent=c?.name||'—';$('#nowCount').innerHTML=`${count}<small> ${t('items')}</small>`;$('#activeCatLabel').querySelector('.dot').style.background=c?.color||'#16624f';$('#activeCatLabel').querySelector('span:last-child').textContent=(c?.name||'—')+' · '+count}
 function renderImages(){const root=$('#imageStrip'),matches=matchingPhotos();renderPhotoFilter(matches);root.textContent='';matches.forEach(im=>{const b=document.createElement('button');b.type='button';b.className='thumb'+(im.id===activeImageId?' active':'');b.dataset.status=photoStatus(im);b.setAttribute('aria-current',String(im.id===activeImageId));const pic=document.createElement('img');pic.alt='';pic.src=im.dataUrl;const cp=document.createElement('div');cp.className='thumb-copy';const st=document.createElement('strong');st.textContent=im.name;const sp=document.createElement('span');sp.textContent=im.markers.length+' '+t('items');const status=document.createElement('span');status.className='photo-status';status.textContent=t('photoStatus_'+photoStatus(im));cp.append(st,sp,status);b.setAttribute('aria-label',im.name+' · '+sp.textContent+' · '+status.textContent+(imageReviewCount(im)?' · '+t('reviewCount',{count:imageReviewCount(im)}):''));b.append(pic,cp);if(photoStatus(im)==='complete'){const ck=document.createElement('span');ck.className='thumb-check';ck.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3 3 7-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';b.append(ck)}const rv=imageReviewCount(im);if(imageHasPendingReview(im)){const rb=document.createElement('span');rb.className='thumb-review';rb.textContent=rv?'! '+rv:'!';rb.title=rv?t('reviewCount',{count:rv}):t('photoCheckResults');b.append(rb)}b.onclick=()=>selectThumbnailPhoto(im.id);root.append(b)});$('#prevImage').disabled=!photoFilterTarget(-1);$('#nextImage').disabled=!photoFilterTarget(1);if(typeof renderQuickDetection==='function')renderQuickDetection();if(typeof renderMobileReview==='function')renderMobileReview()}
 function renderSummary(){if(!P)return;const total=totalMarkers(),done=completedCount();const si=$('#summaryImagesText');if(si)si.textContent=t('allImages',{count:P.images.length});$('#summaryTotal').textContent=total;$('#summaryDone').textContent=`${done}/${P.images.length}`;$('#summaryReview').textContent=totalReviewCount();$('#photoOverview').textContent=['undetected','working','review','complete'].map(status=>t('photoStatus_'+status)+' '+t('photoCount',{count:P.images.filter(im=>photoStatus(im)===status).length})).join(' · ');const root=$('#summaryCats');root.textContent='';for(const c of P.categories){const n=P.images.reduce((s,im)=>s+im.markers.filter(m=>m.categoryId===c.id).length,0);const d=document.createElement('div');d.className='summary-cat';d.innerHTML='<span class="dot"></span><span class="sum-name"></span><strong></strong>';d.querySelector('.dot').style.background=c.color;d.querySelector('.sum-name').textContent=c.name;d.querySelector('strong').textContent=n;root.append(d)}}
 function renderStatus(){const im=activeImage();if(!im)return;$('#currentImageName').textContent=im.name;const position=$('#photoPosition'),fraction=t('imageIndex',{current:currentIndex()+1,total:P.images.length});

@@ -4,6 +4,8 @@ Users can append examples from the current photo to a selected type directly bes
 
 Mobile counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and uses a keyboard-accessible slider.
 
+The workspace shows saved example crops for the active type and offers a read-only gallery of all boxes on the stored reference image.
+
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX
