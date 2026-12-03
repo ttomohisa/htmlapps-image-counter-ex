@@ -59,10 +59,28 @@ def session(browser, path, label, *, width=1280, height=900, mobile=False):
     try:
         page.goto(path.resolve().as_uri(), wait_until="load", timeout=90000)
         expect(page.locator("#startScreen")).to_be_visible(timeout=90000)
-        expect(page.locator("#versionBadge")).to_have_text("v" + VERSION)
+        expect(page.locator("header #versionBadge")).to_have_count(0)
+        expect(page.locator("#footerVersion")).to_have_text("v" + VERSION)
+        expect(page.locator("#buildVersion")).to_have_text(VERSION)
         if page.locator("html").get_attribute("lang") != "en":
             page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
+        footer = page.locator("body > footer")
+        if width > 600:
+            expect(footer).to_be_visible()
+        else:
+            expect(footer).to_be_hidden()
+        expect(footer.get_by_role("link", include_hidden=True)).to_have_attribute("href", "https://github.com/ttomohisa/htmlapps-image-counter-ex")
+        page.locator("#helpBtn").click()
+        about = page.locator("#helpDlg .build-details > summary")
+        expect(about).to_have_text("About this app")
+        about.press("Enter")
+        expect(page.locator("#buildVersion")).to_be_visible()
+        expect(page.locator("#builtAt")).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$"))
+        page.locator("#appLicenseDetails > summary").click()
+        expect(page.locator("#appLicenseText")).to_contain_text("GNU AFFERO GENERAL PUBLIC LICENSE")
+        page.keyboard.press("Escape")
+        expect(page.locator("#helpDlg")).to_be_hidden()
         return context, page, errors, requests
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-startup-failure.png")))
