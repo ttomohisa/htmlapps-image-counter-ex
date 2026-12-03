@@ -6,6 +6,8 @@ Mobile counting modes sit below the canvas. A read-only comparison after detecti
 
 The workspace shows saved example crops for the active type and offers a read-only gallery of all boxes on the stored reference image.
 
+On short landscape phone screens, counting controls scroll independently to the right of the canvas; opening the inspector uses that same side.
+
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX

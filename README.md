@@ -24,6 +24,8 @@ On phones, tap Point, Rectangle or Pan below the photo. After detection, choose 
 
 The saved examples for the selected type appear below the photo. Select **View all** to inspect every cropped example.
 
+In landscape on a phone, the photo stays on the left. Counting controls and the photo list use the right side.
+
 ## 🚀 Live demo
 
 ### [Open Image Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-counter-ex/)
