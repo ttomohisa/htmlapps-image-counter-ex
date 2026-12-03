@@ -439,7 +439,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       <span id="referenceLabel"></span>
       <button type="button" id="showReferences" aria-haspopup="dialog" hidden><span class="reference-faces" aria-hidden="true"></span><span data-i18n="viewExamples">一覧を見る</span></button>
     </div>
-    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>自動で数える</button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
+    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>見本を囲んで数える</button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
     </div>
     <div class="viewer-foot"><div id="nowCountingBar" class="now-counting"><span id="nowDot" class="now-dot"></span><div class="now-copy"><small data-i18n="nowCounting">今数えているもの</small><strong id="nowName">—</strong></div><div id="nowCount" class="now-number">0<small data-i18n="items">個</small></div></div><div id="categoryRow" class="category-row"></div><div class="category-hint"><span data-i18n="catHint">種類を1タップで切り替え。PCでは数字キー1〜9でも切り替えられます。</span><button id="manageCatsInline" type="button" data-i18n="manageTypes">種類を管理</button></div></div>
   </div>
@@ -527,7 +527,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 <h3 data-i18n="helpQuickTitle">まずは3ステップ</h3>
 <ol class="help-list">
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
-<li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
+<li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
 <li data-i18n="landscapeHelp">スマホを横にすると左の写真を見ながら右側で操作できます。</li>
 <li data-i18n="galleryHelp">「一覧を見る」で選択中の種類の見本を確認できます。</li>
 <li data-i18n="compareHelp">検出後は「元写真と比較」で番号を確認できます。</li>
@@ -686,19 +686,19 @@ Object.assign(I18N.en,{
 });
 Object.assign(I18N.ja,{
   appendExamples:'この写真から見本を追加', combinedExamples:'登録済みの見本', exampleLimit:'見本は1種類につき20個までです。見本を編集して枠を減らしてください。', appendHint:'「{type}」として追加する対象をこの写真で囲んでください。登録済みの見本は{count}個です。',
-  photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
+  photoSetupCount:'見本を囲んで数える',photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
   photoExampleHint:'写真上の「{type}」を1つ、輪郭に沿って囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
   photoResult:'{added}個追加・合計{total}個',photoTotalResult:'合計{total}個',photoDuplicates:'重複 {count}個',
   photoUndoDetection:'検出を取り消す',photoUndoBatch:'{count}枚の検出を取り消す',
-  helpQuickCount:'手動で枠を付けるには対象をドラッグします。「自動で数える」は、初回に写真上で見本を囲み「検出する」を押します。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。'
+  helpQuickCount:'手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。'
 });
 Object.assign(I18N.en,{
   appendExamples:'Add examples from this photo', combinedExamples:'Saved examples', exampleLimit:'Each type supports 20 examples. Edit the saved examples to remove a box.', appendHint:'Box the objects to add to “{type}” on this photo. Currently saved: {count}.',
-  photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
+  photoSetupCount:'Box an example to count',photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
   photoExampleHint:'Draw a box tightly around one “{type}” in the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
   photoResult:'{added} added · {total} total',photoTotalResult:'{total} total',photoDuplicates:'Duplicates: {count}',
   photoUndoDetection:'Undo detection',photoUndoBatch:'Undo detection on {count} photos',
-  helpQuickCount:'Drag around an object to count it manually. For Count automatically, draw one or more examples on the photo and choose Detect. On another photo, choose the same type and Add examples from this photo to detect using both sets.'
+  helpQuickCount:'Drag around an object to count it manually. Choose Box an example to count, draw one or more boxes on the photo, then choose Detect. Once saved, choose Count automatically for that type. On another photo, choose the same type and Add examples from this photo to detect using both sets.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'検出後は「元写真と比較」を開き、スライダーで番号と元の写真を見比べられます。'});
@@ -2120,12 +2120,12 @@ function countFromPhoto(){
 }
 function renderPhotoDetection(run,report,currentReason){
   if(quickState.exampleDraft&&(!photoDraftCurrent()||run||quickImportsBusy()))quickState.exampleDraft=null;
-  const d=quickState.exampleDraft;
-  $('#photoAppendExample').hidden=!autoCurrentReference()||!!d;
+  const d=quickState.exampleDraft,reference=autoCurrentReference();
+  $('#photoAppendExample').hidden=!reference||!!d;
   $('#photoAppendExample').disabled=!!currentReason||!!run;
   $('#photoExampleTools').hidden=$('#photoExampleLayer').hidden=!d;
   $('#workspaceDetect').disabled=$('#quickCurrent').disabled||!!d&&!d.boxes.length;
-  $('#workspaceDetect').textContent=t(d?'autoRun':'photoAutoCount');
+  $('#workspaceDetect').textContent=t(d?'autoRun':reference?'photoAutoCount':'photoSetupCount');
   if(d){
     const hint=t(d.error||(d.boxes.length?'photoExampleReady':'photoExampleHint'),{type:d.category.name,count:d.boxes.length});
     if($('#photoExampleHint').textContent!==hint)$('#photoExampleHint').textContent=hint;
