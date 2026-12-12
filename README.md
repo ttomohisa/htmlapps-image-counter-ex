@@ -93,6 +93,8 @@ After examples are saved, **Detect this photo**, **Detect all photos**, and the 
 2. Select a project photo or choose one or more photos from your device. Device files selected here serve as examples only. They do not increase the number of photos to count.
 3. Switch photos with the thumbnails. Adjust each box around one object. With the canvas focused, arrow keys move the selected box and Shift + arrows resize it. Save up to 20 boxes per type. Closing before saving discards the batch.
 
+Keep one object inside each box. If all examples come from the same snapshot, detection uses their original positions even when saved separately. When combining different photos, the app keeps some context around each box.
+
 Deleting the last example keeps the counting type and existing markers. Undo and Redo are available after closing the list. To rename or delete a type, choose **Manage types**.
 
 **Before sharing work HTML**, remember that it includes reduced copies of the entire example photos and their filenames, even after you remove a counting photo. Old work that stored only a combined sheet shows that sheet as the source.
@@ -109,7 +111,12 @@ Choose **Use this photo for new examples** to draw a fresh set on the currently 
 
 Detection starts at **Standard**. Try **Find more** for missed objects or **More selective** for fewer unwanted results, then review the boxes. The built-in model uses **FP32** computation: its stored weights are FP16, but computation remains FP32. See the [diagnosis and validation](docs/DETECTION_ACCURACY.md).
 
-The **Detection** panel keeps sensitivity, the current photo's detection region and rerun behavior beside the detection actions. Start with **Standard**; use **Find more** for misses or **More selective** for fewer unwanted results. Detection uses original pixels, without brightness or contrast display corrections.
+For small objects, try these options in **Detection**. Both use the original pixels before display corrections.
+
+- To zoom in on part of a photo, open **Detection settings → Detection area**, outline the area and save. Leave some space around objects near the edges.
+- For a more thorough scan, check **High accuracy** before starting detection. It scans the photo or selected area once, then scans four overlapping sections and combines matching boxes. This takes longer and is off by default. Check for misses and double counts.
+
+High accuracy applies to the current photo, filtered list and all-photo runs. This choice stays out of saved work.
 
 **Add detections** preserves existing markers. **Replace unedited detections** updates only eligible automatic markers of the selected type inside the detection region. Manual, flagged, edited and previously completed boxes stay intact, as do boxes of other types. A valid zero result can remove eligible old results; failed, cancelled or incomplete results cannot. Moving, resizing, changing type or toggling a marker's review flag removes its replacement eligibility.
 
@@ -123,9 +130,9 @@ The user reported successful Android Chrome operation with dev.3. Physical Andro
 
 Use **Detect list (N)** beside the filter in **Photos** to process only the matching photos. The list is captured when you start: photos remain in that run even if detection changes their status. **Detect all photos** still processes the whole project. Stop and one Undo work across the processed part of either run.
 
-Set an optional detection rectangle for each target photo by drawing or entering numeric bounds, then save it. Cancel discards pending changes. To restore full-image detection, choose Full image and then Save region. A saved change reopens photo completion, preserves all existing markers and supports Undo. Regions survive draft restoration and saved-work reopening, including compressed photos; older work uses the full image.
+Set an optional detection rectangle for each target photo by drawing or entering numeric bounds, then save it. Cancel discards pending changes. To restore full-image detection, choose **Full photo** and then **Save area**. A saved change reopens photo completion, preserves all existing markers and supports Undo. Regions survive draft restoration and saved-work reopening, including compressed photos; older work uses the full image.
 
-Detection still analyzes the full image and accepts boxes only when their centers are inside the rectangle, including its boundary. It does not crop inference or promise better small-object accuracy or speed. **Replace unedited detections** preserves eligible automatic markers outside the region, as well as its existing protected markers. Counts and CSV/JPEG exports include all markers.
+Detection scans a crop of the original photo and accepts boxes centered inside the saved rectangle, including its boundary. **Replace unedited detections** preserves eligible automatic markers outside the region, as well as its existing protected markers. Counts and CSV/JPEG exports include all markers.
 
 ## Photo-first workspace
 

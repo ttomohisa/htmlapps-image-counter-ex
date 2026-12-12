@@ -812,15 +812,21 @@ test('preview resize redraws fixed-size handles and abandons a pending example e
   pointer('pointerup',{x:198,y:194});assert.deepEqual(exampleState(c),before);assert.equal(vm.runInContext('autoState.drag',c),null);
 });
 
-test('appending examples crops both source photos and maps each box back to its own tile',()=>{
+test('composed prompts include clipped context but mark just the objects in each cell',()=>{
   const {c}=validatedReferenceEditor(),oldImage={naturalWidth:640,naturalHeight:640},newImage={naturalWidth:800,naturalHeight:400};
   const calls=[],ctx={fillRect(){},drawImage(...args){calls.push(args)}};
   const canvas={width:640,height:640,getContext:()=>ctx};
   const entries=[{box:box(.25,.25,.25,.5),image:oldImage},{box:box(.5,0,.25,.25),image:newImage}];
   const result=c.composeExampleSheet(canvas,entries);
-  assert.deepEqual(calls.map(args=>args.slice(0,5)),[[oldImage,160,160,160,320],[newImage,400,0,200,100]]);
+  assert.deepEqual(calls.map(args=>args.slice(0,5)),[[oldImage,80,0,320,640],[newImage,300,0,400,150]]);
   for(const [i,b] of result.entries()){
-    assert.deepEqual([b.x,b.y,b.w,b.h].map(v=>v*640),calls[i].slice(5));
+    const [image,sx,sy,sw,sh,x,y,w,h]=calls[i],original=entries[i].box;
+    const scale=w/sw;
+    assert.ok(scale<=1 && scale===h/sh);
+    assert.ok(x>=i*320 && x+w<=(i+1)*320 && y>=0 && y+h<=640);
+    assert.deepEqual([b.x,b.y,b.w,b.h].map(v=>v*640),[
+      x+(image.naturalWidth*original.x-sx)*scale,y+(image.naturalHeight*original.y-sy)*scale,
+      image.naturalWidth*original.w*scale,image.naturalHeight*original.h*scale]);
     assert.ok(b.x>=i/2 && b.x+b.w<=(i+1)/2 && c.autoValidRect(b));
   }
   assert.equal(entries.length,2);
@@ -880,4 +886,70 @@ test('a rejected multi-photo save never creates a type or replaces a previous re
   assert.throws(()=>c.commitReference(cat,[]),/invalidProject/);
   assert.equal(cat.detectionReference,saved);assert.equal(c.historyCount,1);
   assert.deepEqual(plain(im),before);
+});
+
+test('separate saves of the same pixels use the original snapshot and all original masks',()=>{
+  const {c}=validatedReferenceEditor(),boxes=[box(.1,.1,.2,.2),box(.7,.7,.2,.2)];
+  const pages=boxes.map((b,i)=>({source:{sourceName:String(i),dataUrl:referencePng,examples:[b]},image:{}}));
+  const ref=c.buildReference(pages);
+  assert.equal(ref.dataUrl,referencePng);assert.deepEqual(plain(ref.examples),boxes);
+  assert.equal(c.examplePrompt(pages).image,pages[0].image);
+  assert.equal(ref.sources.length,2);
+  pages[1].source.dataUrl='different';
+  pages[1].source.sourceName='0';
+  pages.forEach(page=>Object.assign(page.image,{naturalWidth:640,naturalHeight:640}));
+  assert.notEqual(c.examplePrompt(pages).image,pages[0].image,'file names cannot identify shared pixels');
+});
+
+test('target windows round outward in intrinsic pixels and remap a portrait crop',()=>{
+  const c=core(),bitmap={width:400,height:800},region={x:.25,y:.5,w:.5,h:.5};
+  const windows=c.autoDetectionWindows(bitmap,region,true),area=windows[0];
+  assert.deepEqual(plain(windows),[
+    {x:100,y:400,w:200,h:400},{x:100,y:400,w:110,h:220},{x:190,y:400,w:110,h:220},
+    {x:100,y:580,w:110,h:220},{x:190,y:580,w:110,h:220}
+  ]);
+  assert.deepEqual(plain(c.autoMapCandidate(box(.25,.25,.5,.5),area,area,bitmap)),box(.375,.625,.25,.25));
+  assert.deepEqual(plain(c.autoDetectionWindows(bitmap,{x:.201,y:.201,w:.1,h:.1},false)),[{x:80,y:160,w:41,h:81}]);
+  assert.equal(c.autoDetectionWindows(bitmap,{x:0,y:0,w:.0001,h:.0001},true).length,1);
+  assert.throws(()=>c.autoDetectionWindows(bitmap,{...region,h:1},true),/autoInvalidOutput/);
+});
+
+test('overlap removes clipped inner edges, keeps the photo edge and merges before the global cap',()=>{
+  const c=core(),bitmap={width:960,height:640},[area,tl,tr]=c.autoDetectionWindows(bitmap,undefined,true);
+  assert.equal(c.autoMapCandidate(box(.8,.3,.2,.2),tl,area,bitmap),null);
+  assert.equal(c.autoMapCandidate(box(0,.3,.2,.2),tr,area,bitmap),null);
+  assert.equal(c.autoMapCandidate(box(0,.3,.2,.2),tl,area,bitmap).x,0);
+  const a=box(.45,.1,.1,.1,.65),better=box(.46,.1,.1,.1,.8);
+  const r=c.autoSuppress([a,box(.47,.12,.02,.02,.4),better,box(.8,.1,.1,.1,.7)],1,true);
+  assert.deepEqual(plain(r),{candidates:[better],truncated:1});
+});
+
+for(const fail of [false,true])test('high accuracy runs all five passes with one prompt, final pass failure = '+fail,async()=>{
+  const c=core(),f=runtimeFixture(),messages=[],draws=[];
+  Object.assign(f.ort,{env:{wasm:{}},InferenceSession:{create:async()=>f.session}});
+  f.session.release=async()=>{};
+  const run=f.session.run;
+  f.session.run=async feeds=>{
+    const out=await run(feeds);
+    out.boxes.data.set([160,160,320,320]);out.scores.data[0]=fail&&f.calls()===6?NaN:.9;
+    return out;
+  };
+  Object.assign(c,{self:{postMessage:data=>messages.push(data)},performance:{now:()=>0},Blob,
+    URL:{createObjectURL:()=> 'blob:local',revokeObjectURL(){}},importOrt:async()=>f.ort,
+    OffscreenCanvas:class{getContext(){return {fillRect(){},drawImage(...args){draws.push(args.slice(1,5))},
+      getImageData(){return {data:new Uint8Array(640*640*4)}}}}}});
+  vm.runInContext(section('// AUTO:ENGINE:BEGIN','// AUTO:ENGINE:END').replace('import(moduleUrl)','importOrt(moduleUrl)'),c);
+  await c.autoDetectWorker();
+  const bitmap={width:1280,height:1280,close(){this.closed=true}},referenceBitmap={...bitmap,width:640,height:640};
+  await c.self.onmessage({data:{batch:true,requestId:1,bitmap,referenceBitmap,examples:[box(0,0,1,1)],
+    backend:'wasm',precision:'fp32',threshold:.05,highDetail:true,region:{x:.5,y:.5,w:.5,h:.5}}});
+  assert.equal(f.calls(),6);assert.ok(bitmap.closed&&referenceBitmap.closed);
+  assert.ok(f.tensors.every(t=>t.disposed));
+  assert.deepEqual(draws,[[0,0,640,640],[640,640,640,640],[640,640,352,352],[928,640,352,352],[640,928,352,352],[928,928,352,352]]);
+  assert.deepEqual(messages.slice(0,-1).map(m=>[m.phase,m.pass,m.passes]),[1,2,3,4,5].map(n=>['processing',n,5]));
+  const last=messages.at(-1);
+  if(fail){assert.equal(last.phase,'error');assert.equal(last.code,'autoInvalidOutput');return}
+  assert.equal(last.phase,'result');assert.equal(last.candidates.length,5);
+  assert.equal(last.candidates[0].x,.625);assert.equal(last.candidates[0].w,.125);
+  assert.equal(last.candidates[4].x,(928+352/4)/1280);
 });

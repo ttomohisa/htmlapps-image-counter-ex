@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep original positions for examples from the same snapshot and preserve surrounding detail when combining photos.
+- Scan saved detection areas at a larger scale. Add optional High accuracy scans with four overlapping sections, pass progress and duplicate filtering.
+
 - Manage examples by counting type. Compare each source photo with its crop, add photos from the device or project, and edit or delete individual boxes.
 - Keep reduced source photos when combining examples for detection. Existing work files open with their saved reference image.
 

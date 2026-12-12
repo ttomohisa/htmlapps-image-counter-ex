@@ -472,6 +472,88 @@ def example_manager(browser, path, label):
         context.close()
 
 
+def detailed_detection(browser, path, label):
+    """The embedded photo repeated four times is a scale/coordinate regression fixture."""
+    context, page, errors, requests = session(browser, path, label)
+    el = page.locator
+    try:
+        grid = page.evaluate("""async () => {
+            const photo=document.querySelector('#practicePhoto');
+            await photo.decode();
+            const canvas=document.createElement('canvas');
+            canvas.width=1920;canvas.height=1280;
+            for (const x of [0,960]) for (const y of [0,640])
+                canvas.getContext('2d').drawImage(photo,x,y);
+            return canvas.toDataURL().split(',')[1];
+        }""")
+        el("#filesInput").set_input_files({"name": "grid.png", "mimeType": "image/png",
+                                          "buffer": base64.b64decode(grid)})
+        expect(el("#currentImageName")).to_have_text("grid.png")
+        el("#showReferences").click()
+        sample = (ROOT / "assets" / "practice-nuts.jpg").read_bytes()
+        # Register the same photo separately. Each box is on a 640px padded snapshot.
+        for i, bounds in enumerate(((410, 250, 549, 384), (130, 52, 269, 193), (681, 436, 823, 575))):
+            el("#refAdd").click()
+            el("#refFiles").set_input_files({"name": f"nut-{i}.jpg", "mimeType": "image/jpeg", "buffer": sample})
+            expect(el("#autoCanvas")).to_be_visible()
+            if not el("#autoBoundsDetails").evaluate("e => e.open"):
+                el("#autoBoundsDetails summary").click()
+            for key, px, offset in zip(("Left", "Top", "Right", "Bottom"), bounds, (0, 106, 0, 106)):
+                el("#auto" + key).fill(str(round((px * 640 / 960 + offset) / 6.4, 4)))
+            el("#autoUpdateBounds").click()
+            el("#autoSave").click()
+            expect(el("#refIndex")).to_have_text(f"{i+1} / {i+1}")
+        page.keyboard.press("Escape")
+        el("#inspectorTabDetection").click()
+        expect(el("#highDetail")).not_to_be_checked()
+        el(".detect-options summary").click()
+        el("#detectionRegionOpen").click()
+        el("#detectionRegionLeft").fill("50")
+        el("#detectionRegionTop").fill("50")
+        el("#detectionRegionSave").click()
+        el("#quickCurrent").click()
+        expect(el("#quickProgressText")).to_contain_text("Finished", timeout=180000)
+        expect(el("#summaryTotal")).to_have_text("9")
+        cropped = export_project(page, OUT / (label + "-crop.html"))["images"][0]
+        assert cropped["detectionRegion"] == {"x": .5, "y": .5, "w": .5, "h": .5}
+        assert all(m["x"] >= .5 and m["y"] >= .5 for m in cropped["markers"])
+        el("#detectionRegionOpen").click()
+        el("#detectionRegionClear").click()
+        el("#detectionRegionSave").click()
+        el("#quickMode").select_option("replace")
+        el("#highDetail").press("Space")
+        expect(el("#highDetail")).to_be_checked()
+        el("#quickCurrent").click()
+        expect(el("#quickProgressText")).to_contain_text(re.compile(r"High accuracy [234] / 5"), timeout=180000)
+        el("#quickCancel").click()
+        expect(el("#summaryTotal")).to_have_text("9")
+        el("#workspaceDetect").click()
+        expect(el("#quickProgressText")).to_contain_text("Finished", timeout=180000)
+        expect(el("#summaryTotal")).to_have_text("36")
+        work = export_project(page, OUT / (label + "-grid.html"))
+        markers = work["images"][0]["markers"]
+        centers = [((x + i) / 1920, (y + j) / 1280)
+                   for i in (0, 960) for j in (0, 640)
+                   for x in (200, 480, 750) for y in (120, 315, 507)]
+        assert len(markers) == len(centers)
+        for x, y in centers:
+            assert sum(m["x"] <= x <= m["x"] + m["w"] and m["y"] <= y <= m["y"] + m["h"]
+                       for m in markers) == 1, (x, y)
+        el("#undoBtn").click()
+        expect(el("#summaryTotal")).to_have_text("9")
+        el("#redoBtn").click()
+        expect(el("#summaryTotal")).to_have_text("36")
+        no_horizontal_overflow(page)
+        verify_browser(page, errors, requests)
+        print(f"[{label}] separate saves, crop 9/9, Stop, high accuracy 36/36, Undo/Redo", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-detail-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -479,6 +561,7 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)
                 for width in (320, 390):
