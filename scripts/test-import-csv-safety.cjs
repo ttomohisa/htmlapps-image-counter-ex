@@ -84,3 +84,25 @@ test('later corrupt photo does not replace active project or request confirmatio
   await c.importViewerFile({size:html.length,text:async()=>html});
   assert.equal(c.P,old);assert.equal(decodes.length,2);assert.equal(messages.at(-1),'viewerImportFail');
 });
+
+test('multi-photo references roundtrip and validate every independent PNG and box',()=>{
+  const c=setup(),p=project(),ref=fixedReference();
+  ref.sources=[fixedReference(),fixedReference()];
+  ref.sources[1].sourceName='second.jpg';
+  ref.sources[1].frame={x:0,y:.25,w:1,h:.5};
+  ref.examples.push({x:.55,y:.25,w:.3,h:.3});
+  p.categories[0].detectionReference=ref;
+  const normalized=c.normalizeProject(p);
+  const html=c.viewerHtml(normalized);
+  const data=JSON.parse(html.match(/<script id="imageCounterProject" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.normalizeProject(data,{viewer:true}).categories[0].detectionReference)),ref);
+  for(const corrupt of [
+    r=>r.sources.pop(),r=>r.sources.push(fixedReference()),r=>r.sources=null,
+    r=>r.sources[1].dataUrl='https://example.org/photo.png',r=>r.sources[0].dataUrl=png,
+    r=>r.sources[1].frame.w=-1,r=>r.sources[1].examples[0].x=Infinity,
+    r=>r.sources[0].examples=[],r=>r.sources[0].sources=[fixedReference()]
+  ]){
+    const invalid=structuredClone(p);corrupt(invalid.categories[0].detectionReference);
+    assert.throws(()=>c.normalizeProject(invalid,{viewer:true}));
+  }
+});

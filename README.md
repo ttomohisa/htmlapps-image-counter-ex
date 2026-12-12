@@ -22,7 +22,7 @@ To add another view of the same object, select the same type on another photo an
 
 Tap Point, Rectangle or Pan in the counting controls. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
 
-The counting controls show the saved examples for the selected type. Select **View all** to inspect every cropped example.
+Choose **View all** beside the counting controls to manage examples across types. Check the green box on the source photo, switch to **Crop** or edit an individual example.
 
 In landscape on a phone, the photo stays on the left. Counting controls and the photo list use the right side.
 
@@ -84,6 +84,18 @@ The first build downloads pinned ONNX Runtime JS/WASM packages. Generated HTML e
 3. Check the added count and total in the detection summary. Tap missed objects to add them, or tap a numbered marker to correct it.
 
 After examples are saved, **Detect this photo**, **Detect all photos**, and the filtered **Detect list (N)** action use them directly. Flag individual markers when you want to revisit them. Detection runs use the built-in compact model automatically; there is no model upload, processor or precision setting.
+
+### Add examples from other photos
+
+![Example manager with three counting types and the selected nut on its source photo](assets/example-manager-en.jpg)
+
+1. Open **View all → Add examples**. Choose an existing type or enter a new type name.
+2. Select a project photo or choose one or more photos from your device. Device files selected here serve as examples only. They do not increase the number of photos to count.
+3. Switch photos with the thumbnails. Adjust each box around one object. With the canvas focused, arrow keys move the selected box and Shift + arrows resize it. Save up to 20 boxes per type. Closing before saving discards the batch.
+
+Deleting the last example keeps the counting type and existing markers. Undo and Redo are available after closing the list. To rename or delete a type, choose **Manage types**.
+
+**Before sharing work HTML**, remember that it includes reduced copies of the entire example photos and their filenames, even after you remove a counting photo. Old work that stored only a combined sheet shows that sheet as the source.
 
 ### Edit saved examples
 

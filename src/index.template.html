@@ -262,9 +262,108 @@ body:has(#startScreen:not([hidden]))>footer{width:min(760px,100%);padding-inline
 #showReferences{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
 #showReferences[hidden],.viewer:has(#photoExampleLayer:not([hidden])) .reference-summary{display:none}
 .reference-faces{display:flex;gap:3px}.reference-faces canvas{width:34px;height:34px;border-radius:6px}
-#referenceDlg{width:min(620px,94vw);padding:0}#referenceDlg .dlg-close{width:auto;min-width:44px;padding-inline:8px;white-space:nowrap}
-#referenceGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;margin:0;padding:16px;list-style:none}
-#referenceGrid li{min-width:0;font-size:.8rem;font-weight:650}#referenceGrid canvas{display:block;width:100%;border-radius:8px;margin-bottom:4px}
+/* Saved examples: the photo and its actions stay together while the list scrolls. */
+html:has(#referenceDlg[open]){overflow:hidden}
+#referenceDlg,#refPicker{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);padding:0}
+#referenceDlg[open],#refPicker[open]{display:flex;flex-direction:column}
+#referenceDlg{width:1060px}
+#referenceDlg .dlg-head,#refPicker .dlg-head{flex:none;gap:10px;padding:12px 18px}
+#referenceDlg .dlg-head>div,#refPicker h2{flex:1;min-width:0}
+#referenceDlg .dlg-close,#refPicker .dlg-close{flex:none;width:44px;height:44px;font-size:24px}
+#referenceDlg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#refTotals,#refFilename,#refIndex,.ref-count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ref-body{display:grid;grid-template-columns:minmax(260px,36%) minmax(0,1fr);min-height:0;height:clamp(360px,66dvh,650px);overflow:auto}
+.ref-library,#refDetail{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ref-library{border-right:1px solid var(--line);background:var(--surface3)}
+.ref-library-tools{padding:14px 18px}
+#referenceGrid section{padding:16px 18px;border-bottom:1px solid var(--line)}
+.ref-heading,.ref-row,.ref-switch,.ref-tiles{display:flex;align-items:center;gap:8px}
+.ref-heading{width:100%;border:0;background:none;font-weight:700;padding:0 0 10px;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.ref-heading:disabled{color:var(--text);opacity:1;cursor:default}
+.ref-heading .dot,#refDot{flex:none;display:block;width:11px;height:11px;border-radius:50%}
+.ref-count{margin-left:auto;font-weight:500;white-space:nowrap}
+.ref-tiles{flex-wrap:wrap;gap:9px}
+.ref-tile{position:relative;display:grid;place-items:center;padding:3px;border:2px solid transparent;border-radius:11px;width:clamp(56px,6vw,74px);aspect-ratio:1;background:var(--surface);cursor:pointer;overflow:hidden}
+.ref-tile canvas,.ref-tile img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
+.ref-tile:hover{border-color:var(--line2)}
+.ref-tile[aria-pressed=true]{border-color:var(--accent)}
+.ref-tile[aria-pressed=true]::after{content:"";position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8 3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E");border:1px solid #fff}
+.ref-plus{align-content:center;gap:1px;border:1.5px dashed #9bb5aa;background:#f4faf7;color:var(--accent);font-weight:650;font-size:.8rem}
+.ref-plus::before{content:"+";font-size:22px;line-height:1}
+#refEmpty{display:grid;place-items:center;padding:24px;color:var(--muted);text-align:center}
+#refDetail{display:flex;flex-direction:column;gap:12px;padding:16px 20px}
+.ref-row{flex:none;flex-wrap:wrap;gap:7px}
+#refType,#refFilename{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#refFilename{flex-basis:110px}
+.ref-row .btn,.ref-row .icon-btn,#refExpand,#refTypes,#refAdd{min-height:44px}
+.ref-row .icon-btn,#refExpand{width:44px;flex:none}
+.ref-switch{padding:3px;gap:2px;background:var(--surface2);border-radius:10px}
+.ref-switch button{min-height:38px;flex:1;padding:6px 12px;background:none;border:none;border-radius:8px;white-space:nowrap;color:var(--muted);font-size:.9rem;cursor:pointer}
+.ref-switch button[aria-pressed=true]{background:white;box-shadow:var(--shadow);font-weight:700;color:var(--accent)}
+.ref-view{position:relative;display:grid;place-items:center;flex:1;min-height:180px;background:var(--surface2);border-radius:12px;overflow:hidden}
+#refCanvas{position:absolute;width:100%;height:100%;object-fit:contain}
+#refExpand{position:absolute;right:10px;bottom:10px;border:none;background:#10291fd6;color:white}
+#referenceDlg.expanded{width:calc(100vw - 20px)}
+#referenceDlg.expanded .ref-body{display:block;height:90dvh}
+#referenceDlg.expanded .ref-library{display:none}
+#referenceDlg.expanded #refDetail{height:100%}
+#refMessage:not(:empty),#refPickerStatus:not(:empty){padding:9px 16px;background:var(--soft);color:var(--accent);font-size:.9rem;overflow-wrap:anywhere}
+#refPicker{width:520px}
+#refPicker .dlg-body,#refPicker label{display:grid;gap:8px}
+#refPicker .dlg-body{gap:16px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#refPicker .input{min-width:0;min-height:44px;font-size:1rem}
+#refChoose{border:1.5px dashed #76a295;background:#f3faf6;color:var(--accent);min-height:64px}
+#refPicker p{margin:0;font-size:.875rem}
+#autoSources{flex-wrap:nowrap;overflow:auto;padding:4px;margin-bottom:6px}
+#autoSources .ref-tile{flex:none;width:58px}
+#autoDlg.managed .auto-save-actions{grid-template-columns:1fr}
+#autoDlg.managed #autoTargetName{font-size:.9rem}
+#autoDlg.managed .auto-actions .btn{white-space:normal;min-height:44px}
+@media(min-width:800px){
+  #autoDlg.managed .auto-preview-column{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,37%);column-gap:20px;align-items:start;
+  }
+  #autoDlg.managed .auto-preview-column>*{grid-column:2;min-width:0}
+  #autoDlg.managed .auto-preview-column .auto-stage{
+    grid-area:1/1/10/2;position:sticky;top:0;max-width:100%;background:var(--surface2)
+  }
+  #autoDlg.managed .auto-canvas{max-height:max(220px,calc(100dvh - 210px))}
+  #autoDlg.managed .auto-example-selection label{display:block}
+}
+@media(max-width:799px){
+  #autoDlg.managed .auto-preview-column{display:flex;flex-direction:column}
+  #autoDlg.managed :is(.auto-source-row,#autoSources,.auto-stage){order:-1}
+  #autoDlg.managed .auto-canvas{max-height:40dvh}
+  #autoDlg.managed .dlg-head{padding:5px 12px}
+  #autoDlg.managed .dlg-body{padding:6px 10px}
+}
+@media(max-width:850px){
+  .ref-switch{width:100%}
+}
+@media(max-width:660px) and (orientation:portrait){
+  #referenceDlg .dlg-head{padding:8px;gap:3px}
+  #referenceDlg .dlg-head h2{font-size:.94rem}
+  #refAdd{font-size:.84rem;padding:6px;gap:2px}
+  #refAdd svg{width:16px}
+  #refTotals{font-size:.76rem}
+  .ref-body{display:flex;flex-direction:column;height:85dvh}
+  .ref-library{flex:0 0 30%;min-height:105px;border:0;border-bottom:1px solid var(--line)}
+  #referenceGrid section{padding:8px 12px}
+  .ref-heading{padding-bottom:6px}
+  .ref-tile{width:58px}
+  #refDetail{flex:1;gap:6px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+  .ref-row{gap:4px}
+  #refFilename{flex-basis:70px}
+  .ref-view{min-height:130px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #referenceDlg .dlg-head{padding:2px 10px}
+  #referenceDlg .dlg-head>div{display:flex;gap:10px;align-items:center}
+  .ref-body{grid-template-columns:32% minmax(0,1fr)}
+  #refDetail{padding:6px;gap:4px}
+  #referenceGrid section{padding:8px}
+  .ref-view{min-height:110px}
+}
 .reference-summary canvas,#referenceGrid canvas{background:#e8edea}
 @media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.inspector-open .reference-summary{display:none}}
 .touch-methods{display:none}
@@ -462,7 +561,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
     </div>
     <div class="reference-summary" id="referenceSummary">
       <span id="referenceLabel"></span>
-      <button type="button" id="showReferences" aria-haspopup="dialog" hidden><span class="reference-faces" aria-hidden="true"></span><span data-i18n="viewExamples">一覧を見る</span></button>
+      <button type="button" id="showReferences" aria-haspopup="dialog"><span class="reference-faces" aria-hidden="true"></span><span data-i18n="viewExamples">一覧を見る</span></button>
     </div>
     <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>見本を囲んで数える</button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
     </div>
@@ -471,7 +570,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 
 <aside id="workspaceInspector" class="workspace-inspector" aria-label="Workspace tools"><div class="inspector-head"><div id="inspectorTabs" role="tablist" aria-label="Workspace tools"><button id="inspectorTabPhotos" class="inspector-tab" role="tab" type="button" aria-controls="inspectorPhotos" data-workspace-panel="photos">写真</button><button id="inspectorTabDetection" class="inspector-tab" role="tab" type="button" aria-controls="inspectorDetection" data-workspace-panel="detection">検出</button><button id="inspectorTabProject" class="inspector-tab" role="tab" type="button" aria-controls="inspectorProject" data-workspace-panel="project">作業</button></div><button id="inspectorClose" class="icon-btn" type="button" aria-label="Close tools">×</button></div><div class="inspector-body"><section id="inspectorPhotos" role="tabpanel" aria-labelledby="inspectorTabPhotos"><div id="photoFilterPanel" class="photo-filter"><label for="photoFilter" data-i18n="photoFilterLabel">写真の絞り込み</label><select id="photoFilter" aria-describedby="photoFilterHint"><option value="all">すべて</option><option value="undetected">未着手</option><option value="working">作業中</option><option value="review">要確認</option><option value="complete">完了</option></select><span id="photoFilterCount" class="photo-filter-count" aria-live="polite" aria-atomic="true"></span><button id="photoFilterReset" class="btn small" type="button" data-i18n="photoFilterReset" hidden>すべて表示</button><p id="photoFilterOutside" class="photo-filter-notice" data-i18n="photoFilterOutside" role="status" hidden>表示中の写真は絞り込み対象外です</p></div><p id="photoFilterEmpty" class="photo-filter-empty" data-i18n="photoFilterEmpty" role="status" hidden>条件に合う写真がありません</p><div id="photoNavigation" class="image-nav"><div id="imageStrip" class="strip"></div><button id="addImagesBtn" aria-label="画像を追加" data-i18n-aria-label="addPhotos" title="画像を追加" data-i18n-title="addPhotos" class="btn small add-image-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="long" data-i18n="addPhotos">画像を追加</span></button><button id="cameraAddBtn" class="icon-btn" type="button" aria-label="カメラで画像を追加" data-i18n-aria-label="cameraAdd"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6H9l1.3-2h3.4L15 6h2.5A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12.5" r="3.3" stroke="currentColor" stroke-width="1.8"/></svg></button></div><details class="photo-options"><summary data-i18n="photoOptions">一覧の操作</summary><div class="photo-management"><button id="quickFiltered" aria-describedby="quickReferenceHint" class="btn small soft" type="button" disabled>一覧の写真を検出</button><p id="photoFilterHint" class="photo-filter-hint" data-i18n="photoFilterHint">写真一覧と←/→を絞り込みます。「一覧の○枚を検出」はこの一覧が対象です。全写真の検出・書き出し・集計は全写真が対象です。</p><button id="nextIncompleteBtn" class="btn small" type="button" hidden data-i18n="nextIncomplete">次の未完了へ</button><button id="removeImage" class="btn small delete-image-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="removeImage">画像を削除</span></button></div></details></section><section id="inspectorDetection" role="tabpanel" aria-labelledby="inspectorTabDetection" hidden>
     <div id="detectionSetup" class="auto-launch">
-      <div class="detection-reference-head"><strong data-i18n="quickExamplesTitle">見本</strong><button id="autoOpen" class="btn small" type="button">見本を登録</button></div>
+      <div class="detection-reference-head"><button type="button" class="btn small" id="manageReferences" aria-haspopup="dialog" data-i18n="combinedExamples">登録済みの見本</button><button id="autoOpen" class="btn small" type="button">見本を登録</button></div>
       <p id="quickReferenceHint" class="quick-reference-hint"></p>
       <div class="detection-run-actions"><button id="quickCurrent" aria-describedby="quickReferenceHint" class="btn primary" type="button" disabled>この写真を検出</button><button id="quickAll" aria-describedby="quickReferenceHint" class="btn" type="button" data-i18n="quickAll" disabled>全写真を検出</button></div>
       <p class="detection-review-note" data-i18n="quickReviewGuide">写真上で結果を確認・修正したら、「完了」にチェックできます。</p>
@@ -496,6 +595,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
   <div class="dlg-body"><div class="auto-layout">
     <div class="auto-preview-column">
       <div class="auto-source-row"><p id="autoTargetName"></p><button id="autoReplaceExamples" class="btn small" type="button" data-i18n="autoReplaceExamples" hidden>この写真で作り直す</button></div>
+      <div id="autoSources" class="ref-tiles" hidden></div>
       <p id="autoInstructions" data-i18n="autoInstructions">数えたいものを1つずつ、まずは1〜3個囲んでください。同じ種類の別写真にも使えます。</p>
       <div id="autoExampleToolbar" class="auto-example-toolbar">
         <div class="auto-example-modes" role="group" data-i18n-aria-label="autoToolMode" aria-label="見本の操作"><button id="autoAddMode" class="btn small" type="button" data-i18n="autoAddMode" aria-pressed="true">追加</button><button id="autoSelectMode" class="btn small" type="button" data-i18n="autoSelectMode" aria-pressed="false">選択・修正</button><button id="autoPanMode" class="btn small" type="button" data-i18n="autoPanMode" aria-pressed="false">表示を移動</button></div>
@@ -504,7 +604,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
       </div>
       <div class="auto-view-tools" role="group" data-i18n-aria-label="autoViewTools" aria-label="画像の表示"><div class="auto-zoom-group"><button id="autoZoomOut" class="btn small zoom-step" type="button" data-i18n-aria-label="autoZoomOut" aria-label="縮小">−</button><button id="autoZoomLabel" class="btn small zoom-reset" type="button" data-i18n-title="autoResetZoom" data-i18n-aria-label="autoResetZoom" aria-label="100%に戻す" title="100%に戻す">100%</button><button id="autoZoomIn" class="btn small zoom-step" type="button" data-i18n-aria-label="autoZoomIn" aria-label="拡大">+</button></div><button id="autoFit" class="btn small" type="button" data-i18n="autoFit">全体表示</button></div>
       <div class="auto-stage"><canvas id="autoCanvas" class="auto-canvas" tabindex="0" width="640" height="400" aria-describedby="autoInstructions autoZoomHint" data-i18n-aria-label="autoPreview" aria-label="見本の枠を編集"></canvas></div><p id="autoZoomHint" data-i18n="autoZoomHint">ピンチで拡大・縮小。%を押すと100%に戻ります。「画像を移動」で画像をドラッグできます。</p>
-      <div id="autoLocalTools" class="auto-actions"><button id="autoRemoveExample" class="btn small" type="button" data-i18n="autoRemoveExample">最後の見本を取り消す</button><button id="autoClearExamples" class="btn small" type="button" data-i18n="autoClearExamples">見本をすべて消す</button></div>
+      <div id="autoLocalTools" class="auto-actions"><button id="autoResetSource" class="btn small" type="button" data-i18n="resetBoxes" hidden>枠を戻す</button><button id="autoRemoveExample" class="btn small" type="button" data-i18n="autoRemoveExample">最後の見本を取り消す</button><button id="autoClearExamples" class="btn small" type="button" data-i18n="autoClearExamples">見本をすべて消す</button></div>
       <details id="autoBoundsDetails" class="auto-details"><summary data-i18n="autoKeyboard">数値で見本を囲む（表示画像の%）</summary><div class="auto-bounds">
         <label><span data-i18n="autoLeft">左 (%)</span><input id="autoLeft" class="input" type="number" min="0" max="100" step="0.1" value="10"></label>
         <label><span data-i18n="autoTop">上 (%)</span><input id="autoTop" class="input" type="number" min="0" max="100" step="0.1" value="10"></label>
@@ -539,8 +639,53 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 </div></dialog>
 <dialog id="cameraDlg"><div class="dlg-head"><h2 data-i18n="camera">カメラで撮る</h2><button id="cameraClose" class="dlg-close" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="dlg-body"><div class="camera-shell"><video id="cameraVideo" autoplay playsinline muted hidden></video><img id="cameraReview" class="camera-review" alt="撮影プレビュー" data-i18n-alt="capturePreview" hidden><div id="cameraState" class="camera-state" data-i18n="cameraStarting">カメラを起動しています…</div></div><p id="cameraHelp" data-i18n="cameraHelp">撮影後にプレビューしてから追加できます。画像は端末外へ送信しません。</p><div id="cameraActionsLive" class="camera-actions"><button id="cameraFallback" class="btn" type="button" data-i18n="openDeviceCamera">端末のカメラを開く</button><button id="captureBtn" class="btn primary" type="button" disabled><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.3" fill="currentColor"/></svg><span data-i18n="capture">撮影</span></button></div><div id="cameraActionsReview" class="camera-actions review" hidden><button id="retakeBtn" class="btn" type="button" data-i18n="retake">撮り直す</button><button id="usePhotoBtn" class="btn primary" type="button" data-i18n="usePhoto">この写真を使う</button><button id="useContinueBtn" class="btn soft" type="button" data-i18n="useAndContinue">使って続けて撮る</button></div><div class="camera-tip"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.8 2.8 8 7 10 4.2-2 7-5.2 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7"/></svg><span data-i18n="local">完全ローカル処理</span></div></div></dialog>
 <dialog id="referenceDlg" aria-labelledby="referenceTitle">
-  <div class="dlg-head"><h2 id="referenceTitle"></h2><button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる" data-i18n="close">閉じる</button></div>
-  <ol id="referenceGrid"></ol>
+  <div class="dlg-head">
+    <div><h2 id="referenceTitle" data-i18n="combinedExamples">登録済みの見本</h2><span id="refTotals"></span></div>
+    <button type="button" id="refAdd" class="btn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="refAdd">見本を追加</span></button>
+    <button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる">×</button>
+  </div>
+  <div class="ref-body">
+    <div class="ref-library">
+      <div id="referenceGrid"></div>
+      <div class="ref-library-tools"><button type="button" id="refTypes" class="btn small" data-i18n="manageTypes">種類を管理</button></div>
+    </div>
+    <div id="refEmpty"><p data-i18n="refEmpty">見本を登録すると、ここで写真と範囲を確認できます。</p></div>
+    <section id="refDetail" hidden>
+      <div class="ref-row">
+        <span class="dot" id="refDot"></span><strong id="refType"></strong>
+        <button id="refPrev" type="button" class="icon-btn" data-i18n-aria-label="refPrev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <span id="refIndex" aria-live="polite"></span>
+        <button id="refNext" type="button" class="icon-btn" data-i18n-aria-label="refNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="ref-switch">
+          <button type="button" id="refOriginal" data-i18n="refOriginal">元の写真</button>
+          <button type="button" id="refCrop" data-i18n="refCrop">切り抜き</button>
+        </div>
+      </div>
+      <div class="ref-view">
+        <canvas id="refCanvas" role="img"></canvas>
+        <button id="refExpand" type="button" class="icon-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      </div>
+      <div class="ref-row">
+        <span id="refFilename"></span>
+        <button type="button" id="refEdit" class="btn small"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg><span data-i18n="refEdit">範囲を編集</span></button>
+        <button type="button" id="refDelete" class="icon-btn danger-icon" data-i18n-aria-label="refDelete" data-i18n-title="refDelete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
+      </div>
+    </section>
+  </div>
+  <div id="refMessage" role="status"></div>
+</dialog>
+<dialog id="refPicker" aria-labelledby="refPickerTitle">
+  <div class="dlg-head"><h2 id="refPickerTitle" data-i18n="refAdd">見本を追加</h2><button type="button" class="dlg-close" data-i18n-aria-label="close">×</button></div>
+  <div class="dlg-body">
+    <label><span data-i18n="refDestination">登録先の種類</span><select class="input" id="refDestination"></select></label>
+    <label id="refNameField" hidden><span data-i18n="typeName">種類名</span><input class="input" id="refName" maxlength="40" autocomplete="off"></label>
+    <button type="button" class="btn" id="refChoose" data-i18n="refChoose">端末から写真を選ぶ</button>
+    <input type="file" id="refFiles" accept="image/*" multiple hidden>
+    <p data-i18n="refPrivacy">選んだ写真は縮小して見本用に保存します。カウントする写真には追加されません。</p>
+    <div id="refPickerStatus" role="status"></div>
+    <strong data-i18n="refProject">作業中の写真から選ぶ</strong>
+    <div id="refProject" class="ref-tiles"></div>
+  </div>
 </dialog>
 <dialog id="compareDlg" aria-labelledby="compareTitle">
   <div class="dlg-head"><h2 id="compareTitle" data-i18n="comparePhoto">元写真と比較</h2><button class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる" data-i18n="close">閉じる</button></div>
@@ -554,7 +699,7 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
 <li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
 <li data-i18n="landscapeHelp">スマホを横にすると左の写真を見ながら右側で操作できます。</li>
-<li data-i18n="galleryHelp">「一覧を見る」で選択中の種類の見本を確認できます。</li>
+<li data-i18n="galleryHelp">「一覧を見る」で種類ごとに写真と切り抜きを確認し、見本を追加・編集・削除できます。</li>
 <li data-i18n="compareHelp">作業画面でマーカーを隠していても、「元写真と比較」ではすべての番号を確認できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
 </ol>
@@ -740,8 +885,26 @@ Object.assign(I18N.en,{
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'「元写真と比較」のスライダーで、元の写真とすべての番号を見比べられます。作業画面で隠したマーカーも比較画面に表示されます。'});
 Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'Choose Compare with original and move the slider to check all numbered markers, including those hidden in the workspace.'});
-Object.assign(I18N.ja,{examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',galleryHelp:'カウント操作のそばに登録済みの見本が表示されます。「一覧を見る」で選択中の種類の見本をすべて確認できます。'});
-Object.assign(I18N.en,{examplesTitle:'Examples for {type} ({count})',examplesEmpty:'No examples saved for {type}',viewExamples:'View all',exampleNumber:'Example {n}',galleryHelp:'Saved examples appear beside the counting controls. Choose View all to see every example for the selected type.'});
+Object.assign(I18N.ja,{
+  examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',
+  galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。作業用HTMLには枠の外も含む縮小写真が保存されます。',
+  autoSelectHint:'枠をドラッグして移動、四隅で大きさを調整。矢印キーで移動、Shift＋矢印キーでサイズ変更。',
+  clearPhotoBoxes:'この写真の枠を消す',refAdd:'見本を追加',refAddTo:'「{type}」に見本を追加',refTotals:'{types}種類・見本{count}個',refEmpty:'見本を登録すると、ここで写真と範囲を確認できます。',
+  refPrev:'前の見本',refNext:'次の見本',refOriginal:'元の写真',refCrop:'切り抜き',refExpand:'見本を拡大',refShrink:'一覧に戻る',refEdit:'範囲を編集',
+  refDelete:'この見本を削除',refDeleteConfirm:'「{type}」から選んだ見本を削除します。種類とカウント結果は残ります。',refRemoved:'見本を削除しました。作業画面で元に戻せます。',
+  refDestination:'登録先の種類',refChoose:'端末から写真を選ぶ（複数可）',refProject:'作業中の写真から選ぶ',refNameError:'未使用の種類名を入力してください。',
+  refPrivacy:'見本用に写真全体を縮小して保存します。端末から選んだ写真はカウント対象に追加されません。',registerExamples:'{count}個を登録',resetBoxes:'枠を戻す'
+});
+Object.assign(I18N.en,{
+  examplesTitle:'Examples for {type} ({count})',examplesEmpty:'No examples saved for {type}',viewExamples:'View all',exampleNumber:'Example {n}',
+  galleryHelp:'Choose View all to compare source photos with crops by type, edit boxes or delete examples. Add examples from project photos or multiple device files. Adjust each photo before saving up to 20 boxes per type. Work HTML includes reduced photos, including areas outside the boxes.',
+  autoSelectHint:'Drag the box to move it or a corner to resize. Use arrow keys to move, Shift + arrows to resize.',
+  clearPhotoBoxes:'Clear boxes on this photo',refAdd:'Add examples',refAddTo:'Add examples to {type}',refTotals:'Types: {types} · Examples: {count}',refEmpty:'Add an example to see the source photo and its box here.',
+  refPrev:'Previous example',refNext:'Next example',refOriginal:'Source photo',refCrop:'Crop',refExpand:'Enlarge example',refShrink:'Return to list',refEdit:'Edit box',
+  refDelete:'Delete this example',refDeleteConfirm:'Remove the selected example from “{type}”? The type and counts will stay unchanged.',refRemoved:'Example deleted. Undo is available in the workspace.',
+  refDestination:'Save to type',refChoose:'Choose photos from device',refProject:'Choose from project photos',refNameError:'Enter a new, unused type name.',
+  refPrivacy:'Saved examples include the whole reduced photo. Device files selected here do not become counting targets.',registerExamples:'Add examples ({count})',resetBoxes:'Reset boxes'
+});
 Object.assign(I18N.ja,{landscapeHelp:'スマホを横にすると左の写真を見ながら右側で操作できます。'});
 Object.assign(I18N.en,{landscapeHelp:'Turn your phone sideways to keep the photo on the left and work with the controls on the right.'});
 function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a,b] of Object.entries(p))s=s.replaceAll('{'+a+'}',String(b));return s}
@@ -1054,11 +1217,23 @@ function validateProjectData(p,{viewer=false},rasterBytes){
   }
 }
 function validateDetectionReference(ref){
+  validateExampleSource(ref);
+  if(ref.sources===undefined)return;
+  if(!Array.isArray(ref.sources)||ref.sources.length<2||ref.sources.length>20)throw new Error('invalidReference');
+  let count=0;
+  for(const source of ref.sources){
+    validateExampleSource(source);
+    if(source.sources!==undefined)throw new Error('invalidReference');
+    count+=source.examples.length;
+  }
+  if(count!==ref.examples.length)throw new Error('invalidReference');
+}
+function validateExampleSource(ref){
   const fail=()=>{throw new Error('invalidReference')};
   if(!ref||ref.version!==1||typeof ref.sourceName!=='string'||typeof ref.dataUrl!=='string'||!ref.dataUrl.startsWith('data:image/png;base64,')||ref.dataUrl.length>2800000||embeddedRasterBytes(ref.dataUrl)>2*1024*1024||!Array.isArray(ref.examples)||!ref.examples.length||ref.examples.length>20)fail();
   const h=atob(ref.dataUrl.slice(22,70)),u32=i=>h.charCodeAt(i)*16777216+h.charCodeAt(i+1)*65536+h.charCodeAt(i+2)*256+h.charCodeAt(i+3);
   if(h.slice(12,16)!=='IHDR'||u32(16)!==640||u32(20)!==640)fail();
-  for(const b of ref.examples)if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.x<0||b.y<0||b.w<=0||b.h<=0||b.x+b.w>1+1e-12||b.y+b.h>1+1e-12)fail();
+  for(const b of ref.frame===undefined?ref.examples:[...ref.examples,ref.frame])if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.x<0||b.y<0||b.w<=0||b.h<=0||b.x+b.w>1+1e-12||b.y+b.h>1+1e-12)fail();
 }
 function embeddedRasterBytes(url){
   const fail=()=>{throw new Error('invalidImage')};
@@ -1274,24 +1449,233 @@ function renderReferenceGallery(){
   const cat=activeCategory(),ref=cat?.detectionReference;
   const label=t(ref?'examplesTitle':'examplesEmpty',{type:cat?.name||'',count:ref?.examples.length||0});
   $('#referenceLabel').textContent=label;
-  $('#referenceTitle').textContent=label;
   const button=$('#showReferences');
-  button.hidden=!ref;
   button.setAttribute('aria-label',label+' · '+t('viewExamples'));
-  if(displayedReference?.ref===ref && displayedReference?.lang===lang)return;
-  displayedReference={ref,lang};
-  const faces=button.querySelector('.reference-faces'),grid=$('#referenceGrid');
-  faces.replaceChildren();grid.replaceChildren();
+  if($('#referenceDlg').open)renderExampleManager();
+  if(displayedReference===ref)return;
+  displayedReference=ref;
+  const faces=button.querySelector('.reference-faces');
+  faces.replaceChildren();
   if(!ref)return;
   const image=loadImage(ref.dataUrl);
-  ref.examples.forEach((box,index)=>{
-    const item=document.createElement('li');
-    item.append(referenceTile(box,image,240),document.createTextNode(t('exampleNumber',{n:index+1})));
-    grid.append(item);
-    if(index<2)faces.append(referenceTile(box,image,68));
-  });
+  for(const box of ref.examples.slice(0,2))faces.append(referenceTile(box,image,68));
 }
-$('#showReferences').onclick=()=>$('#referenceDlg').showModal();
+
+// Keep gallery navigation separate from the type and target being counted.
+let gallery=null;
+function openExampleManager(){
+  if(!workspaceGuard()||!activeImage()||photoDraftCurrent())return;
+  cancelMarkerInteraction();pointers.clear();gesture=null;
+  gallery={project:P,category:activeCategory(),index:0,crop:false};
+  $('#referenceDlg').classList.remove('expanded');
+  $('#refMessage').textContent='';
+  $('#referenceDlg').showModal();
+  renderExampleManager();
+}
+function renderExampleManager(){
+  if(gallery?.project!==P){
+    $('#refPicker').close();$('#referenceDlg').close();return;
+  }
+  const grid=$('#referenceGrid'),scroll=grid.parentElement.scrollTop;
+  grid.replaceChildren();
+  let total=0;
+  if(!P.categories.includes(gallery.category)||!gallery.category.detectionReference){
+    gallery.category=P.categories.find(c=>c.detectionReference)||activeCategory();gallery.index=0;
+  }
+  for(const category of P.categories){
+    const ref=category.detectionReference,count=ref?.examples.length||0;
+    const group=document.createElement('section'),heading=document.createElement('button'),tiles=document.createElement('div');
+    heading.className='ref-heading';heading.type='button';heading.disabled=!count;
+    const dot=document.createElement('span'),badge=document.createElement('span');
+    dot.className='dot';dot.style.background=category.color;
+    badge.className='ref-count';badge.textContent=count+' / 20';
+    heading.append(dot,document.createTextNode(category.name),badge);
+    heading.onclick=()=>selectGalleryExample(category,0);
+    tiles.className='ref-tiles';
+    if(ref){
+      const image=loadImage(ref.dataUrl);
+      ref.examples.forEach((box,index)=>{
+        const b=document.createElement('button');b.type='button';b.className='ref-tile';
+        b.title=category.name+' · '+t('exampleNumber',{n:index+1});b.setAttribute('aria-label',b.title);
+        b.setAttribute('aria-pressed','false');b.append(referenceTile(box,image,144));
+        b.onclick=()=>selectGalleryExample(category,index);tiles.append(b);
+      });
+    }
+    if(count<20){
+      const add=document.createElement('button');add.className='ref-tile ref-plus';add.type='button';add.textContent=t('add');
+      add.setAttribute('aria-label',t('refAddTo',{type:category.name}));add.onclick=()=>openReferencePicker(category);tiles.append(add);
+    }
+    group.append(heading,tiles);grid.append(group);total+=count;
+  }
+  grid.parentElement.scrollTop=scroll;
+  $('#refTotals').textContent=t('refTotals',{types:P.categories.length,count:total});
+  $('#refDetail').hidden=!total;$('#refEmpty').hidden=!!total;
+  if(total)selectGalleryExample(gallery.category,Math.min(gallery.index,gallery.category.detectionReference.examples.length-1));
+  else{$('#referenceDlg').classList.remove('expanded');gallery.selection=null}
+}
+function selectGalleryExample(category,index){
+  const ref=category.detectionReference,count=ref.examples.length;
+  index=(index+count)%count;
+  const grid=$('#referenceGrid'),row=grid.children[P.categories.indexOf(category)],tile=row.querySelectorAll('.ref-tile')[index];
+  grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+  tile.setAttribute('aria-pressed','true');tile.scrollIntoView({block:'nearest',inline:'nearest'});
+  gallery.category=category;gallery.index=index;
+  const selection=referenceSources(ref).flatMap((source,page)=>source.examples.map((box,position)=>({source,page,box,position})))[index];
+  gallery.selection=selection;
+  $('#refDot').style.background=category.color;
+  $('#refType').textContent=$('#refType').title=category.name;
+  $('#refIndex').textContent=(index+1)+' / '+count;
+  $('#refPrev').disabled=$('#refNext').disabled=count===1;
+  $('#refFilename').textContent=$('#refFilename').title=selection.source.sourceName;
+  $('#refMessage').textContent='';
+  drawGalleryPreview();
+}
+async function drawGalleryPreview(){
+  const {selection,category,crop}=gallery,{source,box}=selection,canvas=$('#refCanvas');
+  $('#refOriginal').setAttribute('aria-pressed',String(!crop));$('#refCrop').setAttribute('aria-pressed',String(crop));
+  const expanded=$('#referenceDlg').classList.contains('expanded');
+  setTranslatedLabel($('#refExpand'),expanded?'refShrink':'refExpand',true);
+  canvas.setAttribute('aria-label',category.name+' · '+t(crop?'refCrop':'refOriginal')+' · '+source.sourceName);
+  canvas.width=1;
+  try{
+    const image=await loadImage(source.dataUrl);
+    if(gallery?.selection!==selection||gallery.crop!==crop)return;
+    // Hide letterboxing unless a saved box extends into the padding.
+    const f=source.frame,inside=f&&box.x>=f.x&&box.y>=f.y&&box.x+box.w<=f.x+f.w&&box.y+box.h<=f.y+f.h;
+    const view=crop?box:inside?f:{x:0,y:0,w:1,h:1};
+    const scale=640/Math.max(view.w,view.h);
+    canvas.width=Math.max(1,Math.round(view.w*scale));canvas.height=Math.max(1,Math.round(view.h*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(image,view.x*640,view.y*640,view.w*640,view.h*640,0,0,canvas.width,canvas.height);
+    if(!crop){
+      const x=(box.x-view.x)*scale,y=(box.y-view.y)*scale,w=box.w*scale,h=box.h*scale;
+      ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.strokeRect(x,y,w,h);
+      ctx.strokeStyle='#008259';ctx.lineWidth=4;ctx.strokeRect(x,y,w,h);
+    }
+  }catch{if(gallery?.selection===selection)$('#refMessage').textContent=t('autoInvalidImage')}
+}
+function focusSavedExample(edit){
+  gallery.category=edit.category;gallery.crop=false;
+  const before=edit.previous?.reduce((n,p)=>n+p.source.examples.length,0)||0;
+  gallery.index=before+edit.pages.slice(0,edit.index).reduce((n,p)=>n+p.boxes.length,0)+Math.max(0,autoState.selectedExample);
+}
+function openReferencePicker(category){
+  const select=$('#refDestination');
+  select.replaceChildren(...P.categories.map((c,i)=>new Option(c.name+' ('+(c.detectionReference?.examples.length||0)+'/20)',String(i))),new Option('＋ '+t('newType'),'new'));
+  select.value=String(P.categories.indexOf(category));
+  $('#refName').value='';$('#refFiles').value='';
+  const photos=$('#refProject');photos.replaceChildren();
+  for(const photo of P.images){
+    const b=document.createElement('button'),img=document.createElement('img');
+    b.type='button';b.className='ref-tile';b.title=img.alt=photo.name;img.src=photo.dataUrl;
+    b.append(img);b.onclick=()=>prepareExamples('add',[photo]);photos.append(b);
+  }
+  refreshReferencePicker();$('#refPicker').showModal();
+}
+function refreshReferencePicker(){
+  const value=$('#refDestination').value;
+  $('#refNameField').hidden=value!=='new';
+  const full=P.categories[Number(value)]?.detectionReference?.examples.length>=20;
+  $('#refChoose').disabled=!!full;
+  for(const b of $('#refProject').children)b.disabled=!!full;
+  $('#refPickerStatus').textContent=full?t('exampleLimit'):'';
+}
+function referenceDestination(validateOnly=false){
+  const value=$('#refDestination').value;
+  if(value!=='new')return P.categories[Number(value)];
+  const name=$('#refName').value.trim();
+  if(!name||P.categories.some(c=>c.name===name)){
+    $('#refPickerStatus').textContent=t('refNameError');$('#refName').focus();return null;
+  }
+  if(validateOnly)return true;
+  return {id:id(),name,color:COLORS[P.categories.length%COLORS.length],visible:true};
+}
+// A cancelled picker, replacement project or newer selection must invalidate every
+// pending file decode. Only validated, reduced PNGs enter the reference editor.
+async function prepareExamples(action,items=[]){
+  const manager=gallery,append=action==='add',remove=action==='remove';
+  if(!manager||manager.pending||manager.project!==P||quickDetectionBusy()||quickImportsBusy())return;
+  const dialog=$(append?'#refPicker':'#referenceDlg'),message=$(append?'#refPickerStatus':'#refMessage');
+  const category=append?referenceDestination():manager.category;
+  if(!category||!dialog.open)return;
+  const reference=category.detectionReference||null,create=!P.categories.includes(category);
+  if(append&&(!items.length||items.length+(reference?.examples.length||0)>20)){message.textContent=t('exampleLimit');return}
+  const selection=manager.selection,token={},im=activeImage();
+  const owner={project:P,imageId:im.id,dataUrl:im.dataUrl,categoryId:activeCategoryId};
+  const edit={owner,reference,category,create,append,manager:true};
+  const current=()=>gallery===manager&&manager.pending===token&&dialog.open&&referenceEditCurrent(edit)&&!quickDetectionBusy()&&!quickImportsBusy();
+  manager.pending=token;
+  const body=dialog.querySelector(append?'.dlg-body':'.ref-body');
+  try{
+    if(remove&&(!await Confirm.ask(t('refDelete'),t('refDeleteConfirm',{type:category.name}),true)||!current()))return;
+    body.inert=true;$('#refAdd').disabled=true;message.textContent=t('autoLoadingImage');
+    const saved=await loadReferenceSources(reference);
+    if(!current())return;
+    if(remove){
+      const page=saved[selection.page],boxes=page.source.examples.filter((_,i)=>i!==selection.position);
+      if(boxes.length)page.source=freezeSource(page.source,boxes);else saved.splice(selection.page,1);
+      commitReference(category,saved);renderAll();
+      message.textContent=t('refRemoved');
+      return;
+    }
+    let pages=saved;
+    if(append){
+      edit.previous=saved;pages=[];
+      for(const item of items){
+        const photo=item instanceof File?await fileToRecord(item):item;
+        if(!current())return;
+        const image=await loadImage(photo.dataUrl);
+        if(!current())return;
+        const page=snapshotPhoto(image,photo.name,[{x:.3,y:.3,w:.4,h:.4}]);
+        validateExampleSource(page.source);pages.push(page);
+      }
+      dialog.close();
+    }
+    message.textContent='';body.inert=false;$('#refAdd').disabled=false;
+    (append?$('#refAdd'):$('#refEdit')).focus({preventScroll:true});
+    autoStopJob();autoResetResults();autoState.owner=owner;autoState.referenceEdit=edit;
+    autoState.replaceReference=null;autoState.appendSource=null;
+    $('#autoDlg').showModal();
+    startSourceEdit(edit,pages,append?0:selection.page,append?0:selection.position);
+  }catch(error){
+    if(current())message.textContent=t(error?.message==='fileTooLarge'?'fileTooLarge':error?.message==='invalidProject'?'autoReferenceProjectError':'autoInvalidImage');
+  }finally{
+    if(manager.pending===token){
+      manager.pending=null;body.inert=false;$('#refAdd').disabled=false;
+      if(dialog.open&&document.activeElement===document.body)(append?$('#refChoose'):$('#refAdd')).focus();
+    }
+  }
+}
+$('#showReferences').onclick=$('#manageReferences').onclick=openExampleManager;
+$('#refPrev').onclick=()=>selectGalleryExample(gallery.category,gallery.index-1);
+$('#refNext').onclick=()=>selectGalleryExample(gallery.category,gallery.index+1);
+$('#refOriginal').onclick=()=>{gallery.crop=false;drawGalleryPreview()};
+$('#refCrop').onclick=()=>{gallery.crop=true;drawGalleryPreview()};
+$('#refExpand').onclick=()=>{$('#referenceDlg').classList.toggle('expanded');drawGalleryPreview()};
+$('#refTypes').onclick=openTypes;
+$('#refAdd').onclick=()=>openReferencePicker(gallery.category);
+$('#refDestination').onchange=refreshReferencePicker;
+$('#refChoose').onclick=()=>{if(referenceDestination(true))$('#refFiles').click()};
+$('#refFiles').onchange=e=>{
+  const files=Array.from(e.target.files);e.target.value='';
+  if(files.length)prepareExamples('add',files);
+};
+$('#refEdit').onclick=()=>prepareExamples('edit');
+$('#refDelete').onclick=()=>prepareExamples('remove');
+$('#refPicker').addEventListener('close',()=>{
+  if($('#refPicker').open)return;
+  $('#refProject').replaceChildren();
+  if(gallery){gallery.pending=null;$('#refPicker .dlg-body').inert=false;$('#refAdd').disabled=false}
+});
+addEventListener('pagehide',()=>{
+  if(!gallery)return;
+  gallery.pending=null;$('#refPicker').close();$('#referenceDlg').close();
+});
+$('#referenceDlg').addEventListener('close',()=>{
+  if($('#referenceDlg').open)return;
+  gallery=null;$('#referenceGrid').replaceChildren();$('#refCanvas').width=1;
+  $('#referenceDlg .ref-body').inert=false;$('#refAdd').disabled=false;
+});
 function renderCategories(){renderReferenceGallery();const im=activeImage();if(!P||!im)return;renderCategoryButtons($('#categoryRow'));renderCategoryButtons($('#canvasCategoryRow'),{dock:true});syncCatDock();const c=activeCategory(),count=im.markers.filter(m=>m.categoryId===c?.id).length;$('#nowDot').style.background=c?.color||'#16624f';$('#nowName').textContent=c?.name||'—';$('#nowCount').innerHTML=`${count}<small> ${t('items')}</small>`;$('#activeCatLabel').querySelector('.dot').style.background=c?.color||'#16624f';$('#activeCatLabel').querySelector('span:last-child').textContent=(c?.name||'—')+' · '+count}
 function renderImages(){const root=$('#imageStrip'),matches=matchingPhotos();renderPhotoFilter(matches);root.textContent='';matches.forEach(im=>{const b=document.createElement('button');b.type='button';b.className='thumb'+(im.id===activeImageId?' active':'');b.dataset.status=photoStatus(im);b.setAttribute('aria-current',String(im.id===activeImageId));const pic=document.createElement('img');pic.alt='';pic.src=im.dataUrl;const cp=document.createElement('div');cp.className='thumb-copy';const st=document.createElement('strong');st.textContent=im.name;const sp=document.createElement('span');sp.textContent=im.markers.length+' '+t('items');const status=document.createElement('span');status.className='photo-status';status.textContent=t('photoStatus_'+photoStatus(im));cp.append(st,sp,status);b.setAttribute('aria-label',im.name+' · '+sp.textContent+' · '+status.textContent+(imageReviewCount(im)?' · '+t('reviewCount',{count:imageReviewCount(im)}):''));b.append(pic,cp);if(photoStatus(im)==='complete'){const ck=document.createElement('span');ck.className='thumb-check';ck.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3 3 7-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';b.append(ck)}const rv=imageReviewCount(im);if(imageHasPendingReview(im)){const rb=document.createElement('span');rb.className='thumb-review';rb.textContent=rv?'! '+rv:'!';rb.title=rv?t('reviewCount',{count:rv}):t('photoCheckResults');b.append(rb)}b.onclick=()=>selectThumbnailPhoto(im.id);root.append(b)});$('#prevImage').disabled=!photoFilterTarget(-1);$('#nextImage').disabled=!photoFilterTarget(1);if(typeof renderQuickDetection==='function')renderQuickDetection();if(typeof renderMobileReview==='function')renderMobileReview()}
 function renderSummary(){if(!P)return;const total=totalMarkers(),done=completedCount();const si=$('#summaryImagesText');if(si)si.textContent=t('allImages',{count:P.images.length});$('#summaryTotal').textContent=total;$('#summaryDone').textContent=`${done}/${P.images.length}`;$('#summaryReview').textContent=totalReviewCount();$('#photoOverview').textContent=['undetected','working','review','complete'].map(status=>t('photoStatus_'+status)+' '+t('photoCount',{count:P.images.filter(im=>photoStatus(im)===status).length})).join(' · ');const root=$('#summaryCats');root.textContent='';for(const c of P.categories){const n=P.images.reduce((s,im)=>s+im.markers.filter(m=>m.categoryId===c.id).length,0);const d=document.createElement('div');d.className='summary-cat';d.innerHTML='<span class="dot"></span><span class="sum-name"></span><strong></strong>';d.querySelector('.dot').style.background=c.color;d.querySelector('.sum-name').textContent=c.name;d.querySelector('strong').textContent=n;root.append(d)}}
@@ -1492,7 +1876,7 @@ $('#comparePhoto').onclick=()=>{
 $('#compareRange').oninput=e=>$('#compareDlg').style.setProperty('--split',e.target.value+'%');
 $('#helpBtn').onclick=()=>$('#helpDlg').showModal();$('#langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem(APP_CONFIG.slug+':lang',lang)}catch{}applyLang()};$$('.dlg-close').forEach(b=>{if(b.id==='cameraClose')return;b.onclick=()=>b.closest('dialog').close()});$$('dialog:not(#confirmDlg):not(#cameraDlg)').forEach(d=>d.addEventListener('click',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}));
 $('#restoreDraft').onclick=async()=>{const offer=restoreOffer;if(!offer)return;try{const d=await dbGet();if(restoreOffer!==offer||!d?.images?.length)return;const next=normalizeProject(d);let firstImage=null;for(const im of next.images){const decoded=await loadImage(im.dataUrl);if(restoreOffer!==offer)return;if(!firstImage)firstImage=decoded}P=next;activeImageId=P.images[0].id;activeCategoryId=P.categories.find(c=>c.visible)?.id||P.categories[0].id;imageCache.clear();imageCache.set(activeImageId,firstImage);draftImageCache.clear();updateDraftStatus('saved');showWorkspace();await switchImage(activeImageId);lastDraftBytes=new Blob([JSON.stringify(d)]).size;renderStorage()}catch(e){console.error(e);if(restoreOffer===offer)Toast.show(t('viewerImportFail'))}};$('#discardDraft').onclick=async()=>{const offer=restoreOffer;if(!offer)return;if(await Confirm.ask(t('draftDiscardTitle'),t('draftDiscardMsg'),true)){if(restoreOffer!==offer)return;await dbDel();if(restoreOffer===offer)retireRestoreOffer()}};
-document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addFiles(fs,{newProjectIfEmpty:!P})}});document.addEventListener('paste',e=>{if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const fs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(fs.length)addFiles(fs,{newProjectIfEmpty:!P})});// EDITOR:KEYBOARD:BEGIN
+document.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{if($('#referenceDlg').open){e.preventDefault();return}if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}const fs=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(fs.length){e.preventDefault();addFiles(fs,{newProjectIfEmpty:!P})}});document.addEventListener('paste',e=>{if($('#referenceDlg').open)return;if(typeof quickDetectionBusy==='function'&&quickDetectionBusy()){e.preventDefault();return}if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;const fs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(fs.length)addFiles(fs,{newProjectIfEmpty:!P})});// EDITOR:KEYBOARD:BEGIN
 function editorKeydown(e){
   const focused=document.activeElement;
   if(typeof photoDraftCurrent==='function'&&photoDraftCurrent()&&!document.querySelector('dialog[open]')){if(e.key==='Escape'){e.preventDefault();$('#photoExampleCancel').click()}return}
@@ -1537,7 +1921,7 @@ function invalidateAutoDetection(){
 function autoSyncOwner(){
   if(!$('#autoDlg').open)return;
   if(!autoOwnerCurrent(autoState.owner)){$('#autoDlg').close();autoStopJob();autoResetResults();return}
-  if((autoState.referenceEdit&&autoState.referenceEdit.reference!==autoCurrentReference())||(autoState.replaceReference&&autoState.replaceReference!==autoCurrentReference())){$('#autoDlg').close();return}
+  if((autoState.referenceEdit&&!referenceEditCurrent(autoState.referenceEdit))||(autoState.replaceReference&&autoState.replaceReference!==autoCurrentReference())){$('#autoDlg').close();return}
   renderAutoControls();renderAutoPreview();
 }
 async function openAutoDetection(initialExamples=[],append=false){
@@ -1553,9 +1937,9 @@ async function openAutoDetection(initialExamples=[],append=false){
     const reference=autoCurrentReference(),owner=autoState.owner;
     autoState.busy=true;autoStatus('autoLoadingImage','loading-runtime');
     try{
-      const image=await loadImage(reference.dataUrl);
+      const pages=await loadReferenceSources(reference);
       if(autoState.owner!==owner||!autoOwnerCurrent(owner)||autoCurrentReference()!==reference||!$('#autoDlg').open)return;
-      autoState.appendSource={reference,image};autoState.busy=false;await replaceAutoExamples();
+      autoState.appendSource={reference,pages};autoState.busy=false;await replaceAutoExamples();
     }catch{if(autoState.owner===owner){autoState.busy=false;autoStatus('autoInvalidImage','error')}}
     return;
   }
@@ -1568,18 +1952,28 @@ async function openAutoDetection(initialExamples=[],append=false){
 }
 function autoCurrentReference(){return activeCategory()?.detectionReference||null}
 function renderAutoControls(){
-  const busy=autoState.busy,valid=autoOwnerCurrent(autoState.owner),editing=!!autoState.referenceEdit,examples=autoState.examples.length,editable=autoExamplesEditable();
+  const edit=autoState.referenceEdit,editing=!!edit,busy=autoState.busy,valid=autoOwnerCurrent(autoState.owner),editable=autoExamplesEditable();
+  const examples=draftCount(edit),page=edit?.pages?.[edit.index];
+  $('#autoSources').hidden=!(edit?.pages?.length>1);
+  $('#autoClearExamples').textContent=t(edit?.pages?.length>1?'clearPhotoBoxes':'autoClearExamples');
+  if(edit?.pages?.length>1)Array.from($('#autoSources').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===edit.index)));
+  $('#autoDlg').classList.toggle('managed',!!edit?.manager);
+  $('#autoSaveDetect').hidden=!!edit?.manager;
+  $('#autoSave').classList.toggle('primary',!!edit?.manager);
+  $('#autoResetSource').hidden=!edit?.manager;
+  $('#autoSave').textContent=edit?.append?t('registerExamples',{count:examples}):t('autoSaveClose');
   $('#autoSave').disabled=$('#autoSaveDetect').disabled=!editable||!examples;
-  $('#autoRemoveExample').disabled=$('#autoClearExamples').disabled=!editable||!examples;
+  $('#autoRemoveExample').disabled=$('#autoClearExamples').disabled=!editable||!autoState.examples.length;
   $('#autoAddBounds').disabled=!editable;
-  $('#autoReplaceExamples').hidden=!autoCurrentReference()||!!autoState.replaceReference;
+  $('#autoReplaceExamples').hidden=!!edit?.manager||!autoCurrentReference()||!!autoState.replaceReference;
   $('#autoReplaceExamples').disabled=busy||!valid;
-  $('#autoTargetName').textContent=t('autoEditorTarget',{type:activeCategory()?.name||'',source:editing?autoState.referenceEdit.reference.sourceName:activeImage()?.name||''});
+  $('#autoTargetName').textContent=t('autoEditorTarget',{type:edit?.category.name||activeCategory()?.name||'',source:editing?page?.source.sourceName||'':activeImage()?.name||''});
   $('#autoInstructions').hidden=editing;$('#autoInstructions').textContent=t(editing?'autoEditInstructions':'autoInstructions');
   for(const key of ['autoLeft','autoTop','autoRight','autoBottom'])$('#'+key).disabled=!editable;
   if(autoState.appendSource)$('#autoInstructions').textContent=t('appendHint',{type:activeCategory()?.name,count:autoState.appendSource.reference.examples.length});
   renderAutoExampleTools();renderAutoViewTools();
-  $('#autoExampleCount').textContent=t('autoExampleCount',{count:examples});
+  const prior=(edit?.append?edit.reference:autoState.appendSource?.reference)?.examples.length||0;
+  $('#autoExampleCount').textContent=t('autoExampleCount',{count:examples+prior});
 }
 function autoDisplayBox(b,rot){const a=toDisplayNorm(b.x,b.y,rot),z=toDisplayNorm(b.x+b.w,b.y+b.h,rot);return{x:Math.min(a.u,z.u),y:Math.min(a.v,z.v),w:Math.abs(a.u-z.u),h:Math.abs(a.v-z.v)}}
 function renderAutoPreview(){
@@ -1602,11 +1996,15 @@ function renderAutoPreview(){
 }
 function addAutoExample(b){
   if(!autoExamplesEditable())return;
-  if(autoState.appendSource&&autoState.examples.length+autoState.appendSource.reference.examples.length>=20){autoStatus('exampleLimit','error');return}
+  const edit=autoState.referenceEdit,prior=autoState.appendSource?.reference||(edit?.append?edit.reference:null);
+  if(draftCount(edit)+(prior?.examples.length||0)>=20){autoStatus('exampleLimit','error');return}
   if(!autoValidRect(b)||autoState.examples.length>=20){autoStatus('autoSmallExample','error');return}
   invalidateAutoDetection();autoState.examples.push(b);autoState.selectedExample=autoState.examples.length-1;syncAutoExampleBounds();autoStatus('autoReady');renderAutoPreview();
 }
-function autoExamplesEditable(){return !autoState.busy&&autoOwnerCurrent(autoState.owner)&&(!autoCurrentReference()||autoState.replaceReference===autoCurrentReference()||!!autoState.referenceEdit&&autoState.referenceEdit.reference===autoCurrentReference()&&!!autoState.referenceEdit.image)}
+function autoExamplesEditable(){
+  const edit=autoState.referenceEdit;
+  return !autoState.busy&&autoOwnerCurrent(autoState.owner)&&(edit?!!edit.image&&referenceEditCurrent(edit):!autoCurrentReference()||autoState.replaceReference===autoCurrentReference());
+}
 function resetAutoExampleSelection(){autoState.selectedExample=-1;autoState.exampleMode='add';autoState.drag=null}
 function syncAutoExampleBounds(){
   const b=autoState.examples[autoState.selectedExample];if(!b)return;const r=autoDisplayBox(b,autoPreviewRotation());
@@ -1723,15 +2121,49 @@ function autoMovePinch(){
 }
 function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoCandidates,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
 function autoPreviewRotation(){return autoState.referenceEdit?0:(activeImage()?.adjustments.rotation||0)}
+function referenceEditCurrent(edit){
+  return autoOwnerCurrent(edit.owner)&&(edit.create?!P.categories.includes(edit.category):P.categories.includes(edit.category))
+    &&(edit.category.detectionReference||null)===edit.reference;
+}
+function draftCount(edit){
+  if(!edit?.pages)return autoState.examples.length;
+  return edit.pages.reduce((count,page,i)=>count+(i===edit.index?autoState.examples:page.boxes).length,0);
+}
+function showSourcePage(edit,index,selection=0){
+  if(edit.index!==undefined)edit.pages[edit.index].boxes=autoState.examples;
+  const page=edit.pages[index];
+  edit.index=index;edit.image=page.image;autoState.examples=page.boxes;
+  resetAutoExampleSelection();resetAutoView();
+  if(autoState.examples.length){
+    autoState.exampleMode='select';autoState.selectedExample=selection;syncAutoExampleBounds();
+  }
+  autoStatus('autoReady');renderAutoPreview();
+  if(edit.pages.length>1)$('#autoSources').children[index].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function startSourceEdit(edit,pages,index=0,selection=0){
+  edit.pages=pages.map(page=>({...page,boxes:page.source.examples.map(b=>({...b}))}));
+  const strip=$('#autoSources');
+  strip.replaceChildren();
+  if(pages.length>1)pages.forEach(({source},i)=>{
+    const b=document.createElement('button');b.type='button';b.className='ref-tile';
+    b.title=(i+1)+' · '+source.sourceName;b.setAttribute('aria-label',b.title);
+    const img=document.createElement('img');img.alt='';img.src=source.dataUrl;b.append(img);
+    b.onclick=()=>{if(autoExamplesEditable()&&edit===autoState.referenceEdit)showSourcePage(edit,i)};
+    strip.append(b);
+  });
+  autoState.busy=false;showSourcePage(edit,index,selection);
+  if(edit.manager)$('#autoDlg .dlg-body').scrollTop=0;
+  $('#autoCanvas').focus?.({preventScroll:true});
+}
 async function editAutoReference(){
   const reference=autoCurrentReference();if(autoState.busy||!reference||!autoOwnerCurrent(autoState.owner))return;
-  invalidateAutoDetection();const edit={reference,owner:autoState.owner,image:null};autoState.referenceEdit=edit;
-  autoState.examples=reference.examples.map(b=>({...b}));resetAutoExampleSelection();resetAutoView();autoState.exampleMode='select';autoState.selectedExample=0;autoState.busy=true;autoStatus('autoEditLoading','loading-runtime');
+  invalidateAutoDetection();const edit={reference,category:activeCategory(),owner:autoState.owner,image:null};autoState.referenceEdit=edit;
+  autoState.examples=[];resetAutoExampleSelection();resetAutoView();autoState.busy=true;autoStatus('autoEditLoading','loading-runtime');
   try{
-    const image=await loadImage(reference.dataUrl);
+    const pages=await loadReferenceSources(reference);
     if(autoState.referenceEdit!==edit)return;
-    if(!autoOwnerCurrent(edit.owner)||autoCurrentReference()!==reference||!$('#autoDlg').open){cancelAutoReferenceEdit();return}
-    edit.image=image;autoState.busy=false;syncAutoExampleBounds();autoStatus('autoReady');renderAutoPreview();$('#autoCanvas').focus?.({preventScroll:true});
+    if(!referenceEditCurrent(edit)||!$('#autoDlg').open){cancelAutoReferenceEdit();return}
+    startSourceEdit(edit,pages);
   }catch{if(autoState.referenceEdit===edit){cancelAutoReferenceEdit();autoStatus('autoInvalidImage','error')}}
 }
 function cancelAutoReferenceEdit(){
@@ -1743,40 +2175,84 @@ function referenceErrorKey(error){
 }
 function autoReferenceFailure(error){autoStatus(referenceErrorKey(error),'error')}
 function saveAutoReferenceEdit(){
-  const edit=autoState.referenceEdit;if(!edit?.image||autoState.busy||!autoOwnerCurrent(edit.owner)||autoCurrentReference()!==edit.reference||!autoState.examples.length)return false;
+  const edit=autoState.referenceEdit;
+  if(!edit?.image||autoState.busy||!referenceEditCurrent(edit)||!draftCount(edit))return false;
   try{
-    const examples=Object.freeze(autoState.examples.map(b=>Object.freeze({...b}))),ref=Object.freeze({...edit.reference,examples});
-    validateDetectionReference(ref);if(!autoPromptMask(examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
-    const cat=activeCategory();validateProject({...P,categories:P.categories.map(c=>c===cat?{...c,detectionReference:ref}:c)});
-    if(JSON.stringify(examples)===JSON.stringify(edit.reference.examples)){cancelAutoReferenceEdit();return true}
-    pushHistory();cat.detectionReference=ref;autoState.referenceEdit=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();touch();renderAll();Toast.show(t('autoEditSaved'),t('undo'),undo);return true;
+    edit.pages[edit.index].boxes=autoState.examples;
+    const pages=edit.pages.filter(page=>page.boxes.length).map(({source,image,boxes})=>({source:freezeSource(source,boxes),image}));
+    if(!edit.append&&edit.pages.every(page=>JSON.stringify(page.boxes)===JSON.stringify(page.source.examples))){
+      validateDetectionReference(edit.reference);
+      if(!autoPromptMask(edit.reference.examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
+      validateProject(P);
+      cancelAutoReferenceEdit();return true;
+    }
+    commitReference(edit.category,[...(edit.previous||[]),...pages],{create:edit.create,select:edit.append});
+    if(edit.manager)focusSavedExample(edit);
+    autoState.referenceEdit=null;autoState.examples=[];resetAutoExampleSelection();resetAutoView();invalidateAutoDetection();renderAll();
+    if(!edit.manager)Toast.show(t('autoEditSaved'),t('undo'),undo);
+    return true;
   }catch(error){autoReferenceFailure(error);return false}
 }
-// Build one visual prompt from tightly cropped objects while preserving their aspect ratios.
-function composeExampleSheet(canvas,source,boxes,image){
-  const entries=[...source.reference.examples.map(box=>({box,image:source.image})),...boxes.map(box=>({box,image}))];
+// A single source doubles as the model prompt. Older combined sheets are treated
+// as one source because their original photos cannot be recovered.
+function referenceSources(ref){return ref?.sources||(ref?[ref]:[])}
+async function loadReferenceSources(ref){
+  return Promise.all(referenceSources(ref).map(async source=>({source,image:await loadImage(source.dataUrl)})));
+}
+function snapshotPhoto(image,sourceName,boxes){
+  const m=autoLetterbox(image.naturalWidth,image.naturalHeight),canvas=document.createElement('canvas');
+  canvas.width=canvas.height=640;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,640,640);ctx.drawImage(image,m.padX,m.padY,m.w,m.h);
+  const frame={x:m.padX/640,y:m.padY/640,w:m.w/640,h:m.h/640};
+  const examples=boxes.map(b=>({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
+  return {source:{version:1,sourceName,dataUrl:canvas.toDataURL('image/png'),frame,examples},image:canvas};
+}
+function freezeSource(source,boxes){
+  return Object.freeze({...source,examples:Object.freeze(boxes.map(box=>Object.freeze({...box})))});
+}
+function buildReference(pages){
+  const sources=pages.map(({source})=>source);
+  if(sources.length===1)return sources[0];
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=640;
+  const entries=pages.flatMap(({source,image})=>source.examples.map(box=>({box,image})));
+  const examples=composeExampleSheet(canvas,entries);
+  return Object.freeze({version:1,sourceName:t('combinedExamples'),dataUrl:canvas.toDataURL('image/png'),
+    examples:Object.freeze(examples),sources:Object.freeze(sources)});
+}
+function commitReference(category,pages,{create=false,select=false}={}){
+  const ref=pages.length?buildReference(pages):null;
+  if(ref){
+    validateDetectionReference(ref);
+    if(!autoPromptMask(ref.examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
+  }
+  const next={...category};
+  if(ref)next.detectionReference=ref;else delete next.detectionReference;
+  const categories=create?[...P.categories,next]:P.categories.map(c=>c===category?next:c);
+  validateProject({...P,categories});
+  pushHistory();
+  if(create)P.categories.push(category);
+  if(ref)category.detectionReference=ref;else delete category.detectionReference;
+  if(select&&category.visible)activeCategoryId=category.id;
+  touch();
+}
+function savePhotoReference(boxes,appendSource=null){
+  const im=activeImage(),image=imageCache.get(im.id);if(!image)throw new Error('image');
+  const page=snapshotPhoto(image,im.name,boxes);page.source=freezeSource(page.source,page.source.examples);
+  commitReference(activeCategory(),[...(appendSource?.pages||[]),page]);
+}
+function composeExampleSheet(canvas,entries){
   if(entries.length>20)throw new Error('exampleLimit');
   const columns=Math.ceil(Math.sqrt(entries.length)),rows=Math.ceil(entries.length/columns);
   const cellW=canvas.width/columns,cellH=canvas.height/rows,ctx=canvas.getContext('2d');
   ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,canvas.width,canvas.height);
   return entries.map(({box,image},i)=>{
-    const sw=box.w*image.naturalWidth,sh=box.h*image.naturalHeight;
+    const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height,sw=box.w*iw,sh=box.h*ih;
     const scale=Math.min((cellW-8)/sw,(cellH-8)/sh),w=sw*scale,h=sh*scale;
     const x=(i%columns)*cellW+(cellW-w)/2,y=Math.floor(i/columns)*cellH+(cellH-h)/2;
-    ctx.drawImage(image,box.x*image.naturalWidth,box.y*image.naturalHeight,sw,sh,x,y,w,h);
+    ctx.drawImage(image,box.x*iw,box.y*ih,sw,sh,x,y,w,h);
     return Object.freeze({x:x/canvas.width,y:y/canvas.height,w:w/canvas.width,h:h/canvas.height});
   });
-}
-function savePhotoReference(boxes,appendSource=null){
-  const im=activeImage(),image=imageCache.get(im.id);if(!image)throw new Error('image');
-  const m=autoLetterbox(image.naturalWidth,image.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;
-  const x=c.getContext('2d');x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,640,640);x.drawImage(image,m.padX,m.padY,m.w,m.h);
-  // Immutable independent snapshot: history can safely share it, even after the source photo is removed.
-  const examples=appendSource?composeExampleSheet(c,appendSource,boxes,image):boxes.map(b=>Object.freeze({x:(b.x*m.width*m.scale+m.padX)/640,y:(b.y*m.height*m.scale+m.padY)/640,w:b.w*m.width*m.scale/640,h:b.h*m.height*m.scale/640}));
-  const ref=Object.freeze({version:1,sourceName:appendSource?t('combinedExamples'):im.name,dataUrl:c.toDataURL('image/png'),examples:Object.freeze(examples)});
-  validateDetectionReference(ref);if(!autoPromptMask(examples,autoLetterbox(640,640)).some(v=>v))throw new Error('small');
-  const cat=activeCategory();validateProject({...P,categories:P.categories.map(c=>c===cat?{...c,detectionReference:ref}:c)});
-  pushHistory();cat.detectionReference=ref;touch();
 }
 function pinAutoExamples(){
   if(autoState.busy||!autoOwnerCurrent(autoState.owner)||(autoCurrentReference()&&autoState.replaceReference!==autoCurrentReference())||!autoState.examples.length)return false;
@@ -1799,7 +2275,9 @@ async function replaceAutoExamples(){
 async function saveAutoExamples(detect=false){
   const owner=autoState.owner;
   if(!$('#autoDlg').open||!autoOwnerCurrent(owner))return false;
+  const managed=autoState.referenceEdit?.manager;
   const saved=autoState.referenceEdit?saveAutoReferenceEdit():pinAutoExamples();
+  if(managed&&saved){$('#autoDlg').close();return true}
   if(!saved||autoState.owner!==owner||!autoOwnerCurrent(owner)||!autoCurrentReference())return false;
   $('#autoDlg').close();
   if(detect)await startQuickDetection(false);
@@ -1807,11 +2285,15 @@ async function saveAutoExamples(detect=false){
 }
 $('#autoSave').onclick=()=>saveAutoExamples(false);$('#autoSaveDetect').onclick=()=>saveAutoExamples(true);
 $('#autoReplaceExamples').onclick=replaceAutoExamples;
+$('#autoResetSource').onclick=()=>{
+  const edit=autoState.referenceEdit;if(!edit?.manager||!autoExamplesEditable())return;
+  autoState.examples=edit.pages[edit.index].source.examples.map(b=>({...b}));showSourcePage(edit,edit.index);
+};
 $('#autoCloseEditor').onclick=()=>$('#autoDlg').close();
 $('#autoOpen').onclick=openAutoDetection;
 $('#photoAppendExample').onclick=()=>openAutoDetection([],true);
 $('#photoRetryExample').onclick=()=>openAutoDetection();
-$('#autoDlg').addEventListener('close',()=>{autoStopJob();autoResetResults();autoState.appendSource=null;autoState.owner=null;autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView()});
+$('#autoDlg').addEventListener('close',()=>{$('#autoSources').replaceChildren();autoStopJob();autoResetResults();autoState.appendSource=null;autoState.owner=null;autoState.examples=[];autoState.drag=null;autoState.referenceEdit=null;autoState.replaceReference=null;resetAutoExampleSelection();resetAutoView()});
 $('#autoDlg').addEventListener('cancel',()=>autoStopJob());
 $('#autoDlg').addEventListener('keydown',e=>e.stopPropagation());
 $('#autoAddMode').onclick=()=>setAutoExampleMode('add');$('#autoSelectMode').onclick=()=>setAutoExampleMode('select');
@@ -1866,11 +2348,16 @@ autoCanvas.addEventListener('keydown',e=>{
   else if(e.key==='-'){e.preventDefault();autoZoomView(1/1.5)}
   else if(e.key==='0'){e.preventDefault();$('#autoFit').onclick()}
   else if(autoState.viewMode==='pan'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!autoState.busy&&autoOwnerCurrent(autoState.owner)){e.preventDefault();const v=autoState.view;autoSetView(v.zoom,v.panX+(e.key==='ArrowLeft'?.1:e.key==='ArrowRight'?-.1:0),v.panY+(e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0));renderAutoPreview()}
+  else if(autoState.viewMode!=='pan'&&autoState.exampleMode==='select'&&autoState.examples[autoState.selectedExample]&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    e.preventDefault();
+    const i=autoState.selectedExample,delta={u:.01*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),v:.01*((e.key==='ArrowDown')-(e.key==='ArrowUp'))};
+    commitAutoExample(i,autoTransformExample(autoState.examples[i],{u:0,v:0},delta,e.shiftKey?'se':null,autoPreviewRotation()));
+  }
   else if(autoState.viewMode!=='pan'&&autoState.exampleMode==='select'&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();deleteAutoExample()}
 });
 addEventListener('resize',()=>{autoClearPointers();renderAutoPreview()});
 addEventListener('pagehide',()=>{
-  const interrupted=autoState.busy;autoClearPointers();if(autoState.referenceEdit)cancelAutoReferenceEdit();autoStopJob();
+  const interrupted=autoState.busy;autoClearPointers();if(autoState.referenceEdit?.manager)$('#autoDlg').close();if(autoState.referenceEdit)cancelAutoReferenceEdit();autoStopJob();
   // A cached page resumes with its DOM intact; do not leave terminated work looking busy.
   if(interrupted)autoStatus('autoCancelled');
 });
@@ -2255,6 +2742,7 @@ function renderQuickDetection(){
   $('#quickFiltered').textContent=t('quickFiltered',{count:matches.length});$('#quickFiltered').disabled=busy||loading||!matches.length||!ref;
   $('#quickMode').disabled=$('#autoThreshold').disabled=$('#photoPosition').disabled=$('#mobileReviewToggle').disabled=$('#mobReturnPhoto').disabled=busy||loading;
   $('#quickCurrent').disabled=busy||loading||!activeImage();$('#quickAll').disabled=busy||loading||!P?.images.length||!ref;
+  $('#showReferences').disabled=$('#manageReferences').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
   $('#autoOpen').hidden=!ref;$('#autoOpen').disabled=busy||loading||!activeImage();$('#autoOpen').textContent=t(ref?'quickEditExamples':'quickAddExamples');
   const reason=busy?t('quickBusyHint'):loading?t('quickWaitingPhotos'):!P?.images.length?t('quickNeedPhoto'):!ref?t('quickNeedReference',{type:category?.name||''}):'';
   const currentReason=busy||loading||!activeImage()?reason:'';

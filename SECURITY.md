@@ -60,6 +60,12 @@ Before adding or upgrading a package:
 
 Camera lifecycle: closing the dialog, superseding a start, or leaving the page invalidates pending acquisitions. Acquired tracks are stopped on cancellation or playback failure.
 
+## Example photos
+
+The example picker applies the same local file normalization and input size limit as counting photos. The project stores a 640 × 640 PNG snapshot of each source and its filename. Areas outside selected boxes remain visible in the snapshot. Removing a target photo does not remove saved references. Treat drafts and exported work HTML as containing these photos. CSV and numbered JPEG exports do not include example-only photos.
+
+Each saved PNG must pass the embedded raster signature, PNG header dimension and 2 MiB checks. Optional per-source records are flat, use finite in-bounds boxes and must account for all 1–20 prompt boxes. These records count toward the existing project metadata limit.
+
 ## Viewer import and CSV boundaries
 
 - Directly selected image files have a separate normalization step: recognized raster payloads retain their original bytes, while a browser-decodable unsupported format such as SVG is painted into a PNG before project insertion. Conversion is local and bounded to 20 megapixels and 16,384 pixels per axis; invalid dimensions, failed canvas encoding, oversized output or a failed project validation leave that image unadded. Filename/source-format/source-size metadata is preserved. This does not permit raw SVG in saved projects or migrate legacy SVG drafts/viewer files.

@@ -308,7 +308,7 @@ function detectionUI(useDefault=false){
       setAttribute:(name,value)=>attrs.set(name,String(value)),getAttribute:name=>attrs.get(name)??null,
       classList:{add:(...names)=>names.forEach(name=>classes.add(name)),remove:(...names)=>names.forEach(name=>classes.delete(name)),contains:name=>classes.has(name),toggle(name,force){const on=force??!classes.has(name);on?classes.add(name):classes.delete(name);return on}},
       replaceChildren(...children){this.children=children},append(...children){this.children.push(...children)},
-      focus(){c.document.activeElement=this},
+      focus(){c.document.activeElement=this},scrollIntoView(){},
       showModal(){this.open=true},close(){this.open=false;listeners.get('close')?.()},
       addEventListener:(name,handler)=>listeners.set(name,handler),querySelector:()=>null,
       getBoundingClientRect:()=>({left:30,top:50,width:240,height:180}),
@@ -816,13 +816,68 @@ test('appending examples crops both source photos and maps each box back to its 
   const {c}=validatedReferenceEditor(),oldImage={naturalWidth:640,naturalHeight:640},newImage={naturalWidth:800,naturalHeight:400};
   const calls=[],ctx={fillRect(){},drawImage(...args){calls.push(args)}};
   const canvas={width:640,height:640,getContext:()=>ctx};
-  const reference={examples:[box(.25,.25,.25,.5)]};
-  const result=c.composeExampleSheet(canvas,{reference,image:oldImage},[box(.5,0,.25,.25)],newImage);
+  const entries=[{box:box(.25,.25,.25,.5),image:oldImage},{box:box(.5,0,.25,.25),image:newImage}];
+  const result=c.composeExampleSheet(canvas,entries);
   assert.deepEqual(calls.map(args=>args.slice(0,5)),[[oldImage,160,160,160,320],[newImage,400,0,200,100]]);
   for(const [i,b] of result.entries()){
     assert.deepEqual([b.x,b.y,b.w,b.h].map(v=>v*640),calls[i].slice(5));
     assert.ok(b.x>=i/2 && b.x+b.w<=(i+1)/2 && c.autoValidRect(b));
   }
-  assert.equal(reference.examples.length,1);
-  assert.throws(()=>c.composeExampleSheet(canvas,{reference,image:oldImage},Array(20).fill(box(0,0,1,1)),newImage),/exampleLimit/);
+  assert.equal(entries.length,2);
+  assert.throws(()=>c.composeExampleSheet(canvas,Array(21).fill(entries[0])),/exampleLimit/);
+});
+
+test('append preserves each source, edits the selected photo and flattens back to a single source',async()=>{
+  const {c,im,element}=validatedReferenceEditor(1200,800);
+  c.savePhotoReference([box(.1,.2,.15,.3)]);
+  const first=c.autoCurrentReference(),original=plain(first);
+  im.name='second.png';
+  c.savePhotoReference([box(.25,.25,.25,.25)],{reference:first,pages:await c.loadReferenceSources(first)});
+  const combined=c.autoCurrentReference();
+  assert.equal(combined.sources.length,2);
+  assert.equal(combined.examples.length,2);
+  assert.equal(combined.sources[0],first);
+  assert.equal(combined.sources[1].sourceName,'second.png');
+  assert.equal(c.historyCount,2);
+  const before=plain(combined),changed=box(.2,.3,.4,.2);
+  await c.editAutoReference();
+  const strip=element('#autoSources');
+  strip.children[1].onclick();c.commitAutoExample(0,changed);
+  strip.children[0].onclick();nearBox(exampleState(c)[0],first.examples[0]);
+  strip.children[1].onclick();nearBox(exampleState(c)[0],changed);
+  assert.equal(c.saveAutoReferenceEdit(),true);
+  assert.deepEqual(plain(combined),before);
+  assert.deepEqual(plain(first),original);
+  const updated=c.autoCurrentReference();
+  assert.deepEqual(plain(updated.sources[0]),original);
+  nearBox(updated.sources[1].examples[0],changed);
+  await c.editAutoReference();strip.children[1].onclick();c.deleteAutoExample();
+  assert.equal(c.saveAutoReferenceEdit(),true);
+  assert.deepEqual(plain(c.autoCurrentReference()),original);
+  assert.equal(c.historyCount,4);
+});
+test('the 20-box cap covers all sources, even after changing the edited photo',async()=>{
+  const {c,element}=validatedReferenceEditor();
+  const b=box(.1,.1,.2,.2);
+  c.savePhotoReference(Array(19).fill(b));
+  const first=c.autoCurrentReference();
+  c.savePhotoReference([b],{reference:first,pages:await c.loadReferenceSources(first)});
+  await c.editAutoReference();element('#autoSources').children[1].onclick();
+  c.addAutoExample(b);
+  assert.equal(exampleState(c).length,1);
+  assert.equal(vm.runInContext('autoState.message',c),'exampleLimit');
+  assert.equal(c.saveAutoReferenceEdit(),true);
+  assert.equal(c.historyCount,2);
+});
+test('a rejected multi-photo save never creates a type or replaces a previous reference',async()=>{
+  const {c,im}=validatedReferenceEditor();
+  c.savePhotoReference([box(.1,.1,.2,.2)]);
+  const cat=c.P.categories[0],saved=cat.detectionReference,before=plain(im);
+  const pages=await c.loadReferenceSources(saved);
+  c.validateProject=()=>{throw new Error('invalidProject')};
+  assert.throws(()=>c.commitReference({id:'new',name:'New'},[...pages,...pages],{create:true,select:true}),/invalidProject/);
+  assert.equal(c.P.categories.length,1);assert.equal(c.activeCategoryId,'a');
+  assert.throws(()=>c.commitReference(cat,[]),/invalidProject/);
+  assert.equal(cat.detectionReference,saved);assert.equal(c.historyCount,1);
+  assert.deepEqual(plain(im),before);
 });
