@@ -141,8 +141,18 @@ On short landscape phone screens, counting controls scroll independently to the 
 
 - Open from a detection result or the Detection panel for the active type, including a type without saved examples. Keep the workflow local to this photo. Show existing marks, the saved detection area and the count for this type.
 - Support one to three temporary examples with drag, tap or keyboard. Allow removal and clearing. Reject invalid boxes, centers outside the saved region and duplicates of existing marks or other examples. Keep the photo and actions accessible on narrow screens.
-- Detect using only these temporary examples and the current accuracy mode. Review new matches as static boxes and thumbnails. Allow exclusion, restoration and immediate sensitivity filtering starting at 50. Editing the examples invalidates old scores. Cancelling or changing the source must leave the work unchanged.
+- Use these temporary examples for the positive scan. Apply the current accuracy mode and any saved exclusions for the type. Review new matches as static boxes and thumbnails. Allow exclusion, restoration and immediate sensitivity filtering starting at 50. Editing the examples invalidates old scores. Cancelling or changing the source must leave the work unchanged.
 - Add counts each marked example once as a manual rectangle plus the selected new matches. Allow the examples alone when there are no new matches. Preserve every existing mark even in Replace mode. Keep the type’s saved examples and sensitivity unchanged and support one-step Undo/Redo for the entire addition.
+
+### Correct results and reuse examples by type
+
+- Open from the result, the Detection panel or the reviewed missed-item draft. Carry over the draft and its selected suggestions. Keep the original Add action temporary.
+- Permit up to three new manual boxes and three exclusions per correction. Accept only current-type, in-region, unedited, unflagged automatic rectangles or pending suggestions. Apply the missed-item geometry, keyboard, gesture, duplicate and cancellation rules. Preserve all other markers.
+- Allow independent reuse of additions and exclusions, both selected initially. With neither selected, allow a local correction without comparison or settings changes. Require a positive example to register exclusions. Cap each set at 20 examples per type, including previous ones.
+- Before saving examples, compare the existing and proposed prompts with the built-in model on the next photo in project order, falling back to the same photo. Use its area and the same sensitivity and accuracy in both runs. Compare candidate matches independently of existing marks. Show static Before, After and Changes views with counts and crops. Warn when exclusions remove every positive candidate.
+- Allow Low, Medium and High strength. Reuse inference results when toggling examples, strength and view. Apply saved exclusions to this type in single, list, all-photo, sensitivity and missed-item detection. Expose saved exclusion examples, strength and Clear all in Detection.
+- Save the corrected source photo and checked example sets in one undoable edit. Never write comparison results to other photos. Leave data untouched on cancel, failure, invalid data or stale work. Preserve settings in drafts and work HTML. Support older projects without exclusions.
+- Test both release variants with real offline inference, mobile touch, keyboard input, interrupted comparison, subsequent scans, undo/redo and work export. Reject malformed imported strength values and example records.
 
 ### Scoped detection (introduced in 1.1.0-dev.14)
 

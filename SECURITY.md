@@ -64,6 +64,8 @@ Camera lifecycle: closing the dialog, superseding a start, or leaving the page i
 
 The example picker applies the same local file normalization and input size limit as counting photos. The project stores a 640 × 640 PNG snapshot of each source and its filename. Areas outside selected boxes remain visible in the snapshot. Removing a target photo does not remove saved references. Treat drafts and exported work HTML as containing these photos. CSV and numbered JPEG exports do not include example-only photos.
 
+Positive and exclusion examples saved from corrections follow the same rules. Each type can hold 20 of each. Imported exclusions require a validated example reference and integer strength from 0 to 2. Clearing exclusions removes those snapshots from the active type. Prior downloads and undo history can still contain them.
+
 Each saved PNG must pass the embedded raster signature, PNG header dimension and 2 MiB checks. Optional per-source records are flat, use finite in-bounds boxes and must account for all 1–20 prompt boxes. These records count toward the existing project metadata limit.
 
 ## Viewer import and CSV boundaries

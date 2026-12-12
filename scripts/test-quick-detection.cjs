@@ -442,3 +442,99 @@ test('manual additions work with no matches, while editing, malformed output and
     assert.ok(im.markers.every(m=>!m.autoReplaceable));
   }
 });
+
+test('exclusions require overlap and sufficient evidence for the selected strength',()=>{
+  const {c}=setup(),p=[box(),box(.5)];
+  const n=score=>[{...box(.11),score}];
+  assert.deepEqual(plain(c.filterExclusionMatches(p,n(.9),0)),p);
+  assert.deepEqual(plain(c.filterExclusionMatches(p,n(.9),1)),[p[1]]);
+  assert.deepEqual(plain(c.filterExclusionMatches(p,n(.4),1)),p);
+  assert.deepEqual(plain(c.filterExclusionMatches(p,n(.4),2)),[p[1]]);
+  assert.deepEqual(plain(c.filterExclusionMatches(p,[box(.2)],2)),p);
+  assert.equal(c.filterExclusionMatches([{...box(),score:.01}],n(.02),1).length,1);
+  assert.throws(()=>c.filterExclusionMatches(p,n(.9),-1),/autoInvalidOutput/);
+});
+test('comparison pairs each area once even if the totals agree',()=>{
+  const {c}=setup(),before=[box(),box(.6)],after=[box(.11),box(.12)];
+  const delta=c.feedbackDifference(before,after);
+  assert.deepEqual(plain(delta.same),[after[0]]);
+  assert.deepEqual(plain(delta.added),[after[1]]);
+  assert.deepEqual(plain(delta.removed),[before[1]]);
+});
+test('both prompts share one worker and keep separate embeddings across photos with different regions',async()=>{
+  const {c,run,images,workers}=runner();
+  run.exclusion=run.category.detectionExclusion={strength:1,reference:{dataUrl:'neg',examples:[box()]}};
+  images[1].detectionRegion={x:0,y:0,w:.7,h:.5};
+  for(const i of [0,1]){
+    const pending=c.quickInferImage(run,images[i]);
+    await new Promise(resolve=>setImmediate(resolve));
+    const worker=workers[0],small={...box(.5),h:i ? .002 : .2};
+    assert.equal(worker.data.promptId,0);assert.equal(worker.data.threshold,.05);
+    assert.equal(worker.data.referenceBitmap?.image.src,i?undefined:'ref');
+    reply(worker,{phase:'result',candidates:[box(),small],truncated:2});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(worker.data.promptId,1);assert.equal(worker.data.threshold,.01);
+    assert.equal(worker.data.referenceBitmap?.image.src,i?undefined:'neg');
+    reply(worker,{phase:'result',candidates:[box()],truncated:1});
+    const result=await pending;
+    assert.deepEqual(plain(result.candidates),[small]);assert.equal(result.truncated,3);
+  }
+  run.cancelInference();assert.equal(workers.length,1);assert.equal(workers[0].terminated,1);
+});
+test('an interrupted or malformed exclusion scan cannot replace counted objects',async()=>{
+  for(const cancel of [true,false]){
+    const {c,run,images,workers}=runner('replace');
+    run.exclusion=run.category.detectionExclusion={strength:1,reference:{dataUrl:'neg',examples:[box()]}};
+    images[0].markers=[autoMarker('prior')];const before=plain(images);
+    const done=c.quickProcessImages(run);
+    await new Promise(resolve=>setImmediate(resolve));
+    reply(workers[0],{phase:'result',candidates:[box()]});
+    await new Promise(resolve=>setImmediate(resolve));
+    if(cancel)c.finishQuickDetection(run,'cancelled');
+    else reply(workers[0],{phase:'result',candidates:[{...box(),score:NaN}]});
+    await done;
+    assert.deepEqual(plain(images),before);assert.equal(c.history.length,0);
+    assert.equal(run.phase,cancel?'cancelled':'error');
+  }
+});
+function correction(){
+  const {c,run,images,category}=setup(),im=images[0];
+  im.markers=[autoMarker('false'),autoMarker('keep',.35)];
+  missedPreview(run,im,[box(.55)]);
+  const feedback=run.preview.feedback={extra:[],rejected:new Set([im.markers[0]]),
+    target:{image:images[1],region:images[1].detectionRegion,rotation:0}};
+  run.exclusion=undefined;
+  c.validateProject=()=>{};
+  return {c,run,images,category,im,feedback};
+}
+test('a single undo restores the type, corrected marks and completed status without touching the comparison photo',()=>{
+  const {c,run,images,category,im,feedback}=correction(),before=plain(c.P);
+  feedback.extra=[box(.78)];feedback.fromRecheck=true;
+  const good={examples:[box(),box(.55)]},bad={strength:2,reference:{examples:[box()]}};
+  c.commitFeedback(run,good,bad);
+  assert.equal(c.history.length,1);assert.equal(im.completed,false);assert.equal(im.detectionChecks.length,1);
+  assert.equal(im.markers.length,3);assert.equal(im.markers[0].id,'keep');
+  assert.equal(im.markers[1].autoReplaceable,undefined);assert.equal(im.markers[2].autoReplaceable,true);
+  assert.deepEqual(plain(images[1]),before.images[1]);
+  assert.equal(category.detectionReference,good);assert.equal(category.detectionExclusion,bad);
+  const after=plain(im);
+  c.undo();assert.deepEqual(plain(images),before.images);assert.deepEqual(plain(c.P.categories),before.categories);
+  c.redo();assert.deepEqual(plain(im),after);assert.deepEqual(plain(c.P.categories[0].detectionExclusion),bad);
+});
+test('only eligible unedited detections can be excluded, and failed validation has no side effects',()=>{
+  for(const fault of ['manual','flagged','other','point','area','tooMany','stale','setting','size']){
+    const {c,run,images,im,feedback,category}=correction(),m=im.markers[0];
+    if(fault==='manual')delete m.autoReplaceable;
+    if(fault==='flagged')m.needsReview=true;
+    if(fault==='other')m.categoryId='b';
+    if(fault==='point')m.shape='point';
+    if(fault==='area')run.preview.region=im.detectionRegion={x:.3,y:0,w:.7,h:.7};
+    if(fault==='tooMany')for(const i of [1,2,3]){const b=autoMarker('extra'+i);im.markers.push(b);feedback.rejected.add(b)}
+    if(fault==='stale')images[1].adjustments.rotation=90;
+    if(fault==='setting')category.detectionExclusion={strength:1,reference:{}};
+    if(fault==='size')c.validateProject=()=>{throw new Error('invalidProject')};
+    const before=plain(c.P);
+    assert.throws(()=>c.commitFeedback(run,{examples:[box()]}),/autoInvalidOutput|autoCancelled|invalidProject/,fault);
+    assert.deepEqual(plain(c.P),before);assert.equal(c.history.length,0);
+  }
+});

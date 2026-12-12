@@ -122,3 +122,25 @@ test('per-type preview sensitivity survives drafts and saved work, retaining zer
     p.categories[0].detectionSensitivity=level;assert.throws(()=>c.normalizeProject(p));
   }
 });
+
+test('per-type exclusions survive draft and viewer import, old projects have no default exclusions',()=>{
+  const c=setup(),p=project();
+  assert.equal(c.normalizeProject(p).categories[0].detectionExclusion,undefined);
+  p.categories[0].detectionReference=fixedReference();
+  p.categories[0].detectionExclusion={reference:fixedReference(),strength:2};
+  const draft=c.normalizeProject(p),html=c.viewerHtml(draft);
+  const json=JSON.parse(html.match(/<script id="imageCounterProject" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  for(const saved of [draft,c.normalizeProject(json,{viewer:true})]){
+    assert.deepEqual(JSON.parse(JSON.stringify(saved.categories[0].detectionExclusion)),p.categories[0].detectionExclusion);
+  }
+});
+test('reject invalid strengths, missing references and malformed exclusion snapshots',()=>{
+  const c=setup(),p=project(),reference=fixedReference();
+  for(const e of [null,{},...[-1,3,1.5,'2',null].map(strength=>({strength,reference})),
+    {strength:1},{strength:0,reference:{...reference,examples:[]}},
+    {strength:1,reference:{...reference,dataUrl:'https://example.com/a.png'}},
+    {strength:2,reference:{...reference,sources:[reference,reference]}}]){
+    p.categories[0].detectionExclusion=e;
+    assert.throws(()=>c.normalizeProject(p,{viewer:true}));
+  }
+});

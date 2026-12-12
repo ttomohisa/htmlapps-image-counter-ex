@@ -586,6 +586,26 @@ def missed_items(browser, path, label):
         expect(el("#summaryTotal")).to_have_text("0")
         expect(el("#missOpen")).to_be_focused()
 
+        # Hand off the reviewed suggestions and prompt together. A local
+        # correction must keep a rejected suggestion out of the count.
+        el("#missOpen").click()
+        page.mouse.move(*point(.14, .08))
+        page.mouse.down()
+        page.mouse.move(*point(.28, .30), steps=5)
+        page.mouse.up()
+        el("#pvAdd").click()
+        expect(el("#pvAdd")).to_have_text("＋ Add 9", timeout=180000)
+        el("#fbFromMiss").click()
+        expect(el("#fbPlus button")).to_have_count(1)
+        expect(el("#pvChoices .fb-mark")).to_have_count(8)
+        el("#pvChoices .fb-mark").first.tap()
+        el("#fbSavePlus").uncheck()
+        el("#fbSaveMinus").uncheck()
+        el("#pvAdd").click()
+        expect(el("#summaryTotal")).to_have_text("8")
+        el("#photoDetectionUndo").click()
+        expect(el("#summaryTotal")).to_have_text("0")
+
         # The usual quick count misses the lower left nut. A single tap on it
         # should add only the manual box, leaving every saved example intact.
         el("#workspaceDetect").click()
@@ -624,6 +644,107 @@ def missed_items(browser, path, label):
         print(f"[{label}] missed items, 1 + 8, cancel, touch 8 to 9, saved examples and Undo/Redo", flush=True)
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-recheck-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
+def detection_feedback(browser, path, label):
+    """Compare real inference on the next photo, with both kinds of corrections."""
+    context, page, errors, requests = session(browser, path, label, mobile=True)
+    el = page.locator
+
+    def propose():
+        el("#fbPhoto").tap()
+        expect(el("#pvChoices .fb-mark")).to_have_count(8)
+        r = el("#pvStage").bounding_box()
+        page.touchscreen.tap(r["x"] + .207*r["width"], r["y"] + .796*r["height"])
+        expect(el("#fbPlus button")).to_have_count(1)
+        el("#pvChoices .fb-mark").first.press("Space")
+        expect(el("#fbMinus button")).to_have_count(1)
+        expect(el("#pvAdd")).to_have_text("Compare on next photo")
+
+    try:
+        photo = (ROOT / "assets" / "practice-nuts.jpg").read_bytes()
+        el("#filesInput").set_input_files([
+            {"name": name, "mimeType": "image/jpeg", "buffer": photo}
+            for name in ("a.jpg", "b.jpg")
+        ])
+        el("#workspaceDetect").click()
+        page.mouse.move(*sample_photo_point(page, .728, .346))
+        page.mouse.down()
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
+        page.mouse.up()
+        el("#workspaceDetect").click()
+        expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        before = export_project(page, OUT / (label + "-before-feedback.html"))
+        assert len(before["images"][0]["markers"]) == 8
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        propose()
+        el("#pvAdd").tap()
+        expect(el("#pvName")).to_have_text("b.jpg")
+        el("#pvCancel").tap()
+        expect(el("#pvName")).to_have_text("a.jpg")
+        expect(el("#fbMinus button")).to_have_count(1)
+        el("#fbSaveMinus").uncheck()
+        el("#fbSavePlus").uncheck()
+        expect(el("#pvAdd")).to_have_text("Correct this photo only")
+        page.keyboard.press("Escape")
+        expect(el("#summaryTotal")).to_have_text("8")
+        propose()
+        el("#pvAdd").tap()
+        expect(el("#fbViews")).to_be_visible(timeout=180000)
+        expect(el("[data-view=before]")).to_have_text("Before 8")
+        el("[data-view=before]").tap()
+        expect(el("#pvChoices .pv-box")).to_have_count(8)
+        el("#fbSaveMinus").uncheck()
+        expect(el("[data-view=after]")).to_have_text("After 9")
+        el("[data-view=after]").tap()
+        expect(el("#pvChoices .pv-box")).to_have_count(9)
+        el("#fbSaveMinus").check()
+        el("[data-strength='2']").tap()
+        # Here the deliberately rejected item is also a real nut. Confirm
+        # that the comparison warns about losing ALL of the valid matches.
+        expect(el("[data-view=after]")).to_have_text("After 0")
+        expect(el("#pvStatus")).to_contain_text("All matches")
+        expect(el("#pvChoices .pv-skip")).to_have_count(8)
+        page.set_viewport_size({"width": 320, "height": 640})
+        no_horizontal_overflow(page)
+        el("#pvAdd").tap()
+        expect(el("#sensitivityDlg")).to_be_hidden()
+        page.set_viewport_size({"width": 1280, "height": 900})
+        saved = export_project(page, OUT / (label + "-feedback.html"))
+        cat = saved["categories"][0]
+        assert len(cat["detectionReference"]["examples"]) == 2
+        assert len(cat["detectionExclusion"]["reference"]["examples"]) == 1
+        assert cat["detectionExclusion"]["strength"] == 2
+        marks = saved["images"][0]["markers"]
+        assert marks[:-1] == before["images"][0]["markers"][1:]
+        assert not marks[-1].get("autoReplaceable")
+        assert saved["images"][1] == before["images"][1]
+
+        el("#photoDetectionUndo").click()
+        restored = export_project(page, OUT / (label + "-feedback-undo.html"))
+        assert restored["images"] == before["images"]
+        assert restored["categories"] == before["categories"]
+        el("#redoBtn").click()
+        el("#photoPosition").click()
+        el("#inspectorTabDetection").click()
+        expect(el("#fbSavedStrength")).to_have_value("2")
+        el("#workspacePreview").click()
+        expect(el("#pvFound")).to_have_text("0", timeout=180000)
+        page.keyboard.press("Escape")
+        el("#fbSavedStrength").select_option("0")
+        el("#fbReset").click()
+        expect(el("#fbSaved")).to_be_hidden()
+        el("#undoBtn").click()
+        expect(el("#fbSavedStrength")).to_have_value("0")
+        verify_browser(page, errors, requests)
+        print(f"[{label}] corrections, comparison, exclusions, saved work and undo/redo", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-feedback-failure.png")))
         print(errors, requests)
         raise
     finally:
@@ -733,6 +854,7 @@ if __name__ == "__main__":
                 label = path.stem
                 sensitivity_preview(browser, path, label)
                 missed_items(browser, path, label)
+                detection_feedback(browser, path, label)
                 detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)
