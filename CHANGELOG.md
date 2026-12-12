@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Find missed items using up to three temporary examples on the current photo. Review new matches, exclude individual thumbnails and add the selected items in one undoable step. Saved examples, sensitivity and existing marks stay intact.
 - Preview detections on the current photo, adjust sensitivity without rerunning the model and exclude individual boxes before adding. Remember the chosen sensitivity per type. Detection updates use static outlines and counts.
 
 - Keep original positions for examples from the same snapshot and preserve surrounding detail when combining photos.

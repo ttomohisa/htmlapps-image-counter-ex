@@ -117,6 +117,12 @@ After saving examples, choose **Sensitivity** below the photo or **Detection →
 2. Tap a green box to exclude it or tap again to restore it. White dashed outlines show existing markers. Zoom and pan to check small details or hide the boxes to see the photo.
 3. **Add** commits the displayed additions for the selected type. Preview keeps existing markers even when the separate quick rerun mode is set to Replace. The saved sensitivity travels with this type in your work and applies to future quick counts. **Cancel** discards adjustments. **Undo** reverses an addition.
 
+If the count missed anything, choose **Add missed items** in the result or **Detection → Find missed items**.
+
+1. Draw a box around each missed item of the current type, or tap its center. Select up to three. Tap a yellow box to remove it.
+2. Choose **Detect with examples**. Green boxes show new matches. Adjust sensitivity and tap any unwanted match on the photo or in the thumbnail strip to exclude it.
+3. **Add** counts the yellow boxes and the remaining matches together. You can add just the items you marked if there are no new matches. Saved examples and sensitivity stay unchanged. One Undo removes the entire addition.
+
 For small objects, try these options in **Detection**. Both use the original pixels before display corrections.
 
 - To zoom in on part of a photo, open **Detection settings → Detection area**, outline the area and save. Leave some space around objects near the edges.

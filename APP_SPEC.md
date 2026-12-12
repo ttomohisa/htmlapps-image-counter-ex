@@ -137,6 +137,13 @@ On short landscape phone screens, counting controls scroll independently to the 
 - Add applies only the selected type's eligible boxes and saves its integer `detectionSensitivity` for subsequent direct runs in the same work. Preserve existing markers even in quick Replace mode. Treat the update as one undoable action. Disable Add at zero. Dismissal or an outdated source discards pending changes.
 - Preserve this optional 0–100 setting in drafts and saved work HTML. Reject malformed levels. Keep candidates, exclusions, embeddings and High accuracy transient.
 
+### Find missed items on the current photo
+
+- Open from a detection result or the Detection panel for the active type, including a type without saved examples. Keep the workflow local to this photo. Show existing marks, the saved detection area and the count for this type.
+- Support one to three temporary examples with drag, tap or keyboard. Allow removal and clearing. Reject invalid boxes, centers outside the saved region and duplicates of existing marks or other examples. Keep the photo and actions accessible on narrow screens.
+- Detect using only these temporary examples and the current accuracy mode. Review new matches as static boxes and thumbnails. Allow exclusion, restoration and immediate sensitivity filtering starting at 50. Editing the examples invalidates old scores. Cancelling or changing the source must leave the work unchanged.
+- Add counts each marked example once as a manual rectangle plus the selected new matches. Allow the examples alone when there are no new matches. Preserve every existing mark even in Replace mode. Keep the type’s saved examples and sensitivity unchanged and support one-step Undo/Redo for the entire addition.
+
 ### Scoped detection (introduced in 1.1.0-dev.14)
 
 - **Detect list (N)** beside the photo filter captures the ordered `matchingPhotos()` snapshot at start. Status changes during detection must not shrink or extend that run. Disable it without matching photos or a pinned reference, and during processing/import. **Detect all photos** still covers every project photo. Both retain the same Worker, Stop, review semantics and single run-level Undo transaction as Detect this photo.
