@@ -548,6 +548,88 @@ def sensitivity_preview(browser, path, label):
         context.close()
 
 
+def missed_items(browser, path, label):
+    """Real photo prompts, touch selection, review and additive commit on both builds."""
+    context, page, errors, requests = session(browser, path, label, mobile=True)
+    el = page.locator
+
+    def point(u, v):
+        frame = el("#pvStage").bounding_box()
+        return frame["x"] + u*frame["width"], frame["y"] + v*frame["height"]
+
+    try:
+        el("#sampleBtn").click()
+        el("#inspectorTabDetection").click()
+        el("#missOpen").click()
+        expect(el("#pvAdd")).to_be_disabled()
+        el("#pvViewport").press("ArrowRight")
+        el("#pvViewport").press("Enter")
+        expect(el("#missPicked")).to_have_text("1 / 3")
+        el("#missClear").click()
+        page.mouse.move(*point(.14, .08))
+        page.mouse.down()
+        page.mouse.move(*point(.28, .30), steps=5)
+        page.mouse.up()
+        expect(el("#missPicked")).to_have_text("1 / 3")
+        el("#pvAdd").click()
+        expect(el("#pvAdd")).to_have_text("＋ Add 9", timeout=180000)
+        expect(el("#missCandidates button:visible")).to_have_count(8)
+        el("#missCandidates button:visible").first.tap()
+        expect(el("#pvAdd")).to_have_text("＋ Add 8")
+        el("#pvRange").fill("75")
+        expect(el("#pvExcluded")).to_have_text("1")
+        el("#pvRestore").click()
+        expect(el("#pvExcluded")).to_have_text("0")
+        el("#pvCancel").click()
+        expect(el("#missPicked")).to_have_text("1 / 3")
+        page.keyboard.press("Escape")
+        expect(el("#summaryTotal")).to_have_text("0")
+        expect(el("#missOpen")).to_be_focused()
+
+        # The usual quick count misses the lower left nut. A single tap on it
+        # should add only the manual box, leaving every saved example intact.
+        el("#workspaceDetect").click()
+        page.mouse.move(*sample_photo_point(page, .728, .346))
+        page.mouse.down()
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
+        page.mouse.up()
+        el("#workspaceDetect").click()
+        expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        expect(el("#summaryTotal")).to_have_text("8")
+        before = export_project(page, OUT / (label + "-before-recheck.html"))
+        page.set_viewport_size({"width": 390, "height": 844})
+        el("#missPhoto").tap()
+        page.touchscreen.tap(*point(.207, .19))
+        expect(el("#missPicked")).to_have_text("0 / 3")
+        page.touchscreen.tap(*point(.207, .796))
+        expect(el("#missPicked")).to_have_text("1 / 3")
+        el("#pvAdd").tap()
+        expect(el("#pvAdd")).to_have_text("＋ Add 1", timeout=180000)
+        expect(el("#pvAmount")).to_have_text("9")
+        expect(el("#missCandidates button:visible")).to_have_count(0)
+        no_horizontal_overflow(page)
+        el("#pvAdd").tap()
+        expect(el("#summaryTotal")).to_have_text("9")
+        page.set_viewport_size({"width": 1280, "height": 900})
+        after = export_project(page, OUT / (label + "-recheck.html"))
+        assert before["categories"] == after["categories"]
+        marks = after["images"][0]["markers"]
+        assert marks[:-1] == before["images"][0]["markers"]
+        assert not marks[-1].get("autoReplaceable")
+        el("#photoDetectionUndo").click()
+        expect(el("#summaryTotal")).to_have_text("8")
+        el("#redoBtn").click()
+        expect(el("#summaryTotal")).to_have_text("9")
+        verify_browser(page, errors, requests)
+        print(f"[{label}] missed items, 1 + 8, cancel, touch 8 to 9, saved examples and Undo/Redo", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-recheck-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
 def detailed_detection(browser, path, label):
     """The embedded photo repeated four times is a scale/coordinate regression fixture."""
     context, page, errors, requests = session(browser, path, label)
@@ -650,6 +732,7 @@ if __name__ == "__main__":
                 path = ROOT / "dist" / filename
                 label = path.stem
                 sensitivity_preview(browser, path, label)
+                missed_items(browser, path, label)
                 detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)

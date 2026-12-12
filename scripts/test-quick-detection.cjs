@@ -368,3 +368,77 @@ for(const changed of ['photo','region','markers','rotation'])test('preview canno
   assert.equal(c.quickCommitResult(run,image,[box()]).added,0);
   assert.equal(c.history.length,0);assert.equal(run.category.detectionSensitivity,undefined);
 });
+
+function missedPreview(run,im,boxes=[box()]){
+  run.preview={image:im,markers:im.markers,rotation:im.adjustments.rotation,region:im.detectionRegion,
+    type:{level:50},miss:{boxes,editing:false}};
+}
+test('missed prompts use the current photo and temporary boxes even with a saved reference',async()=>{
+  const {c,run,images,bitmaps,workers}=runner(),im=images[0],category=run.category,ref=category.detectionReference;
+  missedPreview(run,im,[box(.4)]);
+  const pending=c.quickInferImage(run,im);await new Promise(resolve=>setImmediate(resolve));
+  const worker=workers[0];
+  assert.deepEqual(worker.data.examples,[box(.4)]);assert.equal(worker.data.bitmap.image.src,im.dataUrl);
+  assert.equal(worker.data.referenceBitmap,undefined);assert.equal(bitmaps.length,1);
+  assert.equal(worker.transfers.length,4);assert.ok(!worker.transfers.includes(undefined));
+  reply(worker,{phase:'result',candidates:[]});await pending;
+  assert.equal(category.detectionReference,ref);assert.equal(c.history.length,0);
+  run.cancelInference();assert.equal(worker.terminated,1);
+});
+test('missed picker rejects duplicate, invalid, fourth and out-of-area examples without changing work',()=>{
+  const {c,images}=setup(),im=images[0];im.detectionRegion={x:.1,y:.1,w:.68,h:.7};
+  im.markers=[{shape:'point',x:.15,y:.25,categoryId:'hidden'},autoMarker('other',.32,{categoryId:'other'})];
+  assert.equal(c.missedBoxError(im,[],box()),'missDuplicate');
+  assert.equal(c.missedBoxError(im,[],box(.33)),'missDuplicate');
+  assert.equal(c.missedBoxError(im,[box(.55)],box(.56)),'missDuplicate');
+  assert.equal(c.missedBoxError(im,[],box(.8)),'missOutside');
+  assert.equal(c.missedBoxError(im,[],{...box(.5),h:.001}),'missSmall');
+  assert.equal(c.missedBoxError(im,[],box(.52)),'');
+  assert.equal(c.missedBoxError(im,[box(),box(.3),box(.5)],box(.7)),'missLimit');
+  for(const boxes of [[],[box()],[box(.8)],[box(.5),box(.5)],[box(),box(.3),box(.5),box(.7)]]){
+    assert.throws(()=>c.checkedMissedBoxes(im,boxes),/autoInvalidOutput/);
+  }
+  assert.equal(c.history.length,0);assert.equal(im.markers.length,2);
+});
+test('tap size prefers nearby same-type boxes, then saved source proportions or a square in photo pixels',()=>{
+  const {c,images,category}=setup(),im=images[0];im.width=960;im.height=640;
+  im.markers=[autoMarker('left',.15),autoMarker('right',.64,{w:.3}),autoMarker('other',.45,{w:.12,categoryId:'b'})];
+  const a=c.missedTapBox(im,category,.01,.01),b=c.missedTapBox(im,category,.99,.99);
+  assert.equal(a.w,.15);assert.equal(a.x,0);assert.equal(b.w,.3);assert.equal(b.x+b.w,1);assert.equal(b.y+b.h,1);
+  im.markers=[];category.detectionReference.sources=[{examples:[box()],frame:{w:1,h:.5}}];
+  assert.equal(c.missedTapBox(im,category,.5,.5).h,.4);
+  delete category.detectionReference;
+  const square=c.missedTapBox(im,category,.5,.5);
+  assert.ok(Math.abs(square.w*im.width-square.h*im.height)<1e-9);
+});
+test('missed-item review adds examples first, filters overlaps and protects manual boxes on future replacement',()=>{
+  const {c,run,images,category}=setup(),im=images[0];category.detectionSensitivity=77;
+  const ref=category.detectionReference;im.markers=[{shape:'point',id:'manual',categoryId:'other',x:.14,y:.24,order:1}];
+  const before=plain(im),examples=[box(.32)],extra=box(.58),excluded=box(.79);
+  missedPreview(run,im,examples);
+  const pool=c.previewCandidates({candidates:[box(),box(.33),extra,excluded]},im,false,examples);
+  const selection=c.previewSelection(pool,50,new Set([excluded]));
+  assert.deepEqual(plain(selection.add),[extra]);assert.equal(selection.duplicates,2);assert.equal(selection.excluded,1);
+  assert.deepEqual(plain(im),before);assert.equal(c.history.length,0);
+  const applied=c.quickCommitResult(run,im,selection.add);
+  assert.equal(applied.added,2);assert.equal(im.markers.length,3);assert.equal(im.completed,false);
+  assert.equal(im.markers[1].x,.32);assert.equal(im.markers[1].autoReplaceable,undefined);assert.equal(im.markers[2].autoReplaceable,true);
+  assert.equal(category.detectionSensitivity,77);assert.equal(category.detectionReference,ref);
+  assert.equal(c.history.length,1);c.undo();assert.deepEqual(plain(im),before);c.redo();assert.equal(im.markers.length,3);
+  const next={...run,category:c.P.categories[0],mode:'replace',preview:null,historyStarted:false};c.quickState.run=next;
+  assert.equal(c.quickCommitResult(next,im,[]).removed,1);assert.equal(im.markers.length,2);assert.equal(im.markers[1].x,.32);
+});
+test('manual additions work with no matches, while editing, malformed output and stale sources cannot commit',()=>{
+  for(const phase of ['editing','replace','error','changed','done']){
+    const {c,run,images}=setup(),im=images[0];missedPreview(run,im,[box(),box(.4),box(.7)]);
+    if(phase==='editing')run.preview.miss.editing=true;
+    if(phase==='replace')run.mode='replace';
+    if(phase==='changed')im.dataUrl='replaced';
+    if(['editing','replace','error'].includes(phase)){
+      assert.throws(()=>c.quickCommitResult(run,im,phase==='error'?[{...box(),w:-1}]:[]),/autoInvalidOutput/);
+    }else c.quickCommitResult(run,im,[]);
+    assert.equal(c.history.length,phase==='done'?1:0);
+    assert.equal(im.markers.length,phase==='done'?3:0);
+    assert.ok(im.markers.every(m=>!m.autoReplaceable));
+  }
+});

@@ -45,6 +45,12 @@ The threshold is `0.05 × 5^((50 − level) / 50)` with exact endpoints for the 
 
 Only Add writes the optional integer `category.detectionSensitivity` (0–100) to the project, alongside new markers in one history entry. The quick preset control reflects the active category, including a custom option for intermediate values. Drafts and work HTML retain the value under schema 4. Preview state, cached proposals and manual exclusions are discarded on close.
 
+## Temporary examples for missed items
+
+The missed-item dialog shares the preview’s run lock, source checks and score filtering. A photo-local draft holds up to three boxes in unrotated image coordinates. Taps use the nearest same-type box size, falling back to saved example proportions or a square in image pixels. The worker derives the prompt directly from the target bitmap before cropping or tiling. Editing examples terminates the worker and clears its cached embedding and score pool. Matching new boxes inherit exclusions at IoU ≥ 0.5.
+
+The preview filters against both existing markers and the draft boxes. Thumbnails use the displayed photo and load as they scroll into view. Add passes the draft boxes first through the same duplicate filter and appends the remaining suggestions in one history entry. Only automatic suggestions receive the replaceable flag. The operation never writes the draft or its sensitivity to the category. No project schema change is required.
+
 ## Scoped detection (introduced in dev.14)
 
 `Detect list (N)` captures `matchingPhotos()` in project order before asynchronous preparation; later status changes do not change the run's target set. It uses the existing batch Worker, ownership guards, cancellation and one-history transaction. Detect all still takes the complete project list, and totals/exports keep full-project scope.

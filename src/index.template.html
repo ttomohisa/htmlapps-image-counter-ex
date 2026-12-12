@@ -615,6 +615,85 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
   .workspace-tools #workspacePreview,.workspace-tools #photoAppendExample,.workspace-tools #workspaceDetect{flex:1 1 0;min-width:0;font-size:12px;padding:4px}
   #workspacePreview svg{display:none}
 }
+/* The missed-item picker shares the preview geometry, gestures and review controls. */
+#missBoxes,#missDraft,#missCursor{position:absolute;pointer-events:none}
+#missBoxes{inset:0}
+#missDraft,.miss-mark,.pv-key.miss-mark{border:2px solid #ffca55;box-shadow:0 0 0 1px #6241089c;border-radius:4px}
+#missDraft{background:#ffca5520}
+.miss-mark:before,.pv-key.miss-mark:before{background:#ffca55;color:#4c3100;content:attr(data-letter)}
+span.miss-mark{pointer-events:none}
+#missCursor{width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid #fff;outline:1px solid #222;border-radius:50%;background:radial-gradient(circle,#ffca55 25%,transparent 30%)}
+#missCountLabel{display:flex;align-items:center;gap:5px;cursor:pointer}
+#missShowCounted{margin:0;accent-color:var(--accent);width:16px;height:16px}
+#missPan{font-size:13px;color:var(--accent)}
+#missPan[aria-pressed=true]{background:var(--soft)}
+#missTarget{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px;gap:10px;display:flex;align-items:center}
+#missTarget strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#missTarget span{font-size:13px;font-weight:650}
+#missDot{width:12px;height:12px;border-radius:4px;flex:none}
+#missTarget canvas{width:38px;height:38px;border-radius:8px}
+#missPicked{color:var(--accent);background:var(--soft);padding:3px 10px;border-radius:8px;font-weight:700}
+#missPick p{font-size:14px;color:var(--muted);line-height:1.7}
+#missAbout{background:var(--surface2);padding:12px;border-radius:10px}
+#missClear{background:none;border:0;min-height:38px;color:var(--accent);font-size:13px;font-weight:650}
+.miss-strip{display:flex;gap:10px;align-items:center;padding:5px 2px}
+.miss-tile{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;border:2px solid #ffca55;border-radius:9px;background:var(--surface2);font-weight:700}
+.miss-tile canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:7px}
+.miss-tile:before,.miss-tile:after{position:absolute;display:grid;place-items:center;border-radius:5px;z-index:1;font:bold 14px sans-serif}
+.miss-tile:before{content:attr(data-letter);top:-4px;left:-4px;height:20px;width:20px;background:#ffca55;color:#4c3100}
+.miss-tile:after{content:'×';top:-5px;right:-5px;background:white;border-radius:50%;height:23px;width:23px;color:#27382e;border:1px solid var(--line)}
+#missExamples>*{flex:1}
+#missExamples span{border:1px dashed var(--line2);color:var(--muted)}
+#missExamples span:before,#missExamples span:after,#missCandidates .miss-tile:after{display:none}
+#missCandidates{overflow-x:auto;min-width:0;padding:7px 5px;margin:4px 0 12px}
+#missCandidates{min-height:66px}
+#missCandidates:not([data-empty=""]):before{content:attr(data-empty);font-size:13px;color:var(--muted)}
+#missCandidates .miss-tile{flex:0 0 52px;border-color:#1aaf74}
+#missCandidates .miss-tile:before{content:'✓';background:#096244;color:white}
+#missCandidates .miss-tile[aria-pressed=true]{border-color:#b6362e}
+#missCandidates .miss-tile[aria-pressed=true]:before{content:'×';background:#ac3023}
+#missCandidates .miss-tile[aria-pressed=true] canvas{opacity:.52}
+#sensitivityDlg[data-miss] :is(#pvTypes,#pvType,.pv-detail),#sensitivityDlg[data-miss=pick] :is(#pvAdjust,.pv-total,.pv-result-key){display:none}
+#sensitivityDlg[data-miss=pick] #pvAdd:disabled{opacity:1;background:var(--surface2);color:var(--muted);border-color:var(--line)}
+@media(max-width:900px),(max-height:600px){
+  #missTarget{padding:0 0 6px;margin-bottom:6px;gap:7px}
+  #missTarget canvas{width:30px;height:30px}
+  #missTarget span{font-size:12px}
+  #missPick p{line-height:1.5;margin:6px 0;font-size:13px}
+  #missAbout{padding:7px}
+  #missExamples>*{flex:0 0 56px}
+  #missClear{min-height:34px;margin-left:auto}
+  #missPick .miss-edit-row{display:flex;align-items:center}
+  #missCandidates{margin:0;gap:9px;min-height:56px}
+  #missCandidates .miss-tile{flex-basis:42px}
+  #sensitivityDlg[data-miss] .pv-legend{gap:9px}
+  #sensitivityDlg[data-miss] .pv-legend>span{gap:3px}
+  #sensitivityDlg[data-miss] .pv-stats{grid-template-columns:1fr 1fr 1fr}
+  #sensitivityDlg[data-miss=review] .pv-total{display:flex;margin-bottom:5px}
+  #sensitivityDlg[data-miss] #pvAmount{font-size:16px}
+  #sensitivityDlg[data-miss] .pv-actions .btn{font-size:13px}
+  #sensitivityDlg[data-miss] .pv-actions{grid-template-columns:3fr 5fr}
+  #sensitivityDlg[data-miss] #pvVisibility{padding:2px;font-size:12px}
+  .photo-detection-result .btn{font-size:12px;padding-inline:6px}
+  .photo-detection-result #photoDetectionSummary{flex-basis:100%;line-height:1.25}
+  .photo-detection-result .btn{flex:1;padding:3px}
+}
+@media(max-width:360px),(max-height:650px){
+  #missExamples>*{flex-basis:46px}
+  #sensitivityDlg[data-miss=review] #missTarget{padding-bottom:3px;margin-bottom:3px}
+  #sensitivityDlg[data-miss=review] #missTarget canvas{display:none}
+  #sensitivityDlg[data-miss=review] #missCandidates{padding-block:5px;min-height:48px}
+  #sensitivityDlg[data-miss=review] .miss-tile{flex-basis:38px}
+  #sensitivityDlg[data-miss=review] .pv-stats{margin-block:0}
+  #sensitivityDlg[data-miss=review] #pvRestore{min-height:29px}
+  #sensitivityDlg[data-miss=review] .pv-ticks button{min-height:25px}
+  #sensitivityDlg[data-miss=review] #pvRange{height:25px}
+  #sensitivityDlg[data-miss=review] .pv-settings{padding-block:4px}
+  #sensitivityDlg[data-miss] .pv-legend{gap:5px}
+  #sensitivityDlg[data-miss] #pvVisibility span{display:none}
+  #sensitivityDlg[data-miss] #pvVisibility svg{width:19px;height:19px}
+  #sensitivityDlg[data-miss] .pv-actions .btn{padding:4px}
+}
 </style>
 </head>
 <body>
@@ -684,6 +763,7 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
     <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
     <div id="photoDetectionResult" class="photo-detection-result" hidden>
       <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="missPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="missPick"></button>
       <button id="comparePhoto" class="btn small" type="button" data-i18n="comparePhoto">元写真と比較</button>
       <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
       <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
@@ -706,7 +786,7 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
         <span><strong id="detailTitle" data-i18n="highDetail">高精度検出</strong>
         <span class="detail-note" id="detailNote" data-i18n="detailNote">小さな対象向け。4分割して追加で探すため、時間がかかります。</span></span>
       </label>
-      <div class="detection-run-actions"><button id="quickCurrent" aria-describedby="quickReferenceHint" class="btn primary" type="button" disabled>この写真を検出</button><button type="button" class="btn soft" id="previewOpen" aria-haspopup="dialog" aria-describedby="quickReferenceHint" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvOpen"></span></button><button id="quickAll" aria-describedby="quickReferenceHint" class="btn" type="button" data-i18n="quickAll" disabled>全写真を検出</button></div>
+      <div class="detection-run-actions"><button id="quickCurrent" aria-describedby="quickReferenceHint" class="btn primary" type="button" disabled>この写真を検出</button><button type="button" class="btn soft" id="previewOpen" aria-haspopup="dialog" aria-describedby="quickReferenceHint" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvOpen"></span></button><button type="button" id="missOpen" class="btn" data-i18n="missOpen" aria-haspopup="dialog" disabled></button><button id="quickAll" aria-describedby="quickReferenceHint" class="btn" type="button" data-i18n="quickAll" disabled>全写真を検出</button></div>
       <p class="detection-review-note" data-i18n="quickReviewGuide">写真上で結果を確認・修正したら、「完了」にチェックできます。</p>
       <details class="detect-options"><summary data-i18n="detectOptions">検出の詳細設定</summary><div class="detection-options"><label class="quick-mode"><span data-i18n="autoThreshold">検出の感度</span><select id="autoThreshold" class="select"><option value="0.01" data-i18n="autoExplore">多めに拾う</option><option value="0.05" selected data-i18n="autoBroad">標準</option><option value="0.25" data-i18n="autoBalanced">絞り込む</option></select></label><label class="quick-mode"><span data-i18n="quickModeLabel">再検出の扱い</span><select id="quickMode" class="select"><option value="append" data-i18n="quickModeAppend">追加検出</option><option value="replace" data-i18n="quickModeReplace">未編集の自動結果を置換</option></select></label><div class="detection-region-row"><button id="detectionRegionOpen" class="btn small" type="button" data-i18n="regionTitle">検出範囲</button><span id="detectionRegionSummary" class="quick-reference-hint"></span></div></div></details>
     </div></section><section id="inspectorProject" role="tabpanel" aria-labelledby="inspectorTabProject" hidden>  <div id="projectSide" class="side"><div id="photoReviewBar" class="photo-review" hidden><div class="photo-review-heading"><strong data-i18n="photoReviewTools">この写真の確認</strong><span id="inspectorPhotoName"></span></div><div class="photo-review-actions"><button id="reviewPhoto" class="btn small" type="button" data-i18n="reviewPhoto">要確認を解除</button></div></div>
@@ -736,6 +816,7 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
           <svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="pv-slash" d="M3 3l18 18"/></svg>
           <span></span>
         </button>
+        <button type="button" id="missPan" hidden aria-pressed="false"></button>
         <button type="button" id="pvZoomOut" data-i18n-aria-label="pvZoomOut">−</button>
         <button type="button" id="pvFit" data-i18n-title="fit" data-i18n-aria-label="fit">100%</button>
         <button type="button" id="pvZoomIn" data-i18n-aria-label="pvZoomIn">＋</button>
@@ -745,23 +826,39 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
           <canvas id="pvImage"></canvas>
           <div id="pvRegion" hidden></div>
           <div id="pvMarks" aria-hidden="true"></div>
+          <div id="missBoxes" hidden></div>
+          <div id="missDraft" hidden></div><div id="missCursor" hidden></div>
           <div id="pvChoices"></div>
         </div>
       </div>
       <div class="pv-legend">
-        <span><i class="pv-key"></i><span data-i18n="pvNew"></span></span>
-        <span><i class="pv-key pv-counted"></i><span data-i18n="pvCounted"></span></span>
-        <span><i class="pv-key pv-skip"></i><span data-i18n="pvSkip"></span></span>
+        <label id="missCountLabel" hidden><input id="missShowCounted" type="checkbox"><span data-i18n="pvCounted"></span></label>
+        <span id="missKey" hidden><i class="pv-key miss-mark" data-letter="A"></i><span data-i18n="missExample"></span></span>
+        <span class="pv-result-key"><i class="pv-key"></i><span data-i18n="pvNew"></span></span>
+        <span id="pvCountKey"><i class="pv-key pv-counted"></i><span data-i18n="pvCounted"></span></span>
+        <span class="pv-result-key"><i class="pv-key pv-skip"></i><span data-i18n="pvSkip"></span></span>
       </div>
       <div class="pv-note">
         <p id="pvStatus" role="status"></p>
         <p id="pvHint" data-i18n="pvHint"></p>
       </div>
     </section>
-    <section class="pv-panel" aria-labelledby="pvType">
+    <section class="pv-panel">
       <div class="pv-settings">
         <strong id="pvType" data-i18n="pvType"></strong>
         <div id="pvTypes" role="group" aria-labelledby="pvType"></div>
+        <div id="missTarget" hidden><i id="missDot"></i><strong id="missType"></strong><span id="missCount"></span></div>
+        <div id="missPick" hidden>
+          <div class="pv-row"><strong data-i18n="missPick"></strong><output id="missPicked"></output></div>
+          <p data-i18n="missIntro"></p>
+          <div class="miss-edit-row">
+            <div id="missExamples" class="miss-strip"></div>
+            <button type="button" id="missClear" data-i18n="missClear"></button>
+          </div>
+          <p id="missAbout" data-i18n="missAbout"></p>
+        </div>
+        <div id="pvAdjust">
+        <div id="missCandidates" class="miss-strip" role="group" data-i18n-aria-label="missReview" hidden></div>
         <div class="pv-row">
           <label for="pvRange" data-i18n="autoThreshold"></label>
           <div class="pv-step">
@@ -777,12 +874,13 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
           <button type="button" data-level="100" data-i18n="autoExplore"></button>
         </div>
         <label class="pv-detail"><span><strong data-i18n="highDetail"></strong><small data-i18n="pvDetail"></small></span><input type="checkbox" id="pvDetail" role="switch" autocomplete="off"></label>
-        <div class="pv-row"><strong data-i18n="pvResults"></strong><button type="button" id="pvRestore" data-i18n="pvRestore"></button></div>
+        <div class="pv-row"><strong id="pvResultsLabel" data-i18n="pvResults"></strong><button type="button" id="pvRestore" data-i18n="pvRestore"></button></div>
         <dl class="pv-stats">
           <div><dt data-i18n="pvFound"></dt><dd id="pvFound"></dd></div>
           <div><dt data-i18n="pvDuplicates"></dt><dd id="pvDuplicates"></dd></div>
           <div><dt data-i18n="pvExcluded"></dt><dd id="pvExcluded"></dd></div>
         </dl>
+        </div>
       </div>
       <div class="pv-footer">
         <div class="pv-row pv-total"><strong data-i18n="pvTotal"></strong><output id="pvAmount" aria-live="polite"></output></div>
@@ -922,6 +1020,7 @@ html:has(#sensitivityDlg:modal),body:has(#sensitivityDlg:modal){overflow:hidden}
 <summary data-i18n="helpMoreTitle">便利な操作・保存の補足</summary>
 <p data-i18n="helpReviewDetails">番号をタップすると、移動、種類の変更、要確認、削除ができます。「複数選択」でマーカーをタップするか、「範囲」で囲んで一括削除できます。</p>
 <p data-i18n="quickHelp">検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。</p>
+<p data-i18n="missHelp"></p>
 <p data-i18n="pvHelp"></p>
 <p data-i18n="detailHelp">小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は対象範囲全体と4つの区画を順に調べ、重複する枠をまとめます。見落としや二重カウントがないか確認してください。</p>
 <p data-i18n="photoFilterHelp">「写真一覧」は表示と前後移動を絞り込みます。「一覧の○枚を検出」は開始時の一覧が対象。集計・書き出し・「全写真を検出」は全写真が対象です。</p>
@@ -1116,6 +1215,26 @@ Object.assign(I18N.en,{
   pvFound:'Candidates',pvDuplicates:'Already counted',pvExcluded:'Excluded',pvTotal:'To add',pvAmount:'{n}',pvAdd:'＋ Add {n}',
   pvEmpty:'No matches. Try higher sensitivity or edit examples.',pvAlready:'All matches are already counted.',
   pvHelp:'After saving examples, use Sensitivity to preview this photo. Start at 50 and slide right to include more matches. Tap boxes to exclude or restore them. Add keeps existing markers and saves the sensitivity for this type in your work. Cancel discards your changes.'
+});
+Object.assign(I18N.ja,{
+  missOpen:'見逃しから再検出',missPick:'見逃しを追加',missDetect:'この見本で再検出',missReview:'再検出の結果',missEdit:'見本を編集',
+  missPicked:'囲んだ見本',missFound:'再検出で追加',missCount:'カウント済み {n}個',missTotal:'この種類の合計',missExample:'見本',missClear:'すべて外す',
+  missIntro:'白い枠が付いていない対象を1〜3個、1個ずつ囲んでください。タップでも選べます。',
+  missAbout:'囲んだ分も追加数に含みます。今回の見本は登録せず、カウント済みの印を残します。',
+  missHint:'黄色い枠をタップすると外せます。矢印キーで位置を選び、Enterでも追加できます。',
+  missSmall:'対象全体を少し大きく囲んでください。',missOnly:'囲んだ見本のみ',missLimit:'見本は3個まで選べます。',missOutside:'検出範囲の中にある対象を選んでください。',missDuplicate:'カウント済みの印か、選んだ見本と重なっています。',
+  missEmpty:'新しい候補はありません。囲んだ分だけ追加できます。',missRemove:'見本 {name} を外す',missMove:'移動',missDraw:'囲む',
+  missHelp:'「見逃しを追加」か「自動検出」の「見逃しから再検出」で、今の種類の見逃しを1〜3個囲みます。タップすると周りの枠の大きさを参考に選べます。新しい候補を確認して「追加」すると、黄色の見本と緑の候補をまとめて数えます。既存の印と登録済みの見本は変わりません。'
+});
+Object.assign(I18N.en,{
+  missOpen:'Find missed items',missPick:'Add missed items',missDetect:'Detect with examples',missReview:'New matches',missEdit:'Edit examples',
+  missPicked:'Examples',missFound:'New matches',missCount:'Counted {n}',missTotal:'Total for this type',missExample:'Example',missClear:'Clear all',
+  missIntro:'Box 1–3 missed items, one at a time. You can also tap an item to select it.',
+  missAbout:'Your examples count as additions and apply only to this run. All previous markers stay in place.',
+  missHint:'Tap a yellow box to remove it. You can also position the cursor with the arrow keys and press Enter.',
+  missSmall:'Draw a larger box around the whole item.',missOnly:'Only your examples',missLimit:'Choose up to three examples.',missOutside:'Choose an item inside the detection area.',missDuplicate:'This overlaps a counted item or a selected example.',
+  missEmpty:'No new matches. You can still add the items you marked.',missRemove:'Remove example {name}',missMove:'Pan',missDraw:'Draw',
+  missHelp:'Choose Add missed items after detection, or Find missed items in Detection. Draw around 1–3 missed objects of the active type. Tapping uses nearby boxes to estimate the size. Review the new matches, then add the yellow examples and green matches together. Existing markers and saved examples stay intact.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'「元写真と比較」のスライダーで、元の写真とすべての番号を見比べられます。作業画面で隠したマーカーも比較画面に表示されます。'});
@@ -2751,13 +2870,39 @@ addEventListener('pagehide',cancelDetectionRegion);
 function sensitivityThreshold(level){
   return level===100 ? .01 : level===0 ? .25 : .05*Math.pow(5,(50-level)/50);
 }
-function previewCandidates(result,im,highDetail){
+// A tap estimates size from the nearest rectangle of this type. Point-only
+// photos and photos with no saved examples still support the same picker.
+function missedTapBox(im,category,x,y){
+  let nearest=null,distance=Infinity;
+  for(const b of im.markers){
+    if(b.shape!=='rect'||b.categoryId!==category.id||!autoValidRect(b))continue;
+    const d=Math.hypot((x-b.x-b.w/2)*im.width,(y-b.y-b.h/2)*im.height);
+    if(d<distance){nearest=b;distance=d}
+  }
+  const ref=category.detectionReference,source=ref?.sources?.[0]||ref,box=source?.examples[0];
+  const side=.12*Math.min(im.width,im.height);
+  const w=Math.min(1,Math.max(.003,nearest?.w??(box?box.w/(source.frame?.w||1):side/im.width)));
+  const h=Math.min(1,Math.max(.003,nearest?.h??(box?box.h/(source.frame?.h||1):side/im.height)));
+  return {x:Math.min(1-w,Math.max(0,x-w/2)),y:Math.min(1-h,Math.max(0,y-h/2)),w,h};
+}
+function missedBoxError(im,boxes,box){
+  if(boxes.length>=3)return 'missLimit';
+  if(!autoValidRect(box))return 'missSmall';
+  if(!detectionRegionContains(im.detectionRegion,box))return 'missOutside';
+  if(!autoFilter([box],[...im.markers,...boxes],im.detectionRegion).accepted.length)return 'missDuplicate';
+  return '';
+}
+function checkedMissedBoxes(im,boxes){
+  if(!Array.isArray(boxes)||!boxes.length||boxes.length>3||boxes.some((b,i)=>missedBoxError(im,boxes.slice(0,i),b)))throw new Error('autoInvalidOutput');
+  return boxes;
+}
+function previewCandidates(result,im,highDetail,manual=[]){
   const {candidates,truncated=0}=result;
   if(!Number.isInteger(truncated)||truncated<0||!Array.isArray(candidates)||candidates.length>1000||candidates.some(b=>!Number.isFinite(b?.score)||b.score<.01||b.score>1||!autoValidDetection(b,im.detectionRegion,highDetail)))throw new Error('autoInvalidOutput');
   // Higher scores have priority. Dropping a suffix can never change which
   // earlier boxes passed the overlap tests, so do that work only once.
   const counted=[];
-  const {accepted}=autoFilter([...candidates].sort((a,b)=>b.score-a.score),im.markers,im.detectionRegion,highDetail,counted);
+  const {accepted}=autoFilter([...candidates].sort((a,b)=>b.score-a.score),[...im.markers,...manual],im.detectionRegion,highDetail,counted);
   return {accepted,counted,truncated};
 }
 function previewSelection(pool,level,excluded){
@@ -2774,18 +2919,22 @@ function quickRunCurrent(run){
 function quickCommitResult(run,im,candidates){
   if(!quickRunCurrent(run)||!run.targets.includes(im))return{added:0,duplicates:0,removed:0};
   if(!Array.isArray(candidates)||candidates.length>1000||candidates.some(b=>!autoValidDetection(b,im.detectionRegion,run.highDetail)))throw new Error('autoInvalidOutput');
+  const miss=run.preview?.miss,manual=miss?checkedMissedBoxes(im,miss.boxes):[];
+  if(miss&&(miss.editing||run.mode!=='append'))throw new Error('autoInvalidOutput');
   const retained=run.mode==='replace'?im.markers.filter(m=>!(m.shape==='rect'&&m.categoryId===run.category.id&&m.autoReplaceable===true&&m.needsReview===false&&detectionRegionContains(im.detectionRegion,m))):im.markers;
+  // Manual boxes win duplicate checks and must survive future replacement runs.
+  if(miss)candidates=[...manual,...candidates];
   const removed=im.markers.length-retained.length,result=autoFilter(candidates,retained,im.detectionRegion,run.highDetail);
   // The editor is locked during the run: one shared history entry covers all completed photos.
   if(!run.historyStarted){pushHistory();run.historyEntry=history.at(-1);run.historyStarted=true}
   if(run.preview){
-    run.category.detectionSensitivity=run.preview.type.level;
+    if(!miss)run.category.detectionSensitivity=run.preview.type.level;
     activeCategoryId=run.category.id;run.category.visible=true;
   }
   let order=nextOrder(im);const now=Date.now();
   im.markers=[...retained];
   if(run.preview)run.preview.markers=im.markers;
-  for(const b of result.accepted)im.markers.push({id:id(),shape:'rect',categoryId:run.category.id,x:b.x,y:b.y,w:Math.min(b.w,1-b.x),h:Math.min(b.h,1-b.y),order:order++,createdAt:now,needsReview:false,autoReplaceable:true});
+  for(const b of result.accepted)im.markers.push({id:id(),shape:'rect',categoryId:run.category.id,x:b.x,y:b.y,w:Math.min(b.w,1-b.x),h:Math.min(b.h,1-b.y),order:order++,createdAt:now,needsReview:false,...(manual.includes(b)?{}:{autoReplaceable:true})});
   im.detectionChecks=[...(im.detectionChecks||[]).filter(check=>check.categoryId!==run.category.id),{categoryId:run.category.id,detectedAt:now,reviewed:true}];
   if(removed||result.accepted.length)im.completed=false;
   run.added+=result.accepted.length;run.removed=(run.removed||0)+removed;touch();renderAll();return{added:result.accepted.length,duplicates:result.duplicates,removed};
@@ -2842,8 +2991,11 @@ function quickInferImage(run,im){
       if(!runtime.worker){
         const dep=run.backend==='webgpu'?'ort-webgpu':'ort-wasm';
         const [moduleBytes,wasm,modelBuffer]=await Promise.all([StandaloneAssets.bytesAsync(dep,'main'),StandaloneAssets.bytesAsync(dep,'wasm'),run.model.arrayBuffer()]);if(!current())return;
-        let referenceBitmap,examples=run.reference.examples;
-        try{
+        // Temporary examples are already in original-photo coordinates. The worker
+        // can prepare the prompt from the target bitmap before cropping the scan.
+        const miss=run.preview?.miss;
+        let referenceBitmap,examples=miss?checkedMissedBoxes(im,miss.boxes):run.reference.examples;
+        if(!miss)try{
           // Rebuild even older combined prompts from their sources, without editing saved work.
           let reference;
           if(run.reference.sources){
@@ -2853,7 +3005,7 @@ function quickInferImage(run,im){
           if(!current())return;
           referenceBitmap=await createImageBitmap(reference);
         }catch{throw new Error('autoModelError')}
-        if(!current()){referenceBitmap.close();return}pending.referenceBitmap=referenceBitmap;
+        if(!current()){referenceBitmap?.close();return}pending.referenceBitmap=referenceBitmap;
         const workerUrl=URL.createObjectURL(new Blob([autoWorkerSource()],{type:'text/javascript'}));runtime.urls.push(workerUrl);
         const worker=new Worker(workerUrl,{type:'classic'});runtime.worker=worker;
         worker.onerror=event=>{event.preventDefault();const active=runtime.pending;if(active)active.finish(new Error('autoModelError'),null,true);else run.cancelInference?.()};
@@ -2869,7 +3021,7 @@ function quickInferImage(run,im){
           if(data.phase!=='result'||!Array.isArray(data.candidates)||data.candidates.length>1000||data.candidates.some(b=>!autoValidDetection(b,im.detectionRegion,run.highDetail))||(data.truncated!==undefined&&(!Number.isInteger(data.truncated)||data.truncated<0))){active.finish(new Error('autoInvalidOutput'),null,true);return}
           active.finish(null,{candidates:data.candidates,truncated:data.truncated||0});
         };
-        initial={module:moduleBytes.buffer,wasm:wasm.buffer,model:modelBuffer,referenceBitmap,examples,backend:run.backend,precision:run.precision};transfers.push(referenceBitmap,moduleBytes.buffer,wasm.buffer,modelBuffer);
+        initial={module:moduleBytes.buffer,wasm:wasm.buffer,model:modelBuffer,referenceBitmap,examples,backend:run.backend,precision:run.precision};if(referenceBitmap)transfers.push(referenceBitmap);transfers.push(moduleBytes.buffer,wasm.buffer,modelBuffer);
       }
       if(!quickRunCurrent(run)){run.cancelInference?.();return}
       runtime.worker.postMessage({...initial,batch:true,requestId:pending.id,bitmap,threshold:run.threshold,region:im.detectionRegion,highDetail:run.highDetail},transfers);pending.bitmap=null;pending.referenceBitmap=null;
@@ -3104,6 +3256,7 @@ function syncSensitivityPreset(category){
 function renderQuickDetection(){
   const run=quickState.run,report=run||quickState.report,category=activeCategory(),ref=category?.detectionReference,busy=!!run,loading=quickImportsBusy(),matches=matchingPhotos();
   syncSensitivityPreset(category);
+  $('#missOpen').disabled=$('#missPhoto').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
   $('#workspacePreview').hidden=!ref;
   $('#workspacePreview').disabled=$('#previewOpen').disabled=busy||loading||!activeImage()||!ref;
   $('#quickFiltered').textContent=t('quickFiltered',{count:matches.length});$('#quickFiltered').disabled=busy||loading||!matches.length||!ref;
@@ -3153,7 +3306,7 @@ function finishQuickDetection(run,phase){
   if([$('#quickCancel'),$('#quickProgress'),document.body].includes(document.activeElement)){const opener=$(run.opener);if(typeof focusMobileReviewTarget==='function')focusMobileReviewTarget(opener);else opener?.focus()}
 }
 async function startQuickDetection(all=false,opener=null,preview=false){
-  if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||!autoCurrentReference())return;
+  if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||(!autoCurrentReference()&&preview!=='miss'))return;
   if(document.querySelector('dialog[open]:not(#adjustDlg)'))return;
   if($('#adjustDlg').open)$('#adjustDlg').close();
   const targets=all==='filtered'?[...matchingPhotos()]:all===true?[...P.images]:[activeImage()];if(!targets.length)return;
@@ -3162,7 +3315,7 @@ async function startQuickDetection(all=false,opener=null,preview=false){
   if(!model?.size||model.size>256*1024*1024)run.setupError='autoInvalidModel';
   else if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')run.setupError='autoUnsupported';
   quickState.run=run;
-  if(preview){openPreview(run);return}
+  if(preview){openPreview(run,preview==='miss');return}
   quickState.report=null;
   if(run.setupError){finishQuickDetection(run,'error');return}
   cancelMarkerInteraction();pointers.clear();gesture=null;resetReviewSelection();Toast.hide();
@@ -3176,10 +3329,13 @@ addEventListener('pagehide',()=>{if(quickState.run)finishQuickDetection(quickSta
 for(const opener of ['#workspacePreview','#previewOpen'])$(opener).onclick=()=>{
   if(workspaceGuard()&&!$(opener).disabled)return startQuickDetection(false,opener,true);
 };
+for(const opener of ['#missPhoto','#missOpen'])$(opener).onclick=()=>{
+  if(workspaceGuard()&&!$(opener).disabled)return startQuickDetection(false,opener,'miss');
+};
 // QUICK:UI:END
 // SENSITIVITY:UI:BEGIN
 const previewDialog=$('#sensitivityDlg'),previewViewport=$('#pvViewport');
-function openPreview(run){
+function openPreview(run,missed=false){
   const image=run.targets[0];
   const state=run.preview={image,markers:image.markers,rotation:image.adjustments.rotation,region:image.detectionRegion,
     types:new Map(),token:0,zoom:1,x:0,y:0,pointers:new Map(),hidden:false};
@@ -3191,7 +3347,14 @@ function openPreview(run){
   $('#pvName').textContent=image.name;
   $('#pvDetail').checked=run.highDetail;
   $('#pvTypes').replaceChildren();
-  for(const category of P.categories){
+  if(missed){
+    run.reference=run.category.detectionReference;
+    state.miss={boxes:[],editing:true,pan:false,omitted:[],count:image.markers.filter(b=>b.categoryId===run.category.id).length};
+    state.types.set(run.category,{ref:run.reference,level:50,pools:new Map(),excluded:new Set()});
+    $('#missType').textContent=run.category.name;$('#missDot').style.background=run.category.color;
+    $('#missCount').textContent=t('missCount',{n:state.miss.count});
+    if(run.reference)$('#missTarget').prepend(referenceTile(run.reference.examples[0],loadImage(run.reference.dataUrl),76));
+  }else for(const category of P.categories){
     const ref=category.detectionReference;if(!ref)continue;
     const button=document.createElement('button'),name=document.createElement('span');
     button.type='button';button.title=name.textContent=category.name;
@@ -3211,8 +3374,9 @@ function openPreview(run){
     }else positionPreviewBox(el,marker,state.rotation);
     $('#pvMarks').append(el);
   }
+  configureMissedPreview(state);
   previewDialog.showModal();setPreviewVisibility(true);layoutPreview();
-  $('#pvRange').focus({preventScroll:true});$('.pv-settings').scrollTop=0;
+  (missed?previewViewport:$('#pvRange')).focus({preventScroll:true});$('.pv-settings').scrollTop=0;
   loadPreviewType(run,run.category);
 }
 function closePreview(run){
@@ -3220,13 +3384,18 @@ function closePreview(run){
   if(previewDialog.open)previewDialog.close();
   state.pointers.clear();
   $('#pvTypes').replaceChildren();$('#pvChoices').replaceChildren();$('#pvMarks').replaceChildren();
+  clearMissedElements(state);
   $('#pvImage').width=$('#pvImage').height=1;
   delete run.preview;
 }
 function cancelPreview(){
   const run=quickState.run;if(run?.preview)finishQuickDetection(run,'cancelled');
 }
-$('#pvCancel').onclick=cancelPreview;
+$('#pvCancel').onclick=()=>{
+  const run=quickState.run;
+  if(run?.preview?.miss&&!run.preview.miss.editing)editMissedExamples(run);
+  else cancelPreview();
+};
 previewDialog.addEventListener('cancel',e=>{e.preventDefault();cancelPreview()});
 previewDialog.addEventListener('close',()=>{if(!previewDialog.open)cancelPreview()});
 function positionPreviewBox(el,b,rotation){
@@ -3242,9 +3411,11 @@ async function loadPreviewType(run,category){
   run.category=category;run.reference=type.ref;run.highDetail=detail;
   run.phase='loading-runtime';run.pass=run.passes=0;
   s.type=type;s.pool=null;s.error=null;
-  for(const item of s.types.values())item.button.setAttribute('aria-pressed',String(item===type));
-  const strip=$('#pvTypes'),rect=type.button.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
-  if(rect.left<bounds.left||rect.right>bounds.right)strip.scrollLeft+=rect.left-bounds.left-3;
+  if(!s.miss){
+    for(const item of s.types.values())item.button.setAttribute('aria-pressed',String(item===type));
+    const strip=$('#pvTypes'),rect=type.button.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+    if(rect.left<bounds.left||rect.right>bounds.right)strip.scrollLeft+=rect.left-bounds.left-3;
+  }
   $('#pvChoices').replaceChildren();
   setPreviewVisibility(true);updatePreview();renderQuickDetection();
   function current(){
@@ -3258,10 +3429,12 @@ async function loadPreviewType(run,category){
       if(!current())return;
       drawImageAdjusted($('#pvImage'),s.image,image,6000000);s.drawn=true;
     }
+    if(s.miss?.editing){renderMissedExamples(s);return}
     if(run.setupError)throw new Error(run.setupError);
     if(!type.pools.has(detail)){
       const result=await quickInferImage(run,s.image);if(!current())return;
-      const pool=previewCandidates(result,s.image,detail);
+      const pool=previewCandidates(result,s.image,detail,s.miss?.boxes);
+      if(s.miss)restoreMissedExclusions(s,pool);
       // Link matching boxes across standard and tiled output. This keeps
       // exclusions on the same object even when the best box moves slightly.
       const other=type.pools.get(!detail);
@@ -3284,6 +3457,7 @@ async function loadPreviewType(run,category){
       el.onfocus=()=>{if(el.matches(':focus-visible'))revealPreviewBox(s,box)};
       fragment.append(el);
     }
+    if(s.miss)renderMissedCandidates(s,fragment.children);
     $('#pvChoices').replaceChildren(fragment);
   }catch(error){
     if(!current())return;
@@ -3307,9 +3481,11 @@ function linkPreviewBoxes(pool,other,excluded){
 function previewStatus(run,selection){
   const state=run.preview;let message='';
   if(state.error)message=t(state.error);
+  else if(state.miss?.editing)return;
   else if(!state.pool){
     message=run.passes>1?t('detailPass',{pass:run.pass,total:run.passes}):t(run.phase==='processing'?'quickProcessing':'quickPreparing');
   }else if(state.pool.truncated)message=t('autoTruncated',{count:state.pool.truncated});
+  else if(state.miss&&selection&&selection.found===selection.duplicates)message=t('missEmpty');
   else if(selection&&!selection.found)message=t('pvEmpty');
   else if(selection&&selection.duplicates===selection.found)message=t('pvAlready');
   const status=$('#pvStatus');
@@ -3317,6 +3493,7 @@ function previewStatus(run,selection){
 }
 function updatePreview(){
   const run=quickState.run,s=run?.preview;if(!s)return;
+  if(s.miss?.editing){renderMissedExamples(s);previewStatus(run);return}
   const {level,excluded}=s.type,threshold=sensitivityThreshold(level);
   $('#pvRange').value=level;$('#pvLevel').value=level;
   $('#pvDown').disabled=level===0;$('#pvUp').disabled=level===100;
@@ -3331,12 +3508,15 @@ function updatePreview(){
     });
   }
   $('#pvRestore').disabled=!excluded.size||!selection;
-  for(const key of ['Found','Duplicates','Excluded']){
-    const n=selection?.[key.toLowerCase()];
-    $('#pv'+key).textContent=selection?(n&&key!=='Found'?'−':'')+t('pvAmount',{n}):'—';
-  }
-  const n=selection?.add.length??0;
-  $('#pvAmount').textContent=selection?t('pvAmount',{n}):'—';
+  const manual=s.miss?.boxes.length||0;
+  const values=selection&&(s.miss?[manual,selection.add.length,selection.excluded]:[selection.found,selection.duplicates,selection.excluded]);
+  ['Found','Duplicates','Excluded'].forEach((key,i)=>{
+    const n=values?.[i];
+    $('#pv'+key).textContent=values?(n&&i&&!s.miss?'−':'')+t('pvAmount',{n}):'—';
+  });
+  if(s.miss)updateMissedCandidates(s);
+  const n=selection?selection.add.length+manual:0;
+  $('#pvAmount').textContent=selection?t('pvAmount',{n:n+(s.miss?.count||0)}):'—';
   $('#pvAdd').textContent=t('pvAdd',{n});$('#pvAdd').disabled=!n;
   previewStatus(run,selection);
 }
@@ -3351,23 +3531,28 @@ for(const btn of $$('.pv-ticks button'))btn.onclick=()=>setPreviewLevel(Number(b
 $('#pvDetail').onchange=()=>{const run=quickState.run;if(run?.preview)loadPreviewType(run,run.category)};
 $('#pvRestore').onclick=()=>{quickState.run.preview.type.excluded.clear();setPreviewVisibility(true);updatePreview()};
 $('#pvAdd').onclick=()=>{
-  const run=quickState.run,s=run?.preview;if(!s?.pool||!previewDialog.open)return;
+  const run=quickState.run,s=run?.preview;if(!s||!previewDialog.open)return;
+  if(s.miss?.editing){detectMissedExamples(run);return}
+  if(!s.pool)return;
   if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
   const {add,duplicates}=previewSelection(s.pool,s.type.level,s.type.excluded);
-  if(!add.length)return;
+  if(!add.length&&!s.miss)return;
   const im=s.image;
   resetReviewSelection();selectedMarkerId=null;
-  $('#highDetail').checked=run.highDetail;
-  quickState.presetCategory=null;
+  if(!s.miss){$('#highDetail').checked=run.highDetail;quickState.presetCategory=null}
   const applied=quickCommitResult(run,im,add);
   run.rows.push({imageId:im.id,name:im.name,...applied,duplicates,truncated:s.pool.truncated});
   finishQuickDetection(run,'done');
 };
 function setPreviewVisibility(visible){
   const s=quickState.run.preview;s.hidden=!visible;
-  $('#pvMarks').hidden=$('#pvChoices').hidden=!visible;
+  $('#pvChoices').hidden=!visible;
+  $('#pvMarks').hidden=!visible||!!s.miss&&!$('#missShowCounted').checked;
+  $('#missBoxes').hidden=!visible||!s.miss;
+  if(!visible)cancelMissedDrag(s);
   $('#pvRegion').hidden=!visible||!s.region;
   $('#pvVisibility').setAttribute('aria-pressed',String(!visible));
+  $('#pvVisibility').setAttribute('aria-label',t(visible?'pvHide':'pvShow'));
   $('#pvVisibility span').textContent=t(visible?'pvHide':'pvShow');
 }
 $('#pvVisibility').onclick=()=>setPreviewVisibility(quickState.run.preview.hidden);
@@ -3380,6 +3565,7 @@ function layoutPreview(){
   s.w=w*scale;s.h=h*scale;s.x=limit(s.x,s.w-width);s.y=limit(s.y,s.h-height);
   Object.assign($('#pvStage').style,{width:s.w+'px',height:s.h+'px',left:((width-s.w)/2+s.x)+'px',top:((height-s.h)/2+s.y)+'px'});
   previewViewport.style.cursor=s.zoom>1?'grab':'default';
+  if(s.miss?.editing)updateMissedTool(s);
   $('#pvFit').textContent=Math.round(s.zoom*100)+'%';
   $('#pvZoomOut').disabled=s.zoom===1;$('#pvZoomIn').disabled=s.zoom===8;
 }
@@ -3400,6 +3586,7 @@ $('#pvFit').onclick=()=>previewZoom(0);
 new ResizeObserver(layoutPreview).observe(previewViewport);
 previewViewport.addEventListener('keydown',e=>{
   const s=quickState.run.preview;
+  if(s.miss?.editing&&missedKey(s,e))return;
   if(e.key==='+'||e.key==='=')previewZoom(1.5);
   else if(e.key==='-')previewZoom(1/1.5);
   else if(e.key==='0')previewZoom(0);
@@ -3414,6 +3601,7 @@ function previewPoint(e){
   return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};
 }
 previewViewport.addEventListener('wheel',e=>{
+  if(quickState.run.preview.pointers.size)return;
   e.preventDefault();const {x,y}=previewPoint(e);previewZoom(e.deltaY<0?1.15:1/1.15,x,y);
 },{passive:false});
 function previewGesture(s){
@@ -3423,6 +3611,7 @@ function previewGesture(s){
 previewViewport.addEventListener('pointerdown',e=>{
   const s=quickState.run?.preview;if(!s||e.button!==0||s.pointers.size>=2)return;
   s.dragged=s.pointers.size>0;s.pointers.set(e.pointerId,previewPoint(e));
+  if(s.miss?.editing)startMissedDrag(s,e);
   s.start=previewGesture(s);e.target.setPointerCapture(e.pointerId);
 });
 previewViewport.addEventListener('pointermove',e=>{
@@ -3430,15 +3619,213 @@ previewViewport.addEventListener('pointermove',e=>{
   const old=previewGesture(s);s.pointers.set(e.pointerId,previewPoint(e));
   const next=previewGesture(s);
   if(!s.dragged&&Math.hypot(next.x-s.start.x,next.y-s.start.y)<5)return;
+  if(s.miss?.drag){s.dragged=true;moveMissedDrag(s,e);return}
   s.dragged=true;s.x+=next.x-old.x;s.y+=next.y-old.y;
   previewZoom(old.distance&&next.distance?next.distance/old.distance:1,next.x,next.y);
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])previewViewport.addEventListener(event,e=>{
-  quickState.run?.preview?.pointers.delete(e.pointerId);
+  const s=quickState.run?.preview;if(!s?.pointers.delete(e.pointerId))return;
+  if(s.miss?.drag)endMissedDrag(s,e,event==='pointerup');
 });
 previewViewport.addEventListener('click',e=>{
   if(e.detail&&quickState.run?.preview?.dragged){e.preventDefault();e.stopPropagation()}
 },true);
+// Missed items are a temporary prompt, scoped to this photo and active type.
+// The separate draft prevents retries and cancelled runs changing saved examples.
+function configureMissedPreview(s){
+  const m=s.miss,editing=m?.editing;
+  if(m)previewDialog.dataset.miss=editing?'pick':'review';
+  else delete previewDialog.dataset.miss;
+  $('#missTarget').hidden=$('#missKey').hidden=$('#missCountLabel').hidden=!m;
+  $('#missPick').hidden=!editing;$('#missCandidates').hidden=true;
+  $('#pvCountKey').hidden=!!m;$('#missShowCounted').checked=!!editing;
+  $('#missPan').hidden=true;$('#pvStatus').textContent='';
+  const title=t(m?editing?'missOpen':'missReview':'pvTitle');
+  $('#pvTitle').textContent=title;previewViewport.setAttribute('aria-label',title);
+  $('.pv-panel').setAttribute('aria-label',m?$('#missType').textContent:t('pvType'));
+  $('#pvHint').textContent=t(editing?'missHint':'pvHint');
+  $('#pvCancel').textContent=t(m&&!editing?'missEdit':'cancel');
+  $('.pv-total strong').textContent=t(m?'missTotal':'pvTotal');
+  $('#pvResultsLabel').textContent=t(m?'missReview':'pvResults');
+  const labels=m?['missPicked','missFound','pvExcluded']:['pvFound','pvDuplicates','pvExcluded'];
+  $$('.pv-stats dt').forEach((dt,i)=>dt.textContent=t(labels[i]));
+  $('.pv-settings').scrollTop=0;
+}
+function clearMissedElements(s){
+  cancelMissedDrag(s);s.miss?.observer?.disconnect();
+  $('#missExamples').replaceChildren();$('#missCandidates').replaceChildren();$('#missBoxes').replaceChildren();
+  $('#missTarget canvas')?.remove();$('#missType').textContent='';
+}
+function missedTile(box,rotation){
+  const r=autoDisplayBox(box,rotation),photo=$('#pvImage'),tile=document.createElement('canvas');
+  tile.width=tile.height=144;
+  const w=r.w*photo.width,h=r.h*photo.height,scale=Math.min(144/w,144/h);
+  tile.getContext('2d').drawImage(photo,r.x*photo.width,r.y*photo.height,w,h,(144-w*scale)/2,(144-h*scale)/2,w*scale,h*scale);
+  return tile;
+}
+function renderMissedExamples(s){
+  const m=s.miss;
+  $('#missPicked').value=m.boxes.length+' / 3';
+  $('#missClear').disabled=!m.boxes.length;
+  $('#missBoxes').replaceChildren();$('#missExamples').replaceChildren();
+  for(let i=0;i<3;i++){
+    const box=m.boxes[i],letter='ABC'[i];
+    if(!box){
+      const empty=document.createElement('span');empty.className='miss-tile';empty.textContent=letter;
+      $('#missExamples').append(empty);continue;
+    }
+    const remove=()=>{
+      if(!m.editing||quickState.run?.preview!==s)return;
+      m.boxes.splice(i,1);$('#pvStatus').textContent='';renderMissedExamples(s);
+      previewViewport.focus({preventScroll:true});
+    };
+    const mark=document.createElement(m.editing?'button':'span');
+    mark.className='pv-box miss-mark';mark.dataset.letter=letter;
+    positionPreviewBox(mark,box,s.rotation);$('#missBoxes').append(mark);
+    if(!m.editing)continue;
+    const crop=document.createElement('button');crop.className='miss-tile';crop.dataset.letter=letter;
+    crop.append(missedTile(box,s.rotation));$('#missExamples').append(crop);
+    for(const el of [mark,crop]){
+      el.type='button';el.setAttribute('aria-label',t('missRemove',{name:letter}));el.onclick=remove;
+    }
+    mark.onfocus=()=>{if(mark.matches(':focus-visible'))revealPreviewBox(s,box)};
+  }
+  if(m.editing){
+    $('#pvAdd').textContent=t('missDetect');$('#pvAdd').disabled=!s.drawn||!m.boxes.length;
+  }
+}
+function addMissedExample(s,box){
+  const m=s.miss,reason=missedBoxError(s.image,m.boxes,box);
+  $('#pvStatus').textContent=reason?t(reason):'';
+  if(reason)return;
+  m.boxes.push(box);renderMissedExamples(s);
+}
+$('#missClear').onclick=()=>{
+  const s=quickState.run?.preview;if(!s?.miss?.editing)return;
+  s.miss.boxes=[];$('#pvStatus').textContent='';renderMissedExamples(s);previewViewport.focus();
+};
+$('#missShowCounted').onchange=()=>setPreviewVisibility(true);
+function detectMissedExamples(run){
+  const s=run.preview,m=s.miss;
+  if(!m.editing||!s.drawn||!m.boxes.length)return;
+  if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
+  cancelMissedDrag(s);m.editing=false;
+  configureMissedPreview(s);renderMissedExamples(s);previewZoom(0);
+  loadPreviewType(run,run.category);$('#pvRange').focus({preventScroll:true});
+}
+function editMissedExamples(run){
+  const s=run.preview,m=s.miss;
+  // Changing a single box invalidates the worker's cached embedding and scores.
+  s.token++;run.cancelInference?.();m.observer?.disconnect();
+  if(s.pool)m.omitted=s.pool.accepted.filter(b=>s.type.excluded.has(b));
+  s.type.excluded.clear();s.type.pools.clear();m.editing=true;m.pan=false;
+  $('#missCandidates').replaceChildren();
+  configureMissedPreview(s);previewZoom(0);
+  loadPreviewType(run,run.category);previewViewport.focus({preventScroll:true});
+}
+function restoreMissedExclusions(s,pool){
+  for(const b of pool.accepted){
+    if(s.miss.omitted.some(old=>autoOverlap(old,b).iou>=.5))s.type.excluded.add(b);
+  }
+}
+function renderMissedCandidates(s,buttons){
+  const root=$('#missCandidates'),fragment=document.createDocumentFragment();
+  s.miss.observer?.disconnect();
+  // Decode thumbnails only when scrolled into view, including on very dense photos.
+  const observer=s.miss.observer=new IntersectionObserver(entries=>{
+    if(quickState.run?.preview!==s||s.miss.observer!==observer||!s.pool)return;
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const el=entry.target;observer.unobserve(el);
+      if(!el.firstChild)el.append(missedTile(s.pool.accepted[Number(el.dataset.index)],s.rotation));
+    }
+  },{root,rootMargin:'80px'});
+  s.pool.accepted.forEach((box,i)=>{
+    const tile=document.createElement('button'),mark=buttons[i];
+    tile.type='button';tile.className='miss-tile';tile.dataset.index=i;
+    tile.setAttribute('aria-label',t('pvChoice',{n:i+1}));
+    tile.onclick=()=>{setPreviewVisibility(true);mark.click()};
+    fragment.append(tile);observer.observe(tile);
+  });
+  root.replaceChildren(fragment);root.scrollLeft=0;
+}
+function updateMissedCandidates(s){
+  const root=$('#missCandidates'),boxes=$('#pvChoices').children;
+  root.hidden=!s.pool;
+  if(root.hidden)return;
+  root.dataset.empty=!boxes.length||boxes[0].hidden?t('missOnly'):'';
+  for(let i=0;i<boxes.length;i++){
+    const tile=root.children[i],mark=boxes[i],pressed=mark.getAttribute('aria-pressed');
+    if(tile.hidden!==mark.hidden)tile.hidden=mark.hidden;
+    if(tile.getAttribute('aria-pressed')!==pressed)tile.setAttribute('aria-pressed',pressed);
+  }
+}
+function updateMissedTool(s){
+  const m=s.miss;
+  if(s.zoom===1)m.pan=false;
+  $('#missPan').hidden=s.zoom===1;
+  $('#missPan').textContent=t(m.pan?'missDraw':'missMove');
+  $('#missPan').setAttribute('aria-pressed',String(m.pan));
+  previewViewport.style.cursor=m.pan?'grab':'crosshair';
+}
+$('#missPan').onclick=()=>{
+  const s=quickState.run.preview;cancelMissedDrag(s);s.miss.pan=!s.miss.pan;
+  updateMissedTool(s);setPreviewVisibility(true);
+};
+function cancelMissedDrag(s){
+  if(!s.miss)return;
+  s.miss.drag=null;s.miss.cursor=null;
+  $('#missDraft').hidden=$('#missCursor').hidden=true;
+}
+function startMissedDrag(s,e){
+  cancelMissedDrag(s);
+  if(!s.drawn||s.hidden||s.miss.pan||s.pointers.size>1||e.target.closest('.miss-mark'))return;
+  const r=$('#pvStage').getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  s.miss.drag={id:e.pointerId,r,x:e.clientX,y:e.clientY};
+}
+function missedDragBox(s,e){
+  const {x,y,r}=s.miss.drag;
+  return autoOriginalRect((x-r.left)/r.width,(y-r.top)/r.height,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,s.rotation);
+}
+function moveMissedDrag(s,e){
+  const el=$('#missDraft');el.hidden=false;
+  positionPreviewBox(el,missedDragBox(s,e),s.rotation);
+}
+function endMissedDrag(s,e,commit){
+  const {id,x,y,r}=s.miss.drag,now=$('#pvStage').getBoundingClientRect();
+  const same=['left','top','width','height'].every(k=>Math.abs(now[k]-r[k])<.5);
+  if(commit&&same&&id===e.pointerId&&s.miss.editing&&!s.hidden){
+    // Touch browsers can retarget the compatibility click to the newly
+    // inserted remove button. Consume this click until the next pointerdown.
+    s.dragged=true;
+    const box=missedDragBox(s,e);
+    if(Math.hypot(e.clientX-x,e.clientY-y)<5){
+      const p=fromDisplayNorm((x-r.left)/r.width,(y-r.top)/r.height,s.rotation);
+      addMissedExample(s,missedTapBox(s.image,quickState.run.category,p.x,p.y));
+    }else addMissedExample(s,box);
+  }
+  cancelMissedDrag(s);
+}
+function missedKey(s,e){
+  if(e.target!==previewViewport||s.hidden||!s.drawn||s.miss.pan)return false;
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return false;
+  e.preventDefault();
+  const region=s.region||{x:0,y:0,w:1,h:1};
+  const p=s.miss.cursor||toDisplayNorm(region.x+region.w/2,region.y+region.h/2,s.rotation);
+  if(e.key==='Enter'||e.key===' '){
+    const q=fromDisplayNorm(p.u,p.v,s.rotation);
+    addMissedExample(s,missedTapBox(s.image,quickState.run.category,q.x,q.y));
+  }else{
+    const step=e.shiftKey?1:8;
+    p.u=Math.min(1,Math.max(0,p.u+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))/s.w));
+    p.v=Math.min(1,Math.max(0,p.v+step*((e.key==='ArrowDown')-(e.key==='ArrowUp'))/s.h));
+  }
+  s.miss.cursor=p;
+  const cursor=$('#missCursor');cursor.hidden=false;cursor.style.left=p.u*100+'%';cursor.style.top=p.v*100+'%';
+  revealPreviewBox(s,{...fromDisplayNorm(p.u,p.v,s.rotation),w:0,h:0});
+  return true;
+}
 // SENSITIVITY:UI:END
 $('#appLicenseDetails').addEventListener('toggle',async()=>{
   if(!$('#appLicenseDetails').open)return;
