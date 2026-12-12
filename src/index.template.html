@@ -694,6 +694,103 @@ span.miss-mark{pointer-events:none}
   #sensitivityDlg[data-miss] #pvVisibility svg{width:19px;height:19px}
   #sensitivityDlg[data-miss] .pv-actions .btn{padding:4px}
 }
+/* Correction mode shares the same photo geometry and run lock as the preview. */
+#fbPhoto,#fbOpen{color:var(--accent);border-color:var(--accent)}
+#fbSaved{padding:12px;background:var(--surface2);border-radius:12px;display:grid;gap:8px;font-size:13px}
+#fbSaved .pv-row{gap:8px;flex-wrap:wrap}
+#fbSaved label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#fbSaved select{width:auto;min-width:90px}
+#fbSavedTiles,#fbChanges{overflow-x:auto;gap:8px;padding:6px 3px}
+#fbSavedTiles canvas{width:44px;height:44px;background:white;border-radius:7px;flex:none}
+#fbFromMiss{display:block;width:100%;padding:8px;margin-bottom:8px;min-height:38px;font-size:14px;color:var(--accent)}
+#sensitivityDlg[data-fb] :is(#missPick,#missKey,#missCountLabel,#pvAdjust,#pvTypes,#pvType,.pv-result-key,#pvCountKey){display:none}
+#sensitivityDlg[data-fb] .pv-total{display:flex}
+#sensitivityDlg[data-fb] .pv-legend{gap:16px}
+#sensitivityDlg[data-fb] #missTarget{margin-bottom:0}
+#sensitivityDlg[data-fb] .pv-actions{grid-template-columns:2fr 3fr}
+#sensitivityDlg[data-fb] .miss-mark,#sensitivityDlg[data-fb] #missDraft{border-color:#38dfa1;background:#23d49417}
+#sensitivityDlg[data-fb] .miss-mark:before,.fb-add:before{content:'+';background:#087153;color:white}
+#sensitivityDlg .fb-mark{pointer-events:auto;cursor:pointer;background:transparent}
+#sensitivityDlg[data-fb] .pv-counted:before{display:none}
+#sensitivityDlg[data-fb] #pvMarks .pv-counted{border:2px dotted #b4c1bd;opacity:.85}
+#sensitivityDlg[data-fb=compare] .pv-box{pointer-events:none}
+#sensitivityDlg[data-fb=compare] .miss-tile:disabled:after{display:none}
+#sensitivityDlg[data-fb] #pvStatus[data-warning]{color:#9a311c;font-weight:650}
+.fb-mark.pv-skip{background:#dc332229}
+#fbViews{display:flex;gap:4px;padding:4px;background:#eff3ef;border-radius:9px;margin:4px 12px}
+.fb-segment{display:flex;gap:3px;padding:3px;background:var(--surface2);border-radius:9px}
+#fbViews button,.fb-segment button{min-width:0;flex:1;min-height:36px;font-size:14px;font-weight:650;border:none;background:transparent;border-radius:7px;padding:4px;color:var(--muted)}
+#fbViews button[aria-pressed=true],.fb-segment button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 4px #14362224}
+#fbViews{width:min(460px,95%);align-self:center}
+.fb-section{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.fb-section label{display:flex;align-items:center;gap:9px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
+.fb-section label:has(input:disabled){color:var(--muted);cursor:default}
+.fb-section input{width:18px;height:18px;accent-color:var(--accent);flex:none;margin:0}
+.fb-section .pv-row{font-size:16px}
+.fb-section output{font-weight:700;color:var(--accent)}
+#fbMinusN{color:#ab392c}
+.fb-picks{display:flex;gap:12px;align-items:center;min-height:70px}
+.fb-picks .miss-strip{gap:8px;flex:none}
+.fb-picks .miss-strip:empty{display:none}
+.fb-picks>span,#fbNote,#fbLimit{font-size:13px;color:var(--muted);line-height:1.6}
+#fbLimit{color:#984318}
+#fbNote,#fbLimit{margin:12px 0 0}
+#fbNote:empty,#fbLimit:empty,#fbChanges:empty{display:none}
+#fbPanel .miss-tile{flex:none;width:52px;height:52px;border-color:#198562}
+#fbPanel .miss-tile:before{display:none}
+#fbPanel .fb-negative{border-color:#bc4239}
+#fbPanel .miss-tile:disabled{opacity:1}
+#fbPanel span.miss-tile:after{display:none}
+#fbChanges .miss-tile:before{display:grid;background:var(--accent);color:white;content:'+'}
+#fbChanges .fb-negative:before{background:#a63328;content:'×'}
+#fbChanges .miss-tile{width:44px;height:44px}
+.fb-strength{margin:14px 0 16px}
+.fb-strength .fb-segment{margin-top:7px}
+#fbCounts{font-weight:700}
+#sensitivityDlg[data-fb=compare] .fb-picks>span,#sensitivityDlg[data-fb=compare] .fb-section .pv-row{display:none}
+#sensitivityDlg[data-fb=compare] .fb-section{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 0}
+#sensitivityDlg[data-fb=compare] .fb-picks{order:2;min-height:0}
+#sensitivityDlg[data-fb=compare] .fb-picks .miss-tile{height:32px;width:32px}
+@media(max-width:900px),(max-height:600px){
+ #sensitivityDlg[data-fb] .pv-legend{gap:10px;padding-block:4px}
+ #sensitivityDlg[data-fb] .pv-total{margin-bottom:5px}
+ #sensitivityDlg[data-fb] .pv-actions .btn,#fbFromMiss{font-size:13px}
+ #fbFromMiss{min-height:32px;margin-bottom:4px;padding:4px}
+ #fbViews{margin:1px 6px 4px;padding:2px}
+ #fbViews button,.fb-segment button{min-height:34px;font-size:13px}
+ .fb-section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;padding:7px 0 4px}
+ .fb-section label{grid-column:1/-1;font-size:13px;min-height:32px;gap:6px}
+ .fb-section .pv-row{font-size:14px;justify-content:flex-start;gap:8px}
+ .fb-picks{min-height:0;gap:5px}
+ .fb-picks>span{display:none}
+ #fbPanel .miss-tile{width:36px;height:36px}
+ .fb-picks .miss-strip{padding:4px 3px}
+ #fbNote,#fbLimit{margin-top:4px;font-size:12px;line-height:1.4}
+ .fb-strength{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0;font-size:13px}
+ .fb-strength .fb-segment{margin:0;flex:1;max-width:66%}
+ #sensitivityDlg[data-fb=compare] .fb-section{padding:3px 0}
+ #sensitivityDlg[data-fb=compare] .fb-picks .miss-tile{width:26px;height:26px}
+ #fbChanges .miss-tile{width:34px;height:34px}
+ #fbPanel .pv-row{font-size:13px}
+ #fbChanges{padding-block:5px}
+ #sensitivityDlg[data-fb] #missTarget canvas{display:none}
+ #fbSaved .btn{min-height:34px}
+ #sensitivityDlg[data-fb] .pv-settings{padding:6px 11px}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #sensitivityDlg[data-fb] .pv-panel{max-height:46dvh}
+ #sensitivityDlg[data-fb] .pv-total{display:none}
+ #sensitivityDlg[data-fb] .pv-note{padding:0 6px 4px}
+ #sensitivityDlg[data-fb] #pvHint{line-height:1.3}
+ #sensitivityDlg[data-fb] .pv-footer{padding:5px 8px}
+}
+@media(max-width:370px){
+ #fbPanel .miss-tile{width:29px;height:29px}
+ #sensitivityDlg[data-fb] .pv-settings{padding-inline:8px}
+ #sensitivityDlg[data-fb=compare] .fb-picks{display:none}
+ #sensitivityDlg[data-fb] .pv-actions{grid-template-columns:3fr 5fr}
+ #sensitivityDlg[data-fb] .pv-actions .btn{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -763,6 +860,7 @@ span.miss-mark{pointer-events:none}
     <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
     <div id="photoDetectionResult" class="photo-detection-result" hidden>
       <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button id="fbPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="fbShort"></button>
       <button id="missPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="missPick"></button>
       <button id="comparePhoto" class="btn small" type="button" data-i18n="comparePhoto">元写真と比較</button>
       <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
@@ -786,7 +884,12 @@ span.miss-mark{pointer-events:none}
         <span><strong id="detailTitle" data-i18n="highDetail">高精度検出</strong>
         <span class="detail-note" id="detailNote" data-i18n="detailNote">小さな対象向け。4分割して追加で探すため、時間がかかります。</span></span>
       </label>
-      <div class="detection-run-actions"><button id="quickCurrent" aria-describedby="quickReferenceHint" class="btn primary" type="button" disabled>この写真を検出</button><button type="button" class="btn soft" id="previewOpen" aria-haspopup="dialog" aria-describedby="quickReferenceHint" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvOpen"></span></button><button type="button" id="missOpen" class="btn" data-i18n="missOpen" aria-haspopup="dialog" disabled></button><button id="quickAll" aria-describedby="quickReferenceHint" class="btn" type="button" data-i18n="quickAll" disabled>全写真を検出</button></div>
+      <div class="detection-run-actions"><button id="quickCurrent" aria-describedby="quickReferenceHint" class="btn primary" type="button" disabled>この写真を検出</button><button type="button" class="btn soft" id="previewOpen" aria-haspopup="dialog" aria-describedby="quickReferenceHint" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvOpen"></span></button><button type="button" id="fbOpen" class="btn soft" data-i18n="fbOpen" aria-haspopup="dialog" disabled></button><button type="button" id="missOpen" class="btn" data-i18n="missOpen" aria-haspopup="dialog" disabled></button><button id="quickAll" aria-describedby="quickReferenceHint" class="btn" type="button" data-i18n="quickAll" disabled>全写真を検出</button></div>
+      <div id="fbSaved" hidden>
+        <div class="pv-row"><strong id="fbSavedTitle"></strong><button id="fbReset" type="button" class="btn small" data-i18n="fbReset"></button></div>
+        <div id="fbSavedTiles" class="miss-strip"></div>
+        <label><span data-i18n="fbStrength"></span><select id="fbSavedStrength" class="select"><option value="0" data-i18n="fbLight"></option><option value="1" data-i18n="fbNormal"></option><option value="2" data-i18n="fbStrong"></option></select></label>
+      </div>
       <p class="detection-review-note" data-i18n="quickReviewGuide">写真上で結果を確認・修正したら、「完了」にチェックできます。</p>
       <details class="detect-options"><summary data-i18n="detectOptions">検出の詳細設定</summary><div class="detection-options"><label class="quick-mode"><span data-i18n="autoThreshold">検出の感度</span><select id="autoThreshold" class="select"><option value="0.01" data-i18n="autoExplore">多めに拾う</option><option value="0.05" selected data-i18n="autoBroad">標準</option><option value="0.25" data-i18n="autoBalanced">絞り込む</option></select></label><label class="quick-mode"><span data-i18n="quickModeLabel">再検出の扱い</span><select id="quickMode" class="select"><option value="append" data-i18n="quickModeAppend">追加検出</option><option value="replace" data-i18n="quickModeReplace">未編集の自動結果を置換</option></select></label><div class="detection-region-row"><button id="detectionRegionOpen" class="btn small" type="button" data-i18n="regionTitle">検出範囲</button><span id="detectionRegionSummary" class="quick-reference-hint"></span></div></div></details>
     </div></section><section id="inspectorProject" role="tabpanel" aria-labelledby="inspectorTabProject" hidden>  <div id="projectSide" class="side"><div id="photoReviewBar" class="photo-review" hidden><div class="photo-review-heading"><strong data-i18n="photoReviewTools">この写真の確認</strong><span id="inspectorPhotoName"></span></div><div class="photo-review-actions"><button id="reviewPhoto" class="btn small" type="button" data-i18n="reviewPhoto">要確認を解除</button></div></div>
@@ -832,11 +935,17 @@ span.miss-mark{pointer-events:none}
         </div>
       </div>
       <div class="pv-legend">
+        <span class="fb-key" hidden><i class="pv-key pv-counted"></i><span id="fbKeepLabel"></span></span>
+        <span class="fb-key" hidden><i class="pv-key fb-add"></i><span data-i18n="fbExtra"></span></span>
+        <span class="fb-key" hidden><i class="pv-key pv-skip"></i><span data-i18n="fbDrop"></span></span>
         <label id="missCountLabel" hidden><input id="missShowCounted" type="checkbox"><span data-i18n="pvCounted"></span></label>
         <span id="missKey" hidden><i class="pv-key miss-mark" data-letter="A"></i><span data-i18n="missExample"></span></span>
         <span class="pv-result-key"><i class="pv-key"></i><span data-i18n="pvNew"></span></span>
         <span id="pvCountKey"><i class="pv-key pv-counted"></i><span data-i18n="pvCounted"></span></span>
         <span class="pv-result-key"><i class="pv-key pv-skip"></i><span data-i18n="pvSkip"></span></span>
+      </div>
+      <div id="fbViews" role="group" data-i18n-aria-label="fbDiff" hidden>
+        <button type="button" data-view="before"></button><button type="button" data-view="after"></button><button type="button" data-view="diff" data-i18n="fbDiff"></button>
       </div>
       <div class="pv-note">
         <p id="pvStatus" role="status"></p>
@@ -848,6 +957,31 @@ span.miss-mark{pointer-events:none}
         <strong id="pvType" data-i18n="pvType"></strong>
         <div id="pvTypes" role="group" aria-labelledby="pvType"></div>
         <div id="missTarget" hidden><i id="missDot"></i><strong id="missType"></strong><span id="missCount"></span></div>
+        <div id="fbPanel" hidden>
+          <div class="fb-section" id="fbPlusGroup">
+            <div class="pv-row"><strong data-i18n="missPick"></strong><output id="fbPlusN"></output></div>
+            <div class="fb-picks"><div id="fbPlus" class="miss-strip"></div><span data-i18n="fbPositiveHint"></span></div>
+            <label><input type="checkbox" id="fbSavePlus" autocomplete="off"><span data-i18n="fbSavePlus"></span></label>
+          </div>
+          <div class="fb-section" id="fbMinusGroup">
+            <div class="pv-row"><strong data-i18n="fbMinusTitle"></strong><output id="fbMinusN"></output></div>
+            <div class="fb-picks"><div id="fbMinus" class="miss-strip"></div><span data-i18n="fbNegativeHint"></span></div>
+            <label><input type="checkbox" id="fbSaveMinus" autocomplete="off"><span data-i18n="fbSaveMinus"></span></label>
+          </div>
+          <p id="fbLimit" role="status"></p>
+          <div id="fbCompare" hidden>
+            <div class="fb-strength"><strong data-i18n="fbStrength"></strong>
+              <div class="fb-segment" role="group" data-i18n-aria-label="fbStrength">
+                <button type="button" data-strength="0" data-i18n="fbLight"></button>
+                <button type="button" data-strength="1" data-i18n="fbNormal"></button>
+                <button type="button" data-strength="2" data-i18n="fbStrong"></button>
+              </div>
+            </div>
+            <div class="pv-row"><strong data-i18n="fbDelta"></strong><output id="fbCounts"></output></div>
+            <div class="miss-strip" id="fbChanges"></div>
+          </div>
+          <p id="fbNote"></p>
+        </div>
         <div id="missPick" hidden>
           <div class="pv-row"><strong data-i18n="missPick"></strong><output id="missPicked"></output></div>
           <p data-i18n="missIntro"></p>
@@ -884,6 +1018,7 @@ span.miss-mark{pointer-events:none}
       </div>
       <div class="pv-footer">
         <div class="pv-row pv-total"><strong data-i18n="pvTotal"></strong><output id="pvAmount" aria-live="polite"></output></div>
+        <button type="button" id="fbFromMiss" class="btn" data-i18n="fbFromMiss" hidden></button>
         <div class="pv-actions">
           <button type="button" class="btn" id="pvCancel" data-i18n="cancel"></button>
           <button type="button" class="btn primary" id="pvAdd" disabled></button>
@@ -1020,6 +1155,7 @@ span.miss-mark{pointer-events:none}
 <summary data-i18n="helpMoreTitle">便利な操作・保存の補足</summary>
 <p data-i18n="helpReviewDetails">番号をタップすると、移動、種類の変更、要確認、削除ができます。「複数選択」でマーカーをタップするか、「範囲」で囲んで一括削除できます。</p>
 <p data-i18n="quickHelp">検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。</p>
+<p data-i18n="fbHelp"></p>
 <p data-i18n="missHelp"></p>
 <p data-i18n="pvHelp"></p>
 <p data-i18n="detailHelp">小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は対象範囲全体と4つの区画を順に調べ、重複する枠をまとめます。見落としや二重カウントがないか確認してください。</p>
@@ -1235,6 +1371,48 @@ Object.assign(I18N.en,{
   missSmall:'Draw a larger box around the whole item.',missOnly:'Only your examples',missLimit:'Choose up to three examples.',missOutside:'Choose an item inside the detection area.',missDuplicate:'This overlaps a counted item or a selected example.',
   missEmpty:'No new matches. You can still add the items you marked.',missRemove:'Remove example {name}',missMove:'Pan',missDraw:'Draw',
   missHelp:'Choose Add missed items after detection, or Find missed items in Detection. Draw around 1–3 missed objects of the active type. Tapping uses nearby boxes to estimate the size. Review the new matches, then add the yellow examples and green matches together. Existing markers and saved examples stay intact.'
+});
+Object.assign(I18N.ja,{
+  fbOpen:'検出結果を修正',fbShort:'結果を修正',fbMinusTitle:'誤検出を除外',fbFromMiss:'この見本を次の検出にも使う',
+  fbPositiveHint:'見逃したものを1個ずつ囲むかタップ',fbNegativeHint:'余分な白い枠をタップ',
+  fbSavePlus:'次の検出でも見本に使う',fbSaveMinus:'次の検出でも似たものを除外する',
+  fbStrength:'除外の強さ',fbLight:'弱め',fbNormal:'標準',fbStrong:'強め',fbBefore:'変更前',fbAfter:'変更後',fbDiff:'差分',
+  fbCommon:'変更なし',fbExtra:'追加',fbDrop:'除外',fbDelta:'変更による差分',fbDeltaCount:'＋{a}個　−{r}個',
+  fbCompare:'次の写真で比較',fbSame:'この写真で比較',fbReturn:'修正に戻る',fbOnly:'この写真だけ修正',fbApply:'修正と設定を保存',
+  fbEditHint:'枠なしを追加、白い枠を除外。各3個まで、もう一度タップで戻せます。',
+  fbNote:'手動・編集済み・要確認の印は残ります。チェックを外すと今回だけ修正します。',
+  fbPrivacy:'登録すると、枠の外も含む縮小写真が作業に残ります。',
+  fbProposed:'変更後の検出数',fbOldCount:'変更前の検出数',fbCurrent:'この種類の合計',fbSourceTotal:'「{name}」のこの種類は修正後に{n}個になります。ほかの写真のカウントは変わりません。',
+  fbAllRemoved:'すべての候補が除外されます。除外を弱めるか、チェックを外して確認してください。',
+  fbTest:'検出候補だけを比較します。正しい対象まで除外していないか確認してください。',
+  fbNoBase:'登録済みの見本がないため、変更前の候補は0個です。',
+  fbNoRef:'次回の除外には、数える対象の見本も登録してください。',fbMax:'{type}は計20個までです。選択を減らすか今回だけ修正してください。',
+  fbMaxMinus:'除外の見本',fbMaxPlus:'見本',fbLimit:'除外できるのは3個までです。',fbExtraDuplicate:'追加予定の枠と重複しています。',
+  fbMinusItem:'検出枠 {n} を除外・復元',fbRevert:'{name}の選択を取り消す',fbRunning:'比較用の検出中（{i} / {n}）',
+  fbSaved:'除外の見本 {n}個',fbReset:'すべて解除',fbResetDone:'除外の見本を解除しました',fbDone:'修正済み・合計{n}個',
+  fbCandidate:'追加予定 {n}個',fbTryAgain:'再試行',fbBadImage:'写真を読み込めませんでした。',fbNoChange:'設定を変更せず、今回の修正だけ反映します。',
+  fbHelp:'「結果を修正」または自動検出の「検出結果を修正」で、見逃しを囲み、今の種類の誤検出枠をタップします。各3個まで。チェックした見本は次の検出にも使います。次の写真（最後の写真なら同じ写真）で変更前・変更後・差分を確認し、保存します。比較先の印は変わりません。除外にも追加の検出を行うため時間がかかり、正しい対象も除外されることがあります。自動検出パネルから除外の強さを変更・解除できます。見本は写真全体の縮小画像と一緒に作業に保存されます。'
+});
+Object.assign(I18N.en,{
+  fbOpen:'Correct detections',fbShort:'Correct results',fbMinusTitle:'Exclude false matches',fbFromMiss:'Use these examples next time',
+  fbPositiveHint:'Draw a box or tap each missed item',fbNegativeHint:'Tap unwanted white boxes',
+  fbSavePlus:'Use as examples next time',fbSaveMinus:'Exclude similar items next time',
+  fbStrength:'Exclusion strength',fbLight:'Low',fbNormal:'Medium',fbStrong:'High',fbBefore:'Before',fbAfter:'After',fbDiff:'Changes',
+  fbCommon:'Unchanged',fbExtra:'Added',fbDrop:'Excluded',fbDelta:'Changes',fbDeltaCount:'+{a}　−{r}',
+  fbCompare:'Compare on next photo',fbSame:'Compare on this photo',fbReturn:'Edit corrections',fbOnly:'Correct this photo only',fbApply:'Save changes',
+  fbEditHint:'Mark missed items or tap unwanted white boxes. Up to three of each. Tap again to undo.',
+  fbNote:'Manual, edited and flagged marks stay. Uncheck both to fix only this photo.',
+  fbPrivacy:'Saving examples keeps a reduced copy of the entire photo in your work.',
+  fbProposed:'Matches after',fbOldCount:'Matches before',fbCurrent:'Total for this type',fbSourceTotal:'This type will have {n} marks on “{name}”. Other photos stay unchanged.',
+  fbAllRemoved:'All matches would be excluded. Try a lower strength or uncheck exclusions.',
+  fbTest:'Compare model matches only. Check that no correct matches have been excluded.',
+  fbNoBase:'No saved examples yet. Before starts at zero.',
+  fbNoRef:'Save a positive example to use exclusions next time.',fbMax:'Limit of 20 for {type}. Select fewer items or fix this photo only.',
+  fbMaxMinus:'exclusions',fbMaxPlus:'examples',fbLimit:'Exclude up to three boxes.',fbExtraDuplicate:'This overlaps a pending addition.',
+  fbMinusItem:'Exclude or restore match {n}',fbRevert:'Undo {name}',fbRunning:'Detecting for comparison ({i} / {n})',
+  fbSaved:'Exclusion examples ({n})',fbReset:'Clear all',fbResetDone:'Exclusion examples cleared',fbDone:'Corrected · {n} total',
+  fbCandidate:'Pending additions {n}',fbTryAgain:'Retry',fbBadImage:'Could not load photo.',fbNoChange:'Only this photo will change. Detection settings stay the same.',
+  fbHelp:'Choose Correct results or Detection → Correct detections. Box missed items and tap false matches of the active type, up to three of each. Check the examples to reuse. Compare before, after and changes on the next photo or the same photo at the end. Save to apply the corrections and settings together. Preview leaves other photos unchanged. Exclusions need an additional scan and may hide valid matches. Change their strength or clear them in Detection. Your work stores a reduced copy of the entire photo for each example source.'
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'「元写真と比較」のスライダーで、元の写真とすべての番号を見比べられます。作業画面で隠したマーカーも比較画面に表示されます。'});
@@ -1532,7 +1710,7 @@ function autoStopJob(){
 function autoJobCurrent(token,model,reference){return token===autoState.generation&&model===autoState.model&&autoOwnerCurrent(autoState.owner)&&(reference===undefined||reference===autoCurrentReference())}
 async function autoDetectWorker(){
   // Only explicit quick batches retain a session and copied prompt between photos.
-  let session,ort,busy=false,lastRequest=0;const promptCache={};
+  let session,ort,busy=false,lastRequest=0;const prompts=new Map();
   self.onmessage=async({data})=>{
     const batch=data.batch===true,requestId=data.requestId,started=performance.now();
     const post=result=>self.postMessage({...result,...(batch?{requestId}:{})});
@@ -1563,6 +1741,9 @@ async function autoDetectWorker(){
         for(let p=0;p<plane;p++){pixels[p]=rgba[p*4]/255;pixels[plane+p]=rgba[p*4+1]/255;pixels[2*plane+p]=rgba[p*4+2]/255}
         return{m,pixels};
       }
+      // One session, independent embeddings for each positive and exclusion prompt.
+      const key=data.promptId??0,promptCache=prompts.get(key)||{};
+      prompts.set(key,promptCache);
       const reference=promptCache.vpe?null:prepare(data.referenceBitmap||data.bitmap);
       const mask=reference?autoPromptMask(data.examples,reference.m):null;
       const candidates=[];let truncated=0;
@@ -1583,14 +1764,14 @@ async function autoDetectWorker(){
     }catch(error){failed=true;post({phase:'error',code:/^auto[A-Z]/.test(error.message)?error.message:'autoModelError',detail:String(error.message).slice(0,400)})}
     finally{
       data.bitmap?.close();data.referenceBitmap?.close();
-      if(!batch||failed){if(session)await session.release().catch(()=>{});session=null;ort=null;delete promptCache.vpe}
+      if(!batch||failed){if(session)await session.release().catch(()=>{});session=null;ort=null;prompts.clear()}
       busy=false;
     }
   };
 }
 // AUTO:ENGINE:END
 function activeImage(){return P?.images.find(x=>x.id===activeImageId)||null}function activeCategory(){return P?.categories.find(x=>x.id===activeCategoryId)||P?.categories[0]||null}function currentIndex(){return Math.max(0,P?.images.findIndex(x=>x.id===activeImageId)??0)}function totalMarkers(){return P?P.images.reduce((s,x)=>s+x.markers.length,0):0}function completedCount(){return P?P.images.filter(x=>x.completed).length:0}
-function normalizeProject(p,{viewer=false}={}){validateProject(p,{viewer});p=structuredClone(p);p.app='image-counter';p.schemaVersion=4;p.settings={...defaultSettings(),...(p.settings||{})};p.settings.draftCompression={...defaultSettings().draftCompression,...(p.settings.draftCompression||{})};p.settings.viewerCompression={...defaultSettings().viewerCompression,...(p.settings.viewerCompression||{})};p.categories=(p.categories||[]).map((c,i)=>({id:c.id||id(),name:c.name||`${t('type')} ${i+1}`,color:c.color||COLORS[i%COLORS.length],visible:c.visible!==false,...(c.detectionSensitivity!==undefined?{detectionSensitivity:c.detectionSensitivity}:{}),...(c.detectionReference?{detectionReference:c.detectionReference}:{})}));if(!p.categories.length)p.categories=newProject().categories;p.images=(p.images||[]).map((im,ii)=>({id:im.id||id(),name:im.name||`image-${ii+1}.jpg`,mime:im.mime||'image/jpeg',sourceMime:im.sourceMime||im.mime||'image/jpeg',dataUrl:im.dataUrl||'',width:+im.width||1,height:+im.height||1,byteSize:embeddedRasterBytes(im.dataUrl),sourceByteSize:+im.sourceByteSize||+im.byteSize||Math.round((im.dataUrl||'').length*.75),note:im.note||'',completed:!!im.completed,createdAt:im.createdAt||Date.now(),capturedAt:Number.isFinite(+im.capturedAt)?+im.capturedAt:null,capturedAtSource:im.capturedAtSource||'',adjustments:{...defaultAdjust(),...(im.adjustments||{})},...(im.detectionRegion!==undefined?{detectionRegion:structuredClone(im.detectionRegion)}:{}),...(im.detectionChecks!==undefined?{detectionChecks:im.detectionChecks.map(check=>({...check,reviewed:true}))}:{}),markers:(im.markers||[]).map((m,mi)=>({id:m.id||id(),shape:m.shape==='rect'?'rect':'point',categoryId:m.categoryId||p.categories[0].id,x:m.shape==='rect'?legacyRectStart(m.x,m.w):m.x,y:m.shape==='rect'?legacyRectStart(m.y,m.h):m.y,w:m.shape==='rect'?m.w:undefined,h:m.shape==='rect'?m.h:undefined,order:Number.isFinite(+m.order)?+m.order:mi+1,createdAt:m.createdAt||Date.now(),...normalizeMarkerReview(m)}))}));return p}
+function normalizeProject(p,{viewer=false}={}){validateProject(p,{viewer});p=structuredClone(p);p.app='image-counter';p.schemaVersion=4;p.settings={...defaultSettings(),...(p.settings||{})};p.settings.draftCompression={...defaultSettings().draftCompression,...(p.settings.draftCompression||{})};p.settings.viewerCompression={...defaultSettings().viewerCompression,...(p.settings.viewerCompression||{})};p.categories=(p.categories||[]).map((c,i)=>({id:c.id||id(),name:c.name||`${t('type')} ${i+1}`,color:c.color||COLORS[i%COLORS.length],visible:c.visible!==false,...(c.detectionExclusion?{detectionExclusion:c.detectionExclusion}:{}),...(c.detectionSensitivity!==undefined?{detectionSensitivity:c.detectionSensitivity}:{}),...(c.detectionReference?{detectionReference:c.detectionReference}:{})}));if(!p.categories.length)p.categories=newProject().categories;p.images=(p.images||[]).map((im,ii)=>({id:im.id||id(),name:im.name||`image-${ii+1}.jpg`,mime:im.mime||'image/jpeg',sourceMime:im.sourceMime||im.mime||'image/jpeg',dataUrl:im.dataUrl||'',width:+im.width||1,height:+im.height||1,byteSize:embeddedRasterBytes(im.dataUrl),sourceByteSize:+im.sourceByteSize||+im.byteSize||Math.round((im.dataUrl||'').length*.75),note:im.note||'',completed:!!im.completed,createdAt:im.createdAt||Date.now(),capturedAt:Number.isFinite(+im.capturedAt)?+im.capturedAt:null,capturedAtSource:im.capturedAtSource||'',adjustments:{...defaultAdjust(),...(im.adjustments||{})},...(im.detectionRegion!==undefined?{detectionRegion:structuredClone(im.detectionRegion)}:{}),...(im.detectionChecks!==undefined?{detectionChecks:im.detectionChecks.map(check=>({...check,reviewed:true}))}:{}),markers:(im.markers||[]).map((m,mi)=>({id:m.id||id(),shape:m.shape==='rect'?'rect':'point',categoryId:m.categoryId||p.categories[0].id,x:m.shape==='rect'?legacyRectStart(m.x,m.w):m.x,y:m.shape==='rect'?legacyRectStart(m.y,m.h):m.y,w:m.shape==='rect'?m.w:undefined,h:m.shape==='rect'?m.h:undefined,order:Number.isFinite(+m.order)?+m.order:mi+1,createdAt:m.createdAt||Date.now(),...normalizeMarkerReview(m)}))}));return p}
 // Older automatic rectangles carried a review flag until the first user edit.
 function normalizeMarkerReview(marker){
   if(marker.autoPending===true || marker.autoReplaceable===true)return {needsReview:false,autoReplaceable:true};
@@ -1617,7 +1798,13 @@ function validateProjectData(p,{viewer=false},rasterBytes){
   if(bytes>MAX_PROJECT_BYTES)fail();
   const ids=new Set(),categoryIds=new Set();
   const unique=(value,set)=>{text(value,false);if(!value||set.has(value))fail();set.add(value)};
-  for(const c of p.categories){if(!obj(c))fail();unique(c.id,categoryIds);text(c.name);if(c.color!==undefined&&(typeof c.color!=='string'||!/^#[0-9a-f]{6}$/i.test(c.color)))fail();bool(c.visible);if(c.detectionSensitivity!==undefined&&(!Number.isInteger(c.detectionSensitivity)||c.detectionSensitivity<0||c.detectionSensitivity>100))fail();if(c.detectionReference!==undefined)validateDetectionReference(c.detectionReference)}
+  for(const c of p.categories){if(!obj(c))fail();unique(c.id,categoryIds);text(c.name);if(c.color!==undefined&&(typeof c.color!=='string'||!/^#[0-9a-f]{6}$/i.test(c.color)))fail();bool(c.visible);if(c.detectionSensitivity!==undefined&&(!Number.isInteger(c.detectionSensitivity)||c.detectionSensitivity<0||c.detectionSensitivity>100))fail();if(c.detectionReference!==undefined)validateDetectionReference(c.detectionReference);
+    if(c.detectionExclusion!==undefined){
+      const e=c.detectionExclusion;
+      if(!obj(e)||!Number.isInteger(e.strength)||e.strength<0||e.strength>2)fail();
+      validateDetectionReference(e.reference);
+    }
+  }
   if(p.settings!==undefined){if(!obj(p.settings))fail();const q=p.settings;for(const key of ['markersVisible','numbersVisible','guideVisible'])bool(q[key]);num(q.markerSize,1,1000);num(q.opacity,0,1);num(q.guidePos,0,1);if(q.guideOrient!==undefined&&!['vertical','horizontal'].includes(q.guideOrient))fail();for(const key of ['draftCompression','viewerCompression'])if(q[key]!==undefined){if(!obj(q[key]))fail();bool(q[key].enabled);num(q[key].quality,0,1);num(q[key].maxEdge,1,65535)}}
   const markerIds=new Set();
   for(const im of p.images){
@@ -1867,6 +2054,7 @@ function referenceTile(box,imagePromise,size){
 }
 function renderReferenceGallery(){
   const cat=activeCategory(),ref=cat?.detectionReference;
+  if(typeof renderSavedExclusions==='function')renderSavedExclusions(cat);
   const label=t(ref?'examplesTitle':'examplesEmpty',{type:cat?.name||'',count:ref?.examples.length||0});
   $('#referenceLabel').textContent=label;
   const button=$('#showReferences');
@@ -2866,6 +3054,77 @@ regionCanvas.addEventListener('pointerup',e=>regionEndPointer(e,true));regionCan
 addEventListener('pagehide',cancelDetectionRegion);
 // REGION:UI:END
 // QUICK:CORE:BEGIN
+// Both sets of boxes use normalized coordinates on the same photo, after
+// region remapping and tile suppression. A nearby object alone is not a veto.
+function filterExclusionMatches(positive,negative,strength){
+  if(!negative.length)return positive;
+  if(!Number.isInteger(strength)||strength<0||strength>2)throw new Error('autoInvalidOutput');
+  const ratio=[1.5,1,.5][strength],floor=[.05,.025,.01][strength];
+  return positive.filter(p=>{
+    const limit=Math.max(floor,p.score*ratio);
+    return !negative.some(n=>n.score>=limit&&autoOverlap(p,n).iou>=.5);
+  });
+}
+function checkedPromptResult(result){
+  if(!Number.isInteger(result.truncated)||result.truncated<0||result.candidates.some(b=>!Number.isFinite(b.score)||b.score<.01||b.score>1))throw new Error('autoInvalidOutput');
+  return result;
+}
+function feedbackDifference(before,after){
+  // Match each rectangle once, preferring the closest overlap. An equal
+  // total can still conceal both a new object and a lost one.
+  const matched=new Set(),added=[],same=[];
+  for(const box of after){
+    let best=null,score=.5;
+    for(const prior of before){
+      if(matched.has(prior))continue;
+      const iou=autoOverlap(box,prior).iou;
+      if(iou>=score){score=iou;best=prior}
+    }
+    if(best){matched.add(best);same.push(box)}else added.push(box);
+  }
+  return {before,after,same,added,removed:before.filter(b=>!matched.has(b))};
+}
+function feedbackEligible(m,cat,im){
+  return m.categoryId===cat.id&&m.shape==='rect'&&m.autoReplaceable===true&&m.needsReview===false&&detectionRegionContains(im.detectionRegion,m);
+}
+function feedbackChanges(run){
+  const s=run.preview,f=s.feedback,im=s.image,manual=s.miss.boxes;
+  if(manual.length)checkedMissedBoxes(im,manual);
+  if(f.rejected.size>3||[...f.rejected].some(m=>!f.extra.includes(m)&&(!im.markers.includes(m)||!feedbackEligible(m,run.category,im))))throw new Error('autoInvalidOutput');
+  const keep=im.markers.filter(m=>!f.rejected.has(m));
+  const extra=f.extra.filter(m=>!f.rejected.has(m));
+  const {accepted}=autoFilter([...manual,...extra],keep,im.detectionRegion,run.highDetail);
+  if(accepted.length!==manual.length+extra.length)throw new Error('autoInvalidOutput');
+  return {keep,accepted,removed:im.markers.length-keep.length};
+}
+function commitFeedback(run,reference,exclusion){
+  if(!quickRunCurrent(run))throw new Error('autoCancelled');
+  const s=run.preview,im=s.image,category=run.category;
+  const {keep,accepted,removed}=feedbackChanges(run);
+  if(!removed&&!accepted.length)throw new Error('autoInvalidOutput');
+  const next={...category};
+  if(reference)next.detectionReference=reference;
+  if(exclusion)next.detectionExclusion=exclusion;
+  let order=nextOrder(im);
+  const now=Date.now(),markers=keep.concat(accepted.map(b=>({
+    id:id(),shape:'rect',categoryId:category.id,x:b.x,y:b.y,w:Math.min(b.w,1-b.x),h:Math.min(b.h,1-b.y),
+    order:order++,createdAt:now,needsReview:false,...(s.miss.boxes.includes(b)?{}:{autoReplaceable:true})
+  })));
+  const updated={...im,markers,completed:false};
+  if(s.feedback.fromRecheck){
+    updated.detectionChecks=[...(im.detectionChecks||[]).filter(c=>c.categoryId!==category.id),{categoryId:category.id,detectedAt:now,reviewed:true}];
+  }
+  // Validate the final combined payload (including stored snapshots) before
+  // the one history entry. A failed save must leave both photos untouched.
+  validateProject({...P,categories:P.categories.map(c=>c===category?next:c),images:P.images.map(x=>x===im?updated:x)});
+  pushHistory();run.historyEntry=history.at(-1);run.historyStarted=true;
+  Object.assign(category,next);category.visible=true;
+  Object.assign(im,updated);activeCategoryId=category.id;
+  selectedMarkerId=null;resetReviewSelection();
+  run.added=accepted.length;run.removed=removed;
+  run.rows.push({imageId:im.id,name:im.name,added:run.added,removed,duplicates:0,corrected:true});
+  touch();
+}
 // Anchor the continuous scale at the same three scores as the quick presets.
 function sensitivityThreshold(level){
   return level===100 ? .01 : level===0 ? .25 : .05*Math.pow(5,(50-level)/50);
@@ -2912,7 +3171,9 @@ function previewSelection(pool,level,excluded){
   return {add,duplicates,excluded:visible.length-add.length,found:visible.length+duplicates};
 }
 function quickRunCurrent(run){
-  const preview=run.preview;
+  const preview=run.preview,target=preview?.feedback?.target;
+  if(target&&(target.image.detectionRegion!==target.region||target.image.adjustments.rotation!==target.rotation))return false;
+  if('exclusion' in run&&run.category.detectionExclusion!==run.exclusion)return false;
   if(preview&&(activeImage()!==preview.image||preview.image.markers!==preview.markers||preview.image.detectionRegion!==preview.region||preview.image.adjustments.rotation!==preview.rotation))return false;
   return quickState.run===run&&P===run.project&&autoState.model===run.model&&P.categories.includes(run.category)&&run.category.detectionReference===run.reference&&P.images.length===run.sources.length&&run.sources.every(s=>P.images.includes(s.image)&&s.image.dataUrl===s.dataUrl);
 }
@@ -2962,9 +3223,22 @@ async function quickProcessImages(run){
 // QUICK:CORE:END
 // QUICK:RUNNER:BEGIN
 function quickInferImage(run,im){
+  const ref=run.preview?.miss?null:run.reference,exclude=run.category.detectionExclusion;
+  const main=inferPrompt(run,im,ref,run.threshold);
+  if(!exclude)return main;
+  const runtime=run.inferenceRuntime;
+  return main.then(async result=>{
+    if(!quickRunCurrent(run)||run.inferenceRuntime!==runtime)throw new Error('autoCancelled');
+    checkedPromptResult(result);
+    if(!result.candidates.length)return result;
+    const negative=checkedPromptResult(await inferPrompt(run,im,exclude.reference,.01));
+    return {candidates:filterExclusionMatches(result.candidates,negative.candidates,exclude.strength),truncated:result.truncated+negative.truncated};
+  });
+}
+function inferPrompt(run,im,ref,threshold){
   let runtime=run.inferenceRuntime;
   if(!runtime){
-    runtime={closed:false,worker:null,urls:[],requestId:0,pending:null};run.inferenceRuntime=runtime;
+    runtime={closed:false,worker:null,urls:[],requestId:0,pending:null,prompts:new Map()};run.inferenceRuntime=runtime;
     run.cancelInference=()=>{
       if(runtime.closed)return;runtime.closed=true;runtime.worker?.terminate();runtime.worker=null;
       for(const url of runtime.urls)URL.revokeObjectURL(url);runtime.urls=[];
@@ -2975,7 +3249,7 @@ function quickInferImage(run,im){
   return new Promise((resolve,reject)=>{
     if(runtime.closed||!quickRunCurrent(run)){reject(new Error('autoCancelled'));return}
     if(runtime.pending){reject(new Error('autoModelError'));return}
-    const pending={id:++runtime.requestId,resolve,reject,bitmap:null,referenceBitmap:null};runtime.pending=pending;
+    const pending={id:++runtime.requestId,region:im.detectionRegion,resolve,reject,bitmap:null,referenceBitmap:null};runtime.pending=pending;
     function current(){return !runtime.closed&&runtime.pending===pending}
     function finish(error,result,fatal=false){
       if(!current())return;runtime.pending=null;pending.bitmap?.close();pending.referenceBitmap?.close();
@@ -2987,25 +3261,33 @@ function quickInferImage(run,im){
       let bitmap;
       try{const target=await loadImage(im.dataUrl);if(!current())return;bitmap=await createImageBitmap(target)}catch{throw new Error('autoInvalidImage')}
       if(!current()){bitmap.close();return}pending.bitmap=bitmap;
-      let initial={};const transfers=[bitmap];
+      const transfers=[bitmap],initial={};
+      let moduleBytes,wasm,modelBuffer;
       if(!runtime.worker){
         const dep=run.backend==='webgpu'?'ort-webgpu':'ort-wasm';
-        const [moduleBytes,wasm,modelBuffer]=await Promise.all([StandaloneAssets.bytesAsync(dep,'main'),StandaloneAssets.bytesAsync(dep,'wasm'),run.model.arrayBuffer()]);if(!current())return;
-        // Temporary examples are already in original-photo coordinates. The worker
-        // can prepare the prompt from the target bitmap before cropping the scan.
-        const miss=run.preview?.miss;
-        let referenceBitmap,examples=miss?checkedMissedBoxes(im,miss.boxes):run.reference.examples;
-        if(!miss)try{
-          // Rebuild even older combined prompts from their sources, without editing saved work.
+        [moduleBytes,wasm,modelBuffer]=await Promise.all([StandaloneAssets.bytesAsync(dep,'main'),StandaloneAssets.bytesAsync(dep,'wasm'),run.model.arrayBuffer()]);if(!current())return;
+      }
+      // Imported combined references are rebuilt from their source photos.
+      // Send each reference bitmap once. A null reference uses the target itself.
+      const first=!runtime.prompts.has(ref);
+      const promptId=first?runtime.prompts.size:runtime.prompts.get(ref);
+      if(first){
+        if(!ref)initial.examples=checkedMissedBoxes(im,run.preview.miss.boxes);
+        else try{
           let reference;
-          if(run.reference.sources){
-            const pages=await loadReferenceSources(run.reference);if(!current())return;
-            ({image:reference,examples}=examplePrompt(pages));
-          }else reference=await loadImage(run.reference.dataUrl);
+          initial.examples=ref.examples;
+          if(ref.sources){
+            const pages=await loadReferenceSources(ref);if(!current())return;
+            ({image:reference,examples:initial.examples}=examplePrompt(pages));
+          }else reference=await loadImage(ref.dataUrl);
           if(!current())return;
-          referenceBitmap=await createImageBitmap(reference);
+          const referenceBitmap=await createImageBitmap(reference);
+          if(!current()){referenceBitmap.close();return}
+          initial.referenceBitmap=pending.referenceBitmap=referenceBitmap;
+          transfers.push(referenceBitmap);
         }catch{throw new Error('autoModelError')}
-        if(!current()){referenceBitmap?.close();return}pending.referenceBitmap=referenceBitmap;
+      }
+      if(!runtime.worker){
         const workerUrl=URL.createObjectURL(new Blob([autoWorkerSource()],{type:'text/javascript'}));runtime.urls.push(workerUrl);
         const worker=new Worker(workerUrl,{type:'classic'});runtime.worker=worker;
         worker.onerror=event=>{event.preventDefault();const active=runtime.pending;if(active)active.finish(new Error('autoModelError'),null,true);else run.cancelInference?.()};
@@ -3018,13 +3300,14 @@ function quickInferImage(run,im){
             run.phase='processing';run.pass=data.pass;run.passes=data.passes;renderQuickDetection();return;
           }
           if(data.phase==='error'){active.finish(new Error(data.code in I18N.ja?data.code:'autoModelError'),null,true);return}
-          if(data.phase!=='result'||!Array.isArray(data.candidates)||data.candidates.length>1000||data.candidates.some(b=>!autoValidDetection(b,im.detectionRegion,run.highDetail))||(data.truncated!==undefined&&(!Number.isInteger(data.truncated)||data.truncated<0))){active.finish(new Error('autoInvalidOutput'),null,true);return}
+          if(data.phase!=='result'||!Array.isArray(data.candidates)||data.candidates.length>1000||data.candidates.some(b=>!autoValidDetection(b,active.region,run.highDetail))||(data.truncated!==undefined&&(!Number.isInteger(data.truncated)||data.truncated<0))){active.finish(new Error('autoInvalidOutput'),null,true);return}
           active.finish(null,{candidates:data.candidates,truncated:data.truncated||0});
         };
-        initial={module:moduleBytes.buffer,wasm:wasm.buffer,model:modelBuffer,referenceBitmap,examples,backend:run.backend,precision:run.precision};if(referenceBitmap)transfers.push(referenceBitmap);transfers.push(moduleBytes.buffer,wasm.buffer,modelBuffer);
+        Object.assign(initial,{module:moduleBytes.buffer,wasm:wasm.buffer,model:modelBuffer,backend:run.backend,precision:run.precision});transfers.push(moduleBytes.buffer,wasm.buffer,modelBuffer);
       }
       if(!quickRunCurrent(run)){run.cancelInference?.();return}
-      runtime.worker.postMessage({...initial,batch:true,requestId:pending.id,bitmap,threshold:run.threshold,region:im.detectionRegion,highDetail:run.highDetail},transfers);pending.bitmap=null;pending.referenceBitmap=null;
+      runtime.prompts.set(ref,promptId);
+      runtime.worker.postMessage({...initial,promptId,batch:true,requestId:pending.id,bitmap,threshold,region:im.detectionRegion,highDetail:run.highDetail},transfers);pending.bitmap=null;pending.referenceBitmap=null;
     })().catch(error=>finish(error,null,error.message!=='autoInvalidImage'));
   });
 }
@@ -3166,14 +3449,15 @@ function renderPhotoDetection(run,report,currentReason){
   const show=!run&&!d&&report&&!report.photoDismissed&&report.project===P&&report.category===activeCategory()&&report.targets.includes(im)&&report.sources.some(s=>s.image===im&&s.dataUrl===im.dataUrl);
   panel.hidden=!show;action.hidden=true;if(!show)return;
   const row=report.rows.find(r=>r.imageId===im.id),parts=[];
-  const noMatches=report.phase==='done'&&row?.added===0&&!row.error&&!row.duplicates&&!row.truncated;
+  const noMatches=report.phase==='done'&&!row?.corrected&&row?.added===0&&!row.error&&!row.duplicates&&!row.truncated;
   $('#photoRetryExample').hidden=!noMatches||!!currentReason;
   if(report.setupError)parts.push(t(report.setupError));
   else if(report.phase!=='done'&&!(report.phase==='error'&&row?.error))parts.push(t('quickState_'+report.phase));
   if(row?.error)parts.push(t(row.error));
-  parts.push(row&&!row.error?t('photoResult',{added:row.added,total:im.markers.length}):t('photoTotalResult',{total:im.markers.length}));
+  if(row?.corrected)parts.push(t('fbDone',{n:im.markers.length}));
+  else parts.push(row&&!row.error?t('photoResult',{added:row.added,total:im.markers.length}):t('photoTotalResult',{total:im.markers.length}));
   if(row?.duplicates)parts.push(t('photoDuplicates',{count:row.duplicates}));
-  if(row?.removed)parts.push(t('quickRemoved',{count:row.removed}));
+  if(row?.removed&&!row.corrected)parts.push(t('quickRemoved',{count:row.removed}));
   if(row?.truncated)parts.push(t('autoTruncated',{count:row.truncated}));
   const summary=parts.join(' · ');
   if($('#photoDetectionSummary').textContent!==summary)$('#photoDetectionSummary').textContent=summary;
@@ -3256,7 +3540,7 @@ function syncSensitivityPreset(category){
 function renderQuickDetection(){
   const run=quickState.run,report=run||quickState.report,category=activeCategory(),ref=category?.detectionReference,busy=!!run,loading=quickImportsBusy(),matches=matchingPhotos();
   syncSensitivityPreset(category);
-  $('#missOpen').disabled=$('#missPhoto').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
+  $('#fbOpen').disabled=$('#fbPhoto').disabled=$('#missOpen').disabled=$('#missPhoto').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
   $('#workspacePreview').hidden=!ref;
   $('#workspacePreview').disabled=$('#previewOpen').disabled=busy||loading||!activeImage()||!ref;
   $('#quickFiltered').textContent=t('quickFiltered',{count:matches.length});$('#quickFiltered').disabled=busy||loading||!matches.length||!ref;
@@ -3275,7 +3559,7 @@ function renderQuickDetection(){
   $('#workspaceDetectionHint').hidden=!currentReason;$('#workspaceDetectionHint').textContent=currentReason;
   $('#workspace').inert=busy;$('#mobileBar').inert=busy;$('#toast').inert=busy;
   const panel=$('#quickProgress');
-  if(run?.preview){panel.hidden=true;if(!run.preview.pool)previewStatus(run);return}
+  if(run?.preview){panel.hidden=true;if(!run.preview.pool&&!run.preview.feedback)previewStatus(run);return}
   placeQuickProgress(panel,busy);panel.hidden=!report;if(!report)return;
   $('#quickCancel').hidden=!busy;$('#quickDismiss').hidden=busy;
   $('#quickProgressTitle').textContent=t(busy?'quickRunning':'quickLastResult',{type:report.category.name});
@@ -3306,7 +3590,7 @@ function finishQuickDetection(run,phase){
   if([$('#quickCancel'),$('#quickProgress'),document.body].includes(document.activeElement)){const opener=$(run.opener);if(typeof focusMobileReviewTarget==='function')focusMobileReviewTarget(opener);else opener?.focus()}
 }
 async function startQuickDetection(all=false,opener=null,preview=false){
-  if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||(!autoCurrentReference()&&preview!=='miss'))return;
+  if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||(!autoCurrentReference()&&preview!=='miss'&&preview!=='feedback'))return;
   if(document.querySelector('dialog[open]:not(#adjustDlg)'))return;
   if($('#adjustDlg').open)$('#adjustDlg').close();
   const targets=all==='filtered'?[...matchingPhotos()]:all===true?[...P.images]:[activeImage()];if(!targets.length)return;
@@ -3314,8 +3598,9 @@ async function startQuickDetection(all=false,opener=null,preview=false){
   const run={startedAt:Date.now(),project:P,category:activeCategory(),reference:autoCurrentReference(),model,backend,precision,mode:$('#quickMode').value==='replace'?'replace':'append',threshold:Number($('#autoThreshold').value),highDetail:$('#highDetail').checked,sources:P.images.map(image=>({image,dataUrl:image.dataUrl})),targets,rows:[],added:0,removed:0,index:0,historyStarted:false,phase:'loading-runtime',opener:opener||(all==='filtered'?'#quickFiltered':all===true?'#quickAll':'#quickCurrent')};
   if(!model?.size||model.size>256*1024*1024)run.setupError='autoInvalidModel';
   else if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')run.setupError='autoUnsupported';
+  run.exclusion=run.category.detectionExclusion;
   quickState.run=run;
-  if(preview){openPreview(run,preview==='miss');return}
+  if(preview){openPreview(run,preview==='miss'||preview==='feedback',preview==='feedback');return}
   quickState.report=null;
   if(run.setupError){finishQuickDetection(run,'error');return}
   cancelMarkerInteraction();pointers.clear();gesture=null;resetReviewSelection();Toast.hide();
@@ -3332,17 +3617,31 @@ for(const opener of ['#workspacePreview','#previewOpen'])$(opener).onclick=()=>{
 for(const opener of ['#missPhoto','#missOpen'])$(opener).onclick=()=>{
   if(workspaceGuard()&&!$(opener).disabled)return startQuickDetection(false,opener,'miss');
 };
+for(const opener of ['#fbPhoto','#fbOpen'])$(opener).onclick=()=>{
+  if(workspaceGuard()&&!$(opener).disabled)return startQuickDetection(false,opener,'feedback');
+};
 // QUICK:UI:END
 // SENSITIVITY:UI:BEGIN
 const previewDialog=$('#sensitivityDlg'),previewViewport=$('#pvViewport');
-function openPreview(run,missed=false){
+function renderPreviewMarkers(state,markers){
+  $('#pvMarks').replaceChildren();
+  for(const marker of markers){
+    const el=document.createElement('span');el.className='pv-box pv-counted';el.dataset.no=marker.order;
+    if(marker.shape==='point'){
+      const p=toDisplayNorm(marker.x,marker.y,state.rotation);
+      el.classList.add('pv-point');el.style.left=p.u*100+'%';el.style.top=p.v*100+'%';
+    }else positionPreviewBox(el,marker,state.rotation);
+    $('#pvMarks').append(el);
+  }
+}
+function openPreview(run,missed=false,feedback=false){
   const image=run.targets[0];
   const state=run.preview={image,markers:image.markers,rotation:image.adjustments.rotation,region:image.detectionRegion,
     types:new Map(),token:0,zoom:1,x:0,y:0,pointers:new Map(),hidden:false};
   // Preview is always additive, including when the separate quick rerun mode is Replace.
   run.mode='append';
   const initial=run.threshold===.01?100:run.threshold===.25?0:run.threshold===.05?50:(run.category.detectionSensitivity??50);
-  run.threshold=.01;
+  state.compareThreshold=run.threshold;run.threshold=.01;
   cancelWorkspaceGesture();Toast.hide();
   $('#pvName').textContent=image.name;
   $('#pvDetail').checked=run.highDetail;
@@ -3365,26 +3664,19 @@ function openPreview(run,missed=false){
   }
   const region=$('#pvRegion');region.hidden=!state.region;
   if(state.region)positionPreviewBox(region,state.region,state.rotation);
-  $('#pvMarks').replaceChildren();
-  for(const marker of image.markers){
-    const el=document.createElement('span');el.className='pv-box pv-counted';el.dataset.no=marker.order;
-    if(marker.shape==='point'){
-      const p=toDisplayNorm(marker.x,marker.y,state.rotation);
-      el.classList.add('pv-point');el.style.left=p.u*100+'%';el.style.top=p.v*100+'%';
-    }else positionPreviewBox(el,marker,state.rotation);
-    $('#pvMarks').append(el);
-  }
+  if(!feedback)renderPreviewMarkers(state,image.markers);
   configureMissedPreview(state);
   previewDialog.showModal();setPreviewVisibility(true);layoutPreview();
   (missed?previewViewport:$('#pvRange')).focus({preventScroll:true});$('.pv-settings').scrollTop=0;
-  loadPreviewType(run,run.category);
+  if(feedback)startFeedback(run,[]);else loadPreviewType(run,run.category);
 }
 function closePreview(run){
   const state=run.preview;state.token++;
   if(previewDialog.open)previewDialog.close();
   state.pointers.clear();
   $('#pvTypes').replaceChildren();$('#pvChoices').replaceChildren();$('#pvMarks').replaceChildren();
-  clearMissedElements(state);
+  clearMissedElements(state);clearFeedback();
+  $('#fbFromMiss').hidden=true;
   $('#pvImage').width=$('#pvImage').height=1;
   delete run.preview;
 }
@@ -3393,7 +3685,8 @@ function cancelPreview(){
 }
 $('#pvCancel').onclick=()=>{
   const run=quickState.run;
-  if(run?.preview?.miss&&!run.preview.miss.editing)editMissedExamples(run);
+  if(run?.preview?.feedback&&!run.preview.miss.editing)editFeedback(run);
+  else if(run?.preview?.miss&&!run.preview.miss.editing)editMissedExamples(run);
   else cancelPreview();
 };
 previewDialog.addEventListener('cancel',e=>{e.preventDefault();cancelPreview()});
@@ -3406,9 +3699,9 @@ async function loadPreviewType(run,category){
   if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
   const s=run.preview,type=s.types.get(category),token=++s.token,detail=$('#pvDetail').checked;
   if(category.detectionReference!==type.ref){finishQuickDetection(run,'changed');return}
-  // A worker holds one example embedding. Never reuse it for a different type.
+  // Retire this type's prompt caches and any in-flight inference before switching.
   if(category!==run.category||run.inferenceRuntime?.pending)run.cancelInference?.();
-  run.category=category;run.reference=type.ref;run.highDetail=detail;
+  run.category=category;run.reference=type.ref;run.exclusion=category.detectionExclusion;run.highDetail=detail;
   run.phase='loading-runtime';run.pass=run.passes=0;
   s.type=type;s.pool=null;s.error=null;
   if(!s.miss){
@@ -3515,6 +3808,7 @@ function updatePreview(){
     $('#pv'+key).textContent=values?(n&&i&&!s.miss?'−':'')+t('pvAmount',{n}):'—';
   });
   if(s.miss)updateMissedCandidates(s);
+  $('#fbFromMiss').hidden=!s.miss||!selection;
   const n=selection?selection.add.length+manual:0;
   $('#pvAmount').textContent=selection?t('pvAmount',{n:n+(s.miss?.count||0)}):'—';
   $('#pvAdd').textContent=t('pvAdd',{n});$('#pvAdd').disabled=!n;
@@ -3532,6 +3826,7 @@ $('#pvDetail').onchange=()=>{const run=quickState.run;if(run?.preview)loadPrevie
 $('#pvRestore').onclick=()=>{quickState.run.preview.type.excluded.clear();setPreviewVisibility(true);updatePreview()};
 $('#pvAdd').onclick=()=>{
   const run=quickState.run,s=run?.preview;if(!s||!previewDialog.open)return;
+  if(s.feedback){applyFeedback(run);return}
   if(s.miss?.editing){detectMissedExamples(run);return}
   if(!s.pool)return;
   if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
@@ -3550,7 +3845,7 @@ function setPreviewVisibility(visible){
   $('#pvMarks').hidden=!visible||!!s.miss&&!$('#missShowCounted').checked;
   $('#missBoxes').hidden=!visible||!s.miss;
   if(!visible)cancelMissedDrag(s);
-  $('#pvRegion').hidden=!visible||!s.region;
+  $('#pvRegion').hidden=!visible||!(s.displayImage||s.image).detectionRegion;
   $('#pvVisibility').setAttribute('aria-pressed',String(!visible));
   $('#pvVisibility').setAttribute('aria-label',t(visible?'pvHide':'pvShow'));
   $('#pvVisibility span').textContent=t(visible?'pvHide':'pvShow');
@@ -3559,7 +3854,7 @@ $('#pvVisibility').onclick=()=>setPreviewVisibility(quickState.run.preview.hidde
 // Keep borders and hit targets in CSS pixels at any magnification.
 function layoutPreview(){
   const s=quickState.run?.preview;if(!s||!previewDialog.open)return;
-  const {w,h}=displayDims(s.image),width=previewViewport.clientWidth,height=previewViewport.clientHeight;
+  const {w,h}=displayDims(s.displayImage||s.image),width=previewViewport.clientWidth,height=previewViewport.clientHeight;
   const scale=Math.min(width/w,height/h)*s.zoom;
   const limit=(value,delta)=>Math.sign(value)*Math.min(Math.abs(value),Math.max(0,delta/2));
   s.w=w*scale;s.h=h*scale;s.x=limit(s.x,s.w-width);s.y=limit(s.y,s.h-height);
@@ -3637,9 +3932,10 @@ function configureMissedPreview(s){
   if(m)previewDialog.dataset.miss=editing?'pick':'review';
   else delete previewDialog.dataset.miss;
   $('#missTarget').hidden=$('#missKey').hidden=$('#missCountLabel').hidden=!m;
+  $('#fbFromMiss').hidden=true;
   $('#missPick').hidden=!editing;$('#missCandidates').hidden=true;
   $('#pvCountKey').hidden=!!m;$('#missShowCounted').checked=!!editing;
-  $('#missPan').hidden=true;$('#pvStatus').textContent='';
+  $('#missPan').hidden=true;$('#pvStatus').textContent='';delete $('#pvStatus').dataset.warning;
   const title=t(m?editing?'missOpen':'missReview':'pvTitle');
   $('#pvTitle').textContent=title;previewViewport.setAttribute('aria-label',title);
   $('.pv-panel').setAttribute('aria-label',m?$('#missType').textContent:t('pvType'));
@@ -3656,14 +3952,15 @@ function clearMissedElements(s){
   $('#missExamples').replaceChildren();$('#missCandidates').replaceChildren();$('#missBoxes').replaceChildren();
   $('#missTarget canvas')?.remove();$('#missType').textContent='';
 }
-function missedTile(box,rotation){
-  const r=autoDisplayBox(box,rotation),photo=$('#pvImage'),tile=document.createElement('canvas');
+function missedTile(box,rotation,photo=$('#pvImage')){
+  const r=autoDisplayBox(box,rotation),tile=document.createElement('canvas');
   tile.width=tile.height=144;
   const w=r.w*photo.width,h=r.h*photo.height,scale=Math.min(144/w,144/h);
   tile.getContext('2d').drawImage(photo,r.x*photo.width,r.y*photo.height,w,h,(144-w*scale)/2,(144-h*scale)/2,w*scale,h*scale);
   return tile;
 }
 function renderMissedExamples(s){
+  if(s.feedback){renderFeedback();return}
   const m=s.miss;
   $('#missPicked').value=m.boxes.length+' / 3';
   $('#missClear').disabled=!m.boxes.length;
@@ -3695,6 +3992,7 @@ function renderMissedExamples(s){
   }
 }
 function addMissedExample(s,box){
+  if(s.feedback?.extra.some(b=>autoOverlap(b,box).contained>=.8||autoOverlap(b,box).iou>=.5)){$('#pvStatus').textContent=t('fbExtraDuplicate');return}
   const m=s.miss,reason=missedBoxError(s.image,m.boxes,box);
   $('#pvStatus').textContent=reason?t(reason):'';
   if(reason)return;
@@ -3779,7 +4077,7 @@ function cancelMissedDrag(s){
 }
 function startMissedDrag(s,e){
   cancelMissedDrag(s);
-  if(!s.drawn||s.hidden||s.miss.pan||s.pointers.size>1||e.target.closest('.miss-mark'))return;
+  if(!s.drawn||s.hidden||s.miss.pan||s.pointers.size>1||e.target.closest('.miss-mark,.fb-mark'))return;
   const r=$('#pvStage').getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
   s.miss.drag={id:e.pointerId,r,x:e.clientX,y:e.clientY};
@@ -3826,6 +4124,324 @@ function missedKey(s,e){
   revealPreviewBox(s,{...fromDisplayNorm(p.u,p.v,s.rotation),w:0,h:0});
   return true;
 }
+// Correction drafts stay entirely inside the single-photo preview. Only the
+// original photo receives marks; the comparison target is a read-only probe.
+let displayedExclusion;
+function renderSavedExclusions(cat){
+  const e=cat?.detectionExclusion,root=$('#fbSaved');
+  root.hidden=!e;
+  if(e){
+    $('#fbSavedTitle').textContent=t('fbSaved',{n:e.reference.examples.length});
+    $('#fbSavedStrength').value=String(e.strength);
+  }
+  if(e===displayedExclusion)return;
+  displayedExclusion=e;
+  const tiles=$('#fbSavedTiles');tiles.replaceChildren();
+  if(e){
+    const image=loadImage(e.reference.dataUrl);
+    for(const b of e.reference.examples)tiles.append(referenceTile(b,image,96));
+  }
+}
+function setSavedExclusion(strength){
+  const cat=activeCategory(),e=cat?.detectionExclusion;
+  if(!workspaceGuard()||!e||e!==displayedExclusion||strength===e.strength)return;
+  if(strength!==null&&![0,1,2].includes(strength))return;
+  pushHistory();
+  if(strength===null)delete cat.detectionExclusion;
+  else cat.detectionExclusion={...e,strength};
+  touch();renderAll();
+  Toast.show(t(strength===null?'fbResetDone':'fbStrength'),t('undo'),undo);
+}
+$('#fbSavedStrength').onchange=e=>setSavedExclusion(Number(e.target.value));
+$('#fbReset').onclick=()=>setSavedExclusion(null);
+function clearFeedback(){
+  delete previewDialog.dataset.fb;
+  $('#fbPanel').hidden=$('#fbViews').hidden=true;
+  for(const key of $$('.fb-key'))key.hidden=true;
+  for(const selector of ['#fbPlus','#fbMinus','#fbChanges'])$(selector).replaceChildren();
+}
+$('#fbFromMiss').onclick=()=>{
+  const run=quickState.run,s=run?.preview;
+  if(!s?.miss||s.feedback||s.miss.editing||!s.pool)return;
+  const {add}=previewSelection(s.pool,s.type.level,s.type.excluded);
+  startFeedback(run,add);
+};
+function startFeedback(run,extra){
+  const s=run.preview;
+  s.feedback={extra,fromRecheck:!!s.pool,rejected:new Set(),strength:run.exclusion?.strength??1,view:'diff'};
+  $('#fbSavePlus').checked=$('#fbSaveMinus').checked=true;
+  $('#fbPanel').hidden=false;
+  editFeedback(run);
+}
+function feedbackCurrent(run,token){
+  if(quickState.run!==run||run.preview?.token!==token)return false;
+  if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return false}
+  return true;
+}
+function resetFeedbackStage(s,edit){
+  s.pointers.clear();cancelMissedDrag(s);s.miss.editing=edit;s.miss.pan=false;
+  s.displayImage=edit?s.image:s.feedback.target.image;
+  s.drawn=false;s.pool=null;
+  $('#pvMarks').replaceChildren();$('#pvChoices').replaceChildren();$('#missBoxes').replaceChildren();
+  $('#pvImage').width=$('#pvImage').height=1;
+  const image=s.displayImage,region=$('#pvRegion');
+  if(image.detectionRegion)positionPreviewBox(region,image.detectionRegion,image.adjustments.rotation);
+  configureMissedPreview(s);
+  previewDialog.dataset.fb=edit?'edit':'compare';
+  $('#pvName').textContent=image.name;
+  $('#pvTitle').textContent=t(edit?'fbOpen':image===s.image?'fbSame':'fbCompare');
+  previewViewport.setAttribute('aria-label',$('#pvTitle').textContent);
+  for(const key of $$('.fb-key'))key.hidden=false;
+  $('#fbKeepLabel').textContent=t('pvCounted');
+  $('#pvCancel').textContent=t(edit?'cancel':'fbReturn');
+  $('#pvHint').textContent=t(edit?'fbEditHint':'fbTest');
+  $('#pvAdd').disabled=true;
+  $('#fbCompare').hidden=edit;
+  $('#fbViews').hidden=true;$('#fbChanges').replaceChildren();
+  $('#fbCounts').textContent='—';$('#pvAmount').textContent='—';
+  $('#fbLimit').textContent='';
+  setPreviewVisibility(true);previewZoom(0);
+  previewViewport.focus({preventScroll:true});
+}
+async function editFeedback(run){
+  if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
+  const s=run.preview,f=s.feedback,token=++s.token;
+  run.cancelInference?.();s.miss.observer?.disconnect();
+  s.type?.pools.clear();s.type?.excluded.clear();
+  $('#missCandidates').replaceChildren();$('#missExamples').replaceChildren();
+  f.target=null;f.cache=null;f.delta=null;f.before=null;f.busy=false;f.error=null;f.proposed=null;
+  resetFeedbackStage(s,true);
+  renderPreviewMarkers(s,s.image.markers.filter(b=>!feedbackEligible(b,run.category,s.image)));
+  renderQuickDetection();renderFeedback();
+  try{
+    const photo=f.photo||imageCache.get(s.image.id)||await loadImage(s.image.dataUrl);
+    if(!feedbackCurrent(run,token))return;
+    f.photo=photo;drawImageAdjusted($('#pvImage'),s.image,photo,6000000);
+    s.drawn=true;renderFeedback();
+  }catch{
+    if(feedbackCurrent(run,token))$('#pvStatus').textContent=t('fbBadImage');
+  }
+}
+function feedbackOptions(run){
+  const s=run.preview,f=s.feedback,plus=s.miss.boxes.length,minus=f.rejected.size;
+  const good=!!plus&&$('#fbSavePlus').checked,bad=!!minus&&$('#fbSaveMinus').checked;
+  const old=run.exclusion;
+  let error='';
+  if(good&&plus+(run.reference?.examples.length||0)>20)error=t('fbMax',{type:t('fbMaxPlus')});
+  else if(bad&&minus+(old?.reference.examples.length||0)>20)error=t('fbMax',{type:t('fbMaxMinus')});
+  else if(bad&&!run.reference&&!good)error=t('fbNoRef');
+  const n=s.miss.count+plus+f.extra.length-minus;
+  return {good,bad,error,n,reuse:good||bad};
+}
+function feedbackMark(s,box,kind,remove,index){
+  const el=document.createElement(remove?'button':'span');
+  el.className='pv-box '+kind;
+  positionPreviewBox(el,box,s.displayImage.adjustments.rotation);
+  if(remove){
+    el.type='button';el.setAttribute('aria-label',t('fbMinusItem',{n:index+1}));
+    el.setAttribute('aria-pressed',String(s.feedback.rejected.has(box)));
+    el.onclick=remove;
+    el.onfocus=()=>{if(el.matches(':focus-visible'))revealPreviewBox(s,box)};
+  }else el.setAttribute('aria-hidden','true');
+  return el;
+}
+function renderFeedbackMarks(s){
+  const f=s.feedback,category=quickState.run.category,marks=document.createDocumentFragment();
+  const boxes=$('#missBoxes');boxes.replaceChildren();
+  for(const [i,b] of s.miss.boxes.entries()){
+    const el=feedbackMark(s,b,'miss-mark',()=>removeFeedbackBox(b,true),i);
+    el.dataset.letter='+';el.setAttribute('aria-label',t('missRemove',{name:'ABC'[i]}));
+    boxes.append(el);
+  }
+  const targets=[...s.image.markers.filter(b=>feedbackEligible(b,category,s.image)),...f.extra];
+  targets.forEach((b,i)=>{
+    const kind=f.rejected.has(b)?'pv-skip':b.id?'pv-counted':'fb-add';
+    const el=feedbackMark(s,b,'fb-mark '+kind,e=>{
+      if(f.rejected.has(b))f.rejected.delete(b);
+      else if(f.rejected.size>=3){$('#pvStatus').textContent=t('fbLimit');return}
+      else f.rejected.add(b);
+      $('#pvStatus').textContent='';renderFeedback();
+      if(!e.detail)$('#pvChoices').children[i]?.focus({preventScroll:true});
+    },i);
+    marks.append(el);
+  });
+  $('#pvChoices').replaceChildren(marks);
+}
+function removeFeedbackBox(b,positive){
+  const s=quickState.run?.preview;
+  if(!s?.feedback||!s.miss.editing)return;
+  if(positive)s.miss.boxes=s.miss.boxes.filter(item=>item!==b);
+  else s.feedback.rejected.delete(b);
+  $('#pvStatus').textContent='';setPreviewVisibility(true);renderFeedback();previewViewport.focus({preventScroll:true});
+}
+function feedbackTile(box,negative,rotation,remove){
+  const el=document.createElement(remove?'button':'span');
+  el.className='miss-tile'+(negative?' fb-negative':'');
+  el.append(missedTile(box,rotation));
+  if(remove){
+    el.type='button';el.onclick=remove;
+    el.setAttribute('aria-label',t('fbRevert',{name:t(negative?'fbDrop':'fbExtra')}));
+  }
+  return el;
+}
+function renderFeedback(){
+  const run=quickState.run,s=run.preview,m=s.miss,f=s.feedback,edit=m.editing;
+  const {bad,error,n,reuse}=feedbackOptions(run);
+  const plus=m.boxes.length,minus=f.rejected.size;
+  $('#fbLimit').textContent=error;
+  $('#fbPlusN').textContent='＋'+t('pvAmount',{n:plus});
+  $('#fbMinusN').textContent='−'+t('pvAmount',{n:minus});
+  $('#fbSavePlus').disabled=!plus||f.busy;
+  $('#fbSaveMinus').disabled=!minus||f.busy;
+  $('#fbPlusGroup').hidden=!edit&&!plus;$('#fbMinusGroup').hidden=!edit&&!minus;
+  const apply=$('#pvAdd');
+  apply.disabled=!!error||!s.drawn||f.busy||!(plus||minus||f.extra.length);
+  if(edit){
+    const compare=P.images.indexOf(s.image)+1<P.images.length?'fbCompare':'fbSame';
+    apply.textContent=t(reuse||(!plus&&!minus&&!f.extra.length)?compare:'fbOnly');
+    $('.pv-total strong').textContent=t('fbCurrent');
+    $('#pvAmount').textContent=t('pvAmount',{n});
+    $('#fbNote').textContent=[f.extra.length?t('fbCandidate',{n:f.extra.length}):'',t('fbNote'),reuse?t('fbPrivacy'):''].filter(Boolean).join(' ');
+    if(s.drawn){
+      renderFeedbackMarks(s);
+      $('#fbPlus').replaceChildren(...m.boxes.map(b=>feedbackTile(b,false,s.rotation,()=>removeFeedbackBox(b,true))));
+      $('#fbMinus').replaceChildren(...[...f.rejected].map(b=>feedbackTile(b,true,s.rotation,()=>removeFeedbackBox(b,false))));
+    }else{$('#fbPlus').replaceChildren();$('#fbMinus').replaceChildren()}
+    return;
+  }
+  apply.textContent=t(f.error?'fbTryAgain':reuse?'fbApply':'fbOnly');
+  $('#fbNote').textContent=reuse?t('fbSourceTotal',{name:s.image.name,n}):t('fbNoChange');
+  $('.fb-strength').hidden=!bad;
+  for(const b of $$('#fbCompare [data-strength]')){
+    b.disabled=f.busy;b.setAttribute('aria-pressed',String(Number(b.dataset.strength)===f.strength));
+  }
+  if(f.error){
+    apply.disabled=!!error;$('#pvStatus').textContent=t(f.error);
+  }else if(!f.busy&&f.proposed)drawFeedbackComparison(run);
+}
+function feedbackResult(f,ref,exclusion){
+  if(!ref)return [];
+  const positive=f.cache.get(ref).candidates;
+  const matches=exclusion?filterExclusionMatches(positive,f.cache.get(exclusion.reference).candidates,exclusion.strength):positive;
+  // Apply the same candidate deduplication as a count on an unmarked photo.
+  return autoFilter(matches,[],f.target.region,f.highDetail).accepted;
+}
+function selectedFeedback(run){
+  const f=run.preview.feedback,{good,bad}=feedbackOptions(run);
+  const reference=good?f.proposed.good:run.reference;
+  const exclusion=bad?{reference:f.proposed.bad,strength:f.strength}:run.exclusion;
+  return {reference,exclusion};
+}
+function drawFeedbackComparison(run){
+  const s=run.preview,f=s.feedback,{reference,exclusion}=selectedFeedback(run);
+  // Switching views must not rerun matching on dense photos.
+  if(!f.delta||f.ref!==reference||f.excluded!==exclusion?.reference||f.level!==exclusion?.strength){
+    f.ref=reference;f.excluded=exclusion?.reference;f.level=exclusion?.strength;
+    f.delta=feedbackDifference(f.before,feedbackResult(f,reference,exclusion));
+  }
+  const delta=f.delta,{before,after}=delta,marks=document.createDocumentFragment();
+  const diff=f.view==='diff';
+  for(const b of diff?delta.same:delta[f.view])marks.append(feedbackMark(s,b,'pv-counted'));
+  if(diff){
+    for(const b of delta.added)marks.append(feedbackMark(s,b,'fb-add'));
+    for(const b of delta.removed)marks.append(feedbackMark(s,b,'pv-skip'));
+  }
+  $('#pvChoices').replaceChildren(marks);
+  $('#fbViews').hidden=false;
+  for(const button of $$('#fbViews button')){
+    const key=button.dataset.view;
+    if(key!=='diff')button.textContent=t(key==='before'?'fbBefore':'fbAfter')+' '+delta[key].length;
+    button.setAttribute('aria-pressed',String(f.view===key));
+  }
+  $('#fbKeepLabel').textContent=t(diff?'fbCommon':'pvFound');
+  $$('.fb-key').forEach((el,i)=>el.hidden=i>0&&!diff);
+  $('#fbCounts').textContent=t('fbDeltaCount',{a:delta.added.length,r:delta.removed.length});
+  const tray=$('#fbChanges'),rotation=s.displayImage.adjustments.rotation;
+  // Bound the thumbnail memory on dense photos. Every change still has a box.
+  const tiles=[...delta.added.slice(0,8).map(b=>feedbackTile(b,false,rotation)),...delta.removed.slice(0,8).map(b=>feedbackTile(b,true,rotation))];
+  tray.replaceChildren(...tiles);
+  if(delta.added.length+delta.removed.length>tiles.length)tray.append('…');
+  const old=f.view==='before';
+  $('.pv-total strong').textContent=t(old?'fbOldCount':'fbProposed');
+  $('#pvAmount').textContent=t('pvAmount',{n:old?before.length:after.length});
+  const cap=[...f.cache.values()].reduce((n,r)=>n+r.truncated,0);
+  const allRemoved=exclusion&&reference&&f.cache.get(reference).candidates.length>0&&!after.length;
+  const status=$('#pvStatus');
+  status.toggleAttribute('data-warning',!!allRemoved);
+  status.textContent=allRemoved?t('fbAllRemoved'):cap?t('autoTruncated',{count:cap}):run.reference?'':t('fbNoBase');
+}
+async function feedbackReference(base,boxes,s){
+  if(!boxes.length||boxes.length+(base?.examples.length||0)>20)return base;
+  const page=snapshotPhoto(s.feedback.photo,s.image.name,boxes);
+  page.source=freezeSource(page.source,page.source.examples);
+  const pages=base?await loadReferenceSources(base):[];
+  const ref=buildReference([...pages,page]);
+  validateDetectionReference(ref);
+  return ref;
+}
+async function compareFeedback(run){
+  const s=run.preview,f=s.feedback,m=s.miss,token=++s.token;
+  const image=P.images[P.images.indexOf(s.image)+1]||s.image;
+  f.busy=true;f.error=null;f.proposed=null;f.view='diff';f.cache=new Map();
+  f.highDetail=run.highDetail;
+  f.target={image,rotation:image.adjustments.rotation,region:image.detectionRegion};
+  run.cancelInference?.();
+  // Preserve the correction crops before the shared canvas shows the test photo.
+  for(const b of $$('#fbPanel .miss-tile'))b.disabled=true;
+  resetFeedbackStage(s,false);
+  renderFeedback();$('#pvStatus').textContent=t('quickPreparing');
+  const current=()=>feedbackCurrent(run,token);
+  try{
+    if(run.setupError)throw new Error(run.setupError);
+    const photo=image===s.image?f.photo:await loadImage(image.dataUrl);
+    if(!current())return;
+    drawImageAdjusted($('#pvImage'),image,photo,6000000);s.drawn=true;
+    const good=await feedbackReference(run.reference,m.boxes,s);
+    if(!current())return;
+    const bad=await feedbackReference(run.exclusion?.reference,[...f.rejected],s);
+    if(!current())return;
+    // Prepare all combinations once. Switching sides or the suppression level
+    // never changes the locked region, threshold or accuracy setting.
+    const refs=[...new Set([run.reference,good,run.exclusion?.reference,bad].filter(Boolean))];
+    for(const [i,ref] of refs.entries()){
+      $('#pvStatus').textContent=t('fbRunning',{i:i+1,n:refs.length});
+      const threshold=ref===good||ref===run.reference?s.compareThreshold:.01;
+      const result=checkedPromptResult(await inferPrompt(run,image,ref,threshold));
+      if(!current())return;
+      f.cache.set(ref,result);
+    }
+    f.before=feedbackResult(f,run.reference,run.exclusion);
+    f.proposed={good,bad};
+  }catch(error){
+    if(!current())return;
+    f.error=Object.hasOwn(I18N.ja,error.message)?error.message:'autoModelError';
+  }
+  if(!current())return;
+  run.cancelInference?.();f.busy=false;renderFeedback();
+}
+function applyFeedback(run){
+  const s=run.preview,f=s.feedback,{reuse,error}=feedbackOptions(run);
+  if(f.busy||error)return;
+  if(!quickRunCurrent(run)){finishQuickDetection(run,'changed');return}
+  if((s.miss.editing&&reuse)||f.error)return compareFeedback(run);
+  if(!s.miss.editing&&!f.proposed)return;
+  try{
+    const {reference,exclusion}=reuse?selectedFeedback(run):{};
+    commitFeedback(run,reference,exclusion);
+  }catch(error){$('#fbLimit').textContent=t(referenceErrorKey(error));return}
+  finishQuickDetection(run,'done');
+}
+for(const id of ['#fbSavePlus','#fbSaveMinus'])$(id).onchange=()=>{
+  const s=quickState.run.preview;s.feedback.view='diff';setPreviewVisibility(true);renderFeedback();
+};
+for(const b of $$('#fbCompare [data-strength]'))b.onclick=()=>{
+  const f=quickState.run.preview.feedback;f.strength=Number(b.dataset.strength);f.view='diff';
+  setPreviewVisibility(true);renderFeedback();
+};
+for(const b of $$('#fbViews button'))b.onclick=()=>{
+  const run=quickState.run;run.preview.feedback.view=b.dataset.view;
+  setPreviewVisibility(true);drawFeedbackComparison(run);
+};
 // SENSITIVITY:UI:END
 $('#appLicenseDetails').addEventListener('toggle',async()=>{
   if(!$('#appLicenseDetails').open)return;

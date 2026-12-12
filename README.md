@@ -123,6 +123,19 @@ If the count missed anything, choose **Add missed items** in the result or **Det
 2. Choose **Detect with examples**. Green boxes show new matches. Adjust sensitivity and tap any unwanted match on the photo or in the thumbnail strip to exclude it.
 3. **Add** counts the yellow boxes and the remaining matches together. You can add just the items you marked if there are no new matches. Saved examples and sensitivity stay unchanged. One Undo removes the entire addition.
 
+### Use corrections on future photos
+
+Choose **Correct results** after counting, or **Detection → Correct detections**. After finding missed items you can also choose **Use these examples next time** to carry over the items and selected matches.
+
+1. Box or tap missed items. Tap unwanted white boxes to exclude them. Choose up to three of each per correction. Manual, edited and flagged marks and other types stay intact.
+2. Choose separately whether to reuse missed items and exclusions. Uncheck both to correct this photo only.
+3. Choose **Compare on next photo** to see the model's matches before and after the change. The last photo uses itself. Check **Changes** for lost matches. Lower the strength or uncheck exclusions if valid objects disappear.
+4. **Save changes** corrects the original photo and saves the checked examples for the active type. Other photos keep their counts. One **Undo** restores both marks and settings.
+
+Each type can store up to 20 examples to count and 20 to exclude. Drafts and work HTML retain reduced copies of the entire photos and filenames, including areas outside the boxes. Exclusions take extra processing time. Use **Detection** to adjust their strength or **Clear all** to remove the exclusion examples.
+
+### Small objects and detection areas
+
 For small objects, try these options in **Detection**. Both use the original pixels before display corrections.
 
 - To zoom in on part of a photo, open **Detection settings → Detection area**, outline the area and save. Leave some space around objects near the edges.
@@ -340,7 +353,7 @@ The GitHub Pages version still requires the initial HTML request. For use with t
 
 ## Limitations
 
-- Local detection is experimental: false positives and missed objects require human review. Process one photo or all photos sequentially using saved examples; tiles are not included.
+- Local detection is experimental: false positives and missed objects require human review. Process one photo or all photos sequentially using saved examples.
 - One project supports up to 30 images in the current UI.
 - Individual image inputs and stored image payloads are limited to 35 MiB; the project limit is 220 MiB including image payloads and metadata.
 - SVG and other formats the browser can decode outside the saved-work raster list are converted to PNG when added, limited to 20 megapixels and 16,384 pixels per axis. Conversion failure leaves the image unadded. Existing saved work containing raw SVG is still rejected; newly added SVGs save as raster images.

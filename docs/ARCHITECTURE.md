@@ -51,6 +51,24 @@ The missed-item dialog shares the preview’s run lock, source checks and score 
 
 The preview filters against both existing markers and the draft boxes. Thumbnails use the displayed photo and load as they scroll into view. Add passes the draft boxes first through the same duplicate filter and appends the remaining suggestions in one history entry. Only automatic suggestions receive the replaceable flag. The operation never writes the draft or its sensitivity to the category. No project schema change is required.
 
+## Corrections, exclusions and comparison
+
+The correction dialog uses the same run lock and photo geometry as the missed-item preview. Its draft holds added boxes, selected automatic markers, any accepted suggestions carried from a recheck, and a read-only comparison target. The target is the following project photo or the source at the end. Source identity, marker array, references, rotations, regions and request tokens are checked before accepting asynchronous work. Back cancels pending inference. Close discards the draft.
+
+Positive corrections append snapshots to `category.detectionReference`. The optional schema-4 field `category.detectionExclusion` contains an integer `strength` and a separate `reference` with the same validated format, 640 × 640 snapshots and 20-example limit. The normalizer retains these fields. Build and validate the full prospective project before creating one history entry. User-added boxes are manual. Only retained suggestions from a recheck receive automatic replacement eligibility.
+
+Each run assigns a prompt ID to each distinct reference. One worker and model session cache a separate 512-value embedding for each ID. Without exclusions, normal counting keeps its single positive scan. With exclusions, a nonempty positive result triggers a second scan at threshold 0.01 in the same original-image area and accuracy mode. Both scans must succeed before any replacement. A truncated scan contributes to the existing incomplete-result guard.
+
+For a positive score `p`, require an exclusion box with intersection over union (IoU) at least 0.5 and a score at or above the indicated limit. These thresholds are heuristics. Strong suppression can remove genuine objects.
+
+| Strength | Minimum exclusion score |
+| --- | --- |
+| 0 · Low | `max(0.05, 1.5 × p)` |
+| 1 · Medium | `max(0.025, p)` |
+| 2 · High | `max(0.01, 0.5 × p)` |
+
+Comparison evaluates each distinct saved and proposed prompt once and releases the worker. Filter the cached scores and deduplicate as on an empty photo. Match each new box to at most one previous box using the best remaining IoU of at least 0.5. Unpaired boxes show gains and losses even when totals are equal. Limit thumbnails to eight per direction while retaining all boxes in the overlay. The comparison itself never updates counts or review status.
+
 ## Scoped detection (introduced in dev.14)
 
 `Detect list (N)` captures `matchingPhotos()` in project order before asynchronous preparation; later status changes do not change the run's target set. It uses the existing batch Worker, ownership guards, cancellation and one-history transaction. Detect all still takes the complete project list, and totals/exports keep full-project scope.

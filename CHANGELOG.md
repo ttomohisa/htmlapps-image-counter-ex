@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Correct missed and false detections together. Choose which examples to reuse per type, compare real offline matches before saving and undo the settings and photo corrections together.
+- Adjust or clear saved exclusions in Detection. Preserve them in drafts and exported work HTML.
+
 - Find missed items using up to three temporary examples on the current photo. Review new matches, exclude individual thumbnails and add the selected items in one undoable step. Saved examples, sensitivity and existing marks stay intact.
 - Preview detections on the current photo, adjust sensitivity without rerunning the model and exclude individual boxes before adding. Remember the chosen sensitivity per type. Detection updates use static outlines and counts.
 
