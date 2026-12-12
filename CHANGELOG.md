@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preview detections on the current photo, adjust sensitivity without rerunning the model and exclude individual boxes before adding. Remember the chosen sensitivity per type. Detection updates use static outlines and counts.
+
 - Keep original positions for examples from the same snapshot and preserve surrounding detail when combining photos.
 - Scan saved detection areas at a larger scale. Add optional High accuracy scans with four overlapping sections, pass progress and duplicate filtering.
 

@@ -308,3 +308,63 @@ test('a small tile detection keeps its true size in the original photo',()=>{
   assert.equal(c.quickCommitResult(run,im,[tiny]).duplicates,1);
   assert.throws(()=>c.quickCommitResult(run,im,[{...tiny,w:.00001}]),/autoInvalidOutput/);
 });
+
+test('preview maps 0, 50 and 100 to the three presets and includes exact threshold scores',()=>{
+  const {c,images}=setup();
+  const pool=c.previewCandidates({candidates:[{...box(),score:.01},{...box(.4),score:.25},{...box(.7),score:.05}]},images[0],false);
+  let last=1;
+  for(let level=0;level<=100;level++){
+    const score=c.sensitivityThreshold(level);assert.ok(score<last&&score>=.01);last=score;
+  }
+  for(const [level,score,n] of [[0,.25,1],[50,.05,2],[100,.01,3]]){
+    assert.equal(c.sensitivityThreshold(level),score);
+    assert.equal(c.previewSelection(pool,level,new Set()).add.length,n);
+  }
+});
+test('preview filters existing and overlapping boxes once, retains hidden exclusions, and matches direct filtering',()=>{
+  const {c,images}=setup(),im=images[0];
+  im.markers=[{shape:'point',categoryId:'other',x:.15,y:.3}];
+  im.detectionRegion={x:0,y:0,w:.8,h:1};
+  const candidates=[box(),{...box(.32),score:.09},{...box(.33),score:.08},{...box(.6),score:.02},{...box(.84),score:.01}];
+  const before=plain(im),pool=c.previewCandidates({candidates,truncated:2},im,false);
+  assert.equal(pool.truncated,2);
+  for(let i=0;i<=100;i++){
+    const direct=c.autoFilter(candidates.filter(b=>b.score>=c.sensitivityThreshold(i)),im.markers,im.detectionRegion);
+    assert.deepEqual(plain(c.previewSelection(pool,i,new Set()).add),plain(direct.accepted));
+  }
+  const excluded=new Set([candidates[1]]);
+  assert.deepEqual(plain(c.previewSelection(pool,100,excluded)),{add:[candidates[3]],duplicates:1,excluded:1,found:3});
+  assert.deepEqual(plain(c.previewSelection(pool,0,excluded)),{add:[],duplicates:1,excluded:0,found:1});
+  assert.deepEqual(plain(c.previewSelection(pool,50,excluded)),{add:[],duplicates:1,excluded:1,found:2});
+  assert.deepEqual(plain(im),before);assert.equal(c.history.length,0);
+});
+test('preview rejects malformed scores and oversized or incomplete worker messages',()=>{
+  const {c,images}=setup();
+  for(const score of [NaN,Infinity,.009,1.01,'0.8',undefined]){
+    assert.throws(()=>c.previewCandidates({candidates:[box(),{...box(.4),score}]},images[0],false),/autoInvalidOutput/);
+  }
+  for(const result of [{},{candidates:[],truncated:-1},{candidates:Array(1001).fill(box())}]){
+    assert.throws(()=>c.previewCandidates(result,images[0],false),/autoInvalidOutput/);
+  }
+});
+test('preview commits the chosen type and sensitivity with the markers in one Undo entry',()=>{
+  const {c,run,images,category}=setup(),image=images[0];
+  c.P.categories.push({id:'b',visible:true});c.activeCategoryId='b';
+  category.detectionSensitivity=0;category.visible=false;
+  run.preview={image,markers:image.markers,rotation:0,type:{level:73}};
+  assert.equal(c.quickCommitResult(run,image,[box()]).added,1);
+  assert.equal(c.activeCategoryId,'a');assert.equal(category.visible,true);assert.equal(category.detectionSensitivity,73);
+  assert.equal(c.history.length,1);assert.equal(c.quickRunCurrent(run),true);
+  c.undo();assert.equal(c.P.categories[0].detectionSensitivity,0);assert.equal(image.markers.length,0);
+  c.redo();assert.equal(c.P.categories[0].detectionSensitivity,73);assert.equal(image.markers.length,1);
+});
+for(const changed of ['photo','region','markers','rotation'])test('preview cannot add stale boxes after a change to '+changed,()=>{
+  const {c,run,images}=setup(),image=images[0];
+  run.preview={image,markers:image.markers,rotation:0,type:{level:40}};
+  if(changed==='photo')c.activeImageId=images[1].id;
+  if(changed==='region')image.detectionRegion={x:0,y:0,w:.5,h:.5};
+  if(changed==='markers')image.markers=[];
+  if(changed==='rotation')image.adjustments.rotation=90;
+  assert.equal(c.quickCommitResult(run,image,[box()]).added,0);
+  assert.equal(c.history.length,0);assert.equal(run.category.detectionSensitivity,undefined);
+});

@@ -37,6 +37,14 @@ A default build copies the readable output byte-for-byte to the tracked root ali
 The repository check uses `-CheckReleaseAlias` to compare the existing root alias with a fresh build before any alias write. It ignores the generated manifest timestamp and equivalent gzip encodings, which differ between Windows PowerShell 5.1 and modern PowerShell/.NET. Before comparing decoded assets, it verifies compressed lengths, decoded lengths, and SHA-256 against the embedded manifest; source, configuration, and other metadata must still match. A stale alias makes CI fail instead of silently repairing the working tree. The same check verifies exact self-extract payload parity and runs camera lifecycle, counting/cancellation, ZIP export, language/restore-ownership, Help/header, type-dialog focus, and paired-dialog return tests against source, readable output, root alias, and unpacked self-extract output. Node.js 24 is installed by each CI build workflow.
 
 
+## Sensitivity preview
+
+The single-photo preview uses the same run lock, worker, geometry checks and additive commit as quick counting. Each dialog caches scored candidates per example type and accuracy mode at the lowest supported score (0.01). Switching types retires the worker with its type-specific embedding. A generation counter discards pending decodes and inference when changing settings or closing the dialog. The original photo, markers, area and rotation must still match at commit.
+
+The threshold is `0.05 × 5^((50 − level) / 50)` with exact endpoints for the three presets. Greedy suppression visits higher scores first. Filtering the sorted result by threshold therefore preserves earlier matches. Preview classifies overlaps with existing markers separately from overlaps between proposals, then updates only visibility and counts on slider input. Exclusions refer to candidate objects within the dialog. Matching standard and detailed boxes with IoU of at least 0.5 share exclusions.
+
+Only Add writes the optional integer `category.detectionSensitivity` (0–100) to the project, alongside new markers in one history entry. The quick preset control reflects the active category, including a custom option for intermediate values. Drafts and work HTML retain the value under schema 4. Preview state, cached proposals and manual exclusions are discarded on close.
+
 ## Scoped detection (introduced in dev.14)
 
 `Detect list (N)` captures `matchingPhotos()` in project order before asynchronous preparation; later status changes do not change the run's target set. It uses the existing batch Worker, ownership guards, cancellation and one-history transaction. Detect all still takes the complete project list, and totals/exports keep full-project scope.

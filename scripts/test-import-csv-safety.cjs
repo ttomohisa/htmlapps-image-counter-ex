@@ -106,3 +106,19 @@ test('multi-photo references roundtrip and validate every independent PNG and bo
     assert.throws(()=>c.normalizeProject(invalid,{viewer:true}));
   }
 });
+
+test('per-type preview sensitivity survives drafts and saved work, retaining zero and rejecting invalid values',()=>{
+  const c=setup(),p=project();
+  assert.equal(c.normalizeProject(p).categories[0].detectionSensitivity,undefined);
+  for(const level of [0,50,67,100]){
+    p.categories[0].detectionSensitivity=level;
+    const normalized=c.normalizeProject(p);
+    assert.equal(normalized.categories[0].detectionSensitivity,level);
+    const html=c.viewerHtml(normalized);
+    const saved=JSON.parse(html.match(/<script id="imageCounterProject" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(c.normalizeProject(saved,{viewer:true}).categories[0].detectionSensitivity,level);
+  }
+  for(const level of [null,NaN,Infinity,'50',1.5,-1,101]){
+    p.categories[0].detectionSensitivity=level;assert.throws(()=>c.normalizeProject(p));
+  }
+});
