@@ -264,3 +264,47 @@ test('cancelling an active headless worker ignores late results and cleans resou
   const w=workers[0];run.cancelInference();await assert.rejects(pending,/autoCancelled/);reply(w,{phase:'result',candidates:[box()]});
   assert.equal(w.terminated,1);assert.deepEqual(revoked,[w.url]);assert.equal(images[0].markers.length,0);
 });
+
+test('capture high accuracy for the run and send the correct region on each photo',async()=>{
+  const uiRun=ui();let captured;
+  uiRun.c.$('#highDetail').checked=true;
+  uiRun.c.quickProcessImages=async run=>{captured=run};
+  await uiRun.c.startQuickDetection('filtered');
+  uiRun.c.$('#highDetail').checked=false;
+  assert.equal(captured.highDetail,true);
+  const {c,run,images,workers}=runner('replace');
+  run.highDetail=true;images[0].detectionRegion={x:.1,y:.2,w:.6,h:.4};
+  images[1].markers=[autoMarker('keep')];
+  const batch=c.quickProcessImages(run);
+  await new Promise(resolve=>setImmediate(resolve));const w=workers[0];
+  assert.equal(w.data.highDetail,true);assert.deepEqual(w.data.region,images[0].detectionRegion);
+  reply(w,{phase:'result',candidates:[box()]});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(w.data.region,undefined);assert.equal(w.data.highDetail,true);
+  reply(w,{phase:'processing',pass:4,passes:5});
+  assert.equal(run.pass,4);assert.equal(run.passes,5);
+  c.finishQuickDetection(run,'cancelled');await batch;
+  assert.equal(images[1].markers[0].id,'keep');assert.equal(images[0].markers.length,1);
+  assert.equal(c.history.length,1);c.undo();assert.equal(c.P.images[0].markers.length,0);
+});
+
+test('older multi-source work rebuilds the inference pixels and mask together without overwriting the saved reference',async()=>{
+  const {c,run,images,workers}=runner(),fresh=[box(.5)];
+  run.reference.sources=[{},{}];const before=plain(run.reference);
+  c.loadReferenceSources=async ref=>ref.sources;
+  c.examplePrompt=pages=>({image:{src:'recomposed'},examples:fresh});
+  const task=c.quickInferImage(run,images[0]);await new Promise(resolve=>setImmediate(resolve));
+  const w=workers[0];assert.equal(w.data.referenceBitmap.image.src,'recomposed');
+  assert.equal(w.data.examples,fresh);assert.deepEqual(plain(run.reference),before);
+  reply(w,{phase:'result',candidates:[]});await task;c.finishQuickDetection(run,'done');
+});
+
+test('a small tile detection keeps its true size in the original photo',()=>{
+  const {c,run,images}=setup();run.highDetail=true;
+  const im=images[0];im.detectionRegion={x:.1,y:.2,w:.1,h:.2};
+  const tiny={x:.15,y:.25,w:.0002,h:.0004,score:.80};
+  assert.equal(c.quickCommitResult(run,im,[tiny]).added,1);
+  assert.equal(im.markers[0].w,tiny.w);assert.equal(im.markers[0].h,tiny.h);
+  assert.equal(c.quickCommitResult(run,im,[tiny]).duplicates,1);
+  assert.throws(()=>c.quickCommitResult(run,im,[{...tiny,w:.00001}]),/autoInvalidOutput/);
+});

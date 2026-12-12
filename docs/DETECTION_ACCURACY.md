@@ -1,4 +1,30 @@
-# Detection investigation — 2026-10-23
+# Detection accuracy
+
+## Example composition and small objects
+
+The Chromium smoke test (`scripts/test-browser-smoke.py`) uses the built-in
+brass-nut photo, the embedded CPU model and Standard sensitivity. It registers
+three boxes separately, then repeats the photo in a 2 × 2 grid to reduce the
+apparent object size. It runs against both release formats.
+
+| Input and scope | Observed result |
+|---|---|
+| Original photo, three separate registrations, standard scan | 9 of 9 (previous prompt composition found 1) |
+| Repeated photo, full frame, standard scan | 0 of 36 |
+| Repeated photo, lower-right quarter, standard scan | 9 of 9 |
+| Repeated photo, full frame, High accuracy | 36 of 36 |
+| Offset 5 × 5 grid, objects centered on the seams, High accuracy | 25 of 25 |
+
+The first two rows are manual comparisons using the production model Worker.
+The smoke test checks the last three through the UI, including the exported
+marker positions, cancellation with prior markers in place, and Undo/Redo.
+The offset grid puts a row and column directly on the seams. Overlap proportional
+to each axis missed the middle row (20 of 25). Using the longer dimension for
+both overlap margins recovered all five. Both synthetic fixtures reuse the
+example photo. Results on unrelated scenes and physical phones still need
+separate evaluation.
+
+## Detection investigation — 2026-10-23
 
 This is development-set evidence, not a general accuracy guarantee. The original
 12 apple photos and six countable use-case inputs were held fixed, with the
@@ -6,7 +32,7 @@ original first exemplar or all three exemplars. A seventh full steel photo has
 no reliable reference count and is excluded from scored aggregates; its crop is
 already one of the six use cases. No evaluation photos are published in this repo.
 
-## Findings
+### Findings
 
 1. **Threshold calibration is the largest actionable cause.** Visual-prompt
    YOLOE26n scores are often below the former 25% cutoff even on clearly repeated
@@ -33,7 +59,7 @@ already one of the six use cases. No evaluation photos are published in this rep
    graph is 44.21 MiB (compact storage 22.28 MiB), compared with 26n at 12.54 MiB
    (compact 6.44 MiB). Retain 26n for the small browser target.
 
-## Controlled native comparison
+### Controlled native comparison
 
 CPU PyTorch, PIL bilinear preprocessing, one2many, identical fixed three examples.
 Candidate counts follow the app's NMS .5, containment .8 and minimum box .003.
@@ -57,7 +83,7 @@ photos and negative/control scenes are still needed to assess generalization.
 Dense apples remain undercounted. Consider crop/tiling and counting-specialized
 models next, with independent evaluation rather than fitting this subset.
 
-## Compact CPU model
+### Compact CPU model
 
 In-app Chromium, actual app CPU inference at 5% with compact weights produced
 the following counts for three fixed examples: steel crop 29/27, logs 17/18,
@@ -84,7 +110,7 @@ model appears practical by file size, but its mobile peak memory, startup behavi
 and distribution/source packaging are not yet validated. No new embedded-model
 or Android-device compatibility claim is made by this investigation.
 
-## Reproduction and licensing
+### Reproduction and licensing
 
 - `scripts/model_lab/README.md`: pinned export/compaction environment and commands.
 - Local report bundle: fixed manifests, image hashes/exemplars, native comparison
