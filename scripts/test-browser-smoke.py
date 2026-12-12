@@ -477,17 +477,27 @@ def detailed_detection(browser, path, label):
     context, page, errors, requests = session(browser, path, label)
     el = page.locator
     try:
-        grid = page.evaluate("""async () => {
-            const photo=document.querySelector('#practicePhoto');
-            await photo.decode();
-            const canvas=document.createElement('canvas');
-            canvas.width=1920;canvas.height=1280;
-            for (const x of [0,960]) for (const y of [0,640])
-                canvas.getContext('2d').drawImage(photo,x,y);
-            return canvas.toDataURL().split(',')[1];
-        }""")
-        el("#filesInput").set_input_files({"name": "grid.png", "mimeType": "image/png",
-                                          "buffer": base64.b64decode(grid)})
+        def add_grid(name, width, height, dx=0, dy=0):
+            grid = page.evaluate("""async ([width,height,dx,dy]) => {
+                const photo=document.querySelector('#practicePhoto');
+                await photo.decode();
+                const canvas=document.createElement('canvas');
+                canvas.width=width;canvas.height=height;
+                const ctx=canvas.getContext('2d');
+                for(let x=dx;x<width;x+=960)for(let y=dy;y<height;y+=640)ctx.drawImage(photo,x,y);
+                return canvas.toDataURL().split(',')[1];
+            }""", [width, height, dx, dy])
+            el("#filesInput").set_input_files({"name": name, "mimeType": "image/png",
+                                              "buffer": base64.b64decode(grid)})
+
+        def check_positions(markers, xs, ys, width, height):
+            assert len(markers) == len(xs) * len(ys)
+            for x in xs:
+                for y in ys:
+                    assert sum(m["x"] <= x/width <= m["x"] + m["w"] and
+                               m["y"] <= y/height <= m["y"] + m["h"] for m in markers) == 1, (x, y)
+
+        add_grid("grid.png", 1920, 1280)
         expect(el("#currentImageName")).to_have_text("grid.png")
         el("#showReferences").click()
         sample = (ROOT / "assets" / "practice-nuts.jpg").read_bytes()
@@ -531,21 +541,23 @@ def detailed_detection(browser, path, label):
         expect(el("#quickProgressText")).to_contain_text("Finished", timeout=180000)
         expect(el("#summaryTotal")).to_have_text("36")
         work = export_project(page, OUT / (label + "-grid.html"))
-        markers = work["images"][0]["markers"]
-        centers = [((x + i) / 1920, (y + j) / 1280)
-                   for i in (0, 960) for j in (0, 640)
-                   for x in (200, 480, 750) for y in (120, 315, 507)]
-        assert len(markers) == len(centers)
-        for x, y in centers:
-            assert sum(m["x"] <= x <= m["x"] + m["w"] and m["y"] <= y <= m["y"] + m["h"]
-                       for m in markers) == 1, (x, y)
+        check_positions(work["images"][0]["markers"], [200, 480, 750, 1160, 1440, 1710],
+                        [120, 315, 507, 760, 955, 1147], 1920, 1280)
         el("#undoBtn").click()
         expect(el("#summaryTotal")).to_have_text("9")
         el("#redoBtn").click()
         expect(el("#summaryTotal")).to_have_text("36")
+        # The middle row and column now cross the four tile boundaries.
+        add_grid("seams.png", 1600, 1068, -640, -426)
+        expect(el("#currentImageName")).to_have_text("seams.png")
+        el("#workspaceDetect").click()
+        expect(el("#summaryTotal")).to_have_text("61", timeout=180000)
+        work = export_project(page, OUT / (label + "-seams.html"))
+        check_positions(work["images"][1]["markers"], [110, 520, 800, 1070, 1480],
+                        [81, 334, 529, 721, 974], 1600, 1068)
         no_horizontal_overflow(page)
         verify_browser(page, errors, requests)
-        print(f"[{label}] separate saves, crop 9/9, Stop, high accuracy 36/36, Undo/Redo", flush=True)
+        print(f"[{label}] separate saves, crop 9/9, Stop, high accuracy 36/36 and 25/25, Undo/Redo", flush=True)
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-detail-failure.png")))
         print(errors, requests)

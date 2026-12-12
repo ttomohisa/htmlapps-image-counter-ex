@@ -905,12 +905,17 @@ test('target windows round outward in intrinsic pixels and remap a portrait crop
   const c=core(),bitmap={width:400,height:800},region={x:.25,y:.5,w:.5,h:.5};
   const windows=c.autoDetectionWindows(bitmap,region,true),area=windows[0];
   assert.deepEqual(plain(windows),[
-    {x:100,y:400,w:200,h:400},{x:100,y:400,w:110,h:220},{x:190,y:400,w:110,h:220},
-    {x:100,y:580,w:110,h:220},{x:190,y:580,w:110,h:220}
+    {x:100,y:400,w:200,h:400},{x:100,y:400,w:120,h:220},{x:180,y:400,w:120,h:220},
+    {x:100,y:580,w:120,h:220},{x:180,y:580,w:120,h:220}
   ]);
   assert.deepEqual(plain(c.autoMapCandidate(box(.25,.25,.5,.5),area,area,bitmap)),box(.375,.625,.25,.25));
   assert.deepEqual(plain(c.autoDetectionWindows(bitmap,{x:.201,y:.201,w:.1,h:.1},false)),[{x:80,y:160,w:41,h:81}]);
   assert.equal(c.autoDetectionWindows(bitmap,{x:0,y:0,w:.0001,h:.0001},true).length,1);
+  const [full,tl,tr,bl]=c.autoDetectionWindows({width:1600,height:1068},undefined,true);
+  assert.equal(tl.w-tr.x,160);assert.equal(tl.h-bl.y,160);
+  assert.ok(tl.w<full.w && tl.h<full.h);
+  const narrow=c.autoDetectionWindows({width:8,height:1200},undefined,true);
+  assert.ok(narrow.every(b=>b.x>=0&&b.x+b.w<=8&&b.y>=0&&b.y+b.h<=1200));
   assert.throws(()=>c.autoDetectionWindows(bitmap,{...region,h:1},true),/autoInvalidOutput/);
 });
 

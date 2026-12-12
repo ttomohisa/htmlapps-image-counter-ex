@@ -13,13 +13,16 @@ apparent object size. It runs against both release formats.
 | Repeated photo, full frame, standard scan | 0 of 36 |
 | Repeated photo, lower-right quarter, standard scan | 9 of 9 |
 | Repeated photo, full frame, High accuracy | 36 of 36 |
+| Offset 5 × 5 grid, objects centered on the seams, High accuracy | 25 of 25 |
 
 The first two rows are manual comparisons using the production model Worker.
-The smoke test checks the last two through the UI, including the exported
+The smoke test checks the last three through the UI, including the exported
 marker positions, cancellation with prior markers in place, and Undo/Redo.
-The grid is a synthetic regression fixture. It reuses the example photo and
-aligns its boundaries with the tiles. Results on unrelated scenes, objects
-crossing seams, and physical phones still need separate evaluation.
+The offset grid puts a row and column directly on the seams. Overlap proportional
+to each axis missed the middle row (20 of 25). Using the longer dimension for
+both overlap margins recovered all five. Both synthetic fixtures reuse the
+example photo. Results on unrelated scenes and physical phones still need
+separate evaluation.
 
 ## Detection investigation — 2026-10-23
 

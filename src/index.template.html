@@ -1093,8 +1093,10 @@ function autoDetectionWindows(bitmap,region,highDetail){
   const h=region?Math.max(1,Math.ceil((region.y+region.h)*height)-y):height;
   const area={x,y,w,h},windows=[area];
   if(highDetail&&w>2&&h>2){
-    // Extend each quadrant 5% of the area past the middle to cover seam objects.
-    const tw=Math.ceil(w*55/100),th=Math.ceil(h*55/100);
+    // The long side determines the model scale. Give both seams the same pixel
+    // overlap so a round object fits on the shorter axis too, including in portrait.
+    const margin=Math.max(w,h)/20;
+    const tw=Math.min(w-1,Math.ceil(w/2+margin)),th=Math.min(h-1,Math.ceil(h/2+margin));
     for(const top of [y,y+h-th])for(const left of [x,x+w-tw])windows.push({x:left,y:top,w:tw,h:th});
   }
   return windows;
