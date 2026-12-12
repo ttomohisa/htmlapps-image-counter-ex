@@ -359,6 +359,119 @@ def narrow(browser, path, label, project, width):
         context.close()
 
 
+
+def example_manager(browser, path, label):
+    """Exercise the real photo picker, multi-source editor and persisted model prompt."""
+    context, page, errors, requests = session(browser, path, label)
+    element = page.locator
+    try:
+        element("#sampleBtn").click()
+        element("#canvas").click()
+        element("#showReferences").press("Enter")
+        expect(element("#refEmpty")).to_be_visible()
+        element("#refAdd").click()
+        element("#refDestination").select_option("new")
+        element("#refName").fill("Nuts & bolts")
+        payload = page.evaluate("document.querySelector('#practicePhoto').src.split(',')[1]")
+        files = [{"name": name, "mimeType": "image/jpeg", "buffer": base64.b64decode(payload)}
+                 for name in ("front.jpg", "side.jpg")]
+        element("#refFiles").set_input_files([files[0]] * 21)
+        expect(element("#refPickerStatus")).to_contain_text("20")
+        element("#refFiles").set_input_files([files[0], dict(files[1], buffer=b"")])
+        expect(element("#refPickerStatus")).to_have_text(re.compile("image", re.I))
+        expect(element("#referenceGrid section")).to_have_count(2)
+        element("#refFiles").set_input_files(files)
+        expect(element("#autoSources button")).to_have_count(2)
+        page.keyboard.press("Escape")
+        expect(element("#refEmpty")).to_be_visible()
+        expect(element("#referenceGrid section")).to_have_count(2)
+        element("#refAdd").click()
+        element("#refDestination").select_option("new")
+        element("#refName").fill("Nuts & bolts")
+        element("#refFiles").set_input_files(files)
+        expect(element("#autoCanvas")).to_be_visible()
+        element("#autoCanvas").press("ArrowRight")
+        element("#autoSources button").last.press("Enter")
+        element("#autoCanvas").press("Shift+ArrowRight")
+        element("#autoSave").press("Enter")
+        expect(element("#refFilename")).to_have_text("side.jpg")
+        expect(element("#refIndex")).to_have_text("2 / 2")
+        element("#refCrop").press("Enter")
+        expect(element("#refCrop")).to_have_attribute("aria-pressed", "true")
+        element("#refOriginal").click()
+        element("#refExpand").click()
+        expect(element("#referenceGrid")).to_be_hidden()
+        element("#refExpand").click()
+        element("#refPrev").click()
+        expect(element("#refFilename")).to_have_text("front.jpg")
+        element("#refEdit").click()
+        expect(element("#autoCanvas")).to_be_visible()
+        element("#autoCanvas").press("ArrowRight")
+        element("#autoSave").click()
+        element("#refDelete").click()
+        element("#confirmOk").click()
+        expect(element("#refFilename")).to_have_text("side.jpg")
+        expect(element("#refIndex")).to_have_text("1 / 1")
+        page.keyboard.press("Escape")
+        element("#undoBtn").click()
+        element("#redoBtn").click()
+        element("#undoBtn").click()
+        expect(element("#summaryTotal")).to_have_text("1")
+        work = OUT / (label + "-examples.html")
+        project = export_project(page, work)
+        assert len(project["images"]) == 2, "Example-only files became targets"
+        assert len(project["categories"]) == 3
+        ref = project["categories"][-1]["detectionReference"]
+        assert len(ref["examples"]) == 2
+        front, side = ref["sources"]
+        assert abs(front["examples"][0]["x"] - .32) < 1e-8
+        assert abs(side["examples"][0]["w"] - .41) < 1e-8
+        expect(element("#saveState")).to_have_text("Saved in this browser", timeout=90000)
+        page.reload()
+        element("#restoreDraft").click()
+        element("#showReferences").click()
+        expect(element("#refFilename")).to_have_text("front.jpg")
+        element("#refNext").click()
+        expect(element("#refFilename")).to_have_text("side.jpg")
+        page.keyboard.press("Escape")
+        element("#canvasCategoryRow .fast-cat").last.click()
+        element("#workspaceDetect").click()
+        expect(element("#quickProgressText")).to_contain_text("Finished", timeout=180000)
+        verify_browser(page, errors, requests)
+    finally:
+        context.close()
+
+    context, page, errors, requests = session(browser, path, label, width=320, height=740, mobile=True)
+    element = page.locator
+    try:
+        element("#viewerInput").set_input_files(work)
+        element("#langBtn").click()
+        element("#showReferences").tap()
+        expect(element("#refIndex")).to_have_text("1 / 2")
+        expect(element("#refType")).to_have_text("Nuts & bolts")
+        element("#refNext").tap()
+        expect(element("#refFilename")).to_have_text("side.jpg")
+        element("#refEdit").tap()
+        expect(element("#autoSources button").last).to_have_attribute("aria-pressed", "true")
+        for selector in ("#referenceDlg", "#autoDlg", "#autoDlg .dlg-body"):
+            assert element(selector).evaluate("e => e.scrollWidth <= e.clientWidth + 1"), selector
+        element("#autoCloseEditor").tap()
+        for _ in range(2):
+            element("#refDelete").tap()
+            element("#confirmOk").tap()
+            expect(element("#refMessage")).to_contain_text("削除しました")
+        expect(element("#refEmpty")).to_be_visible()
+        expect(element("#referenceGrid section")).to_have_count(3)
+        element("#referenceGrid .ref-plus").first.tap()
+        element("#refProject button").first.tap()
+        element("#autoSave").tap()
+        expect(element("#refFilename")).to_have_text("sample-1.jpg")
+        no_horizontal_overflow(page)
+        verify_browser(page, errors, requests)
+    finally:
+        context.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -366,6 +479,7 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                example_manager(browser, path, label)
                 project = desktop(browser, path, label)
                 for width in (320, 390):
                     narrow(browser, path, label, project, width)

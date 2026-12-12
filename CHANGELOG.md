@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Manage examples by counting type. Compare each source photo with its crop, add photos from the device or project, and edit or delete individual boxes.
+- Keep reduced source photos when combining examples for detection. Existing work files open with their saved reference image.
+
 ## 2.1.0
 
 - Draw all numbered markers in Compare with original, including markers hidden in the counting workspace.
