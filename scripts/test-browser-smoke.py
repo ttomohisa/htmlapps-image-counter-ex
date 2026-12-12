@@ -472,6 +472,82 @@ def example_manager(browser, path, label):
         context.close()
 
 
+def sensitivity_preview(browser, path, label):
+    """Exercise score filtering on real worker output, including a cancelled second run."""
+    context, page, errors, requests = session(browser, path, label)
+    el = page.locator
+    try:
+        el("#sampleBtn").click()
+        el("#workspaceDetect").click()
+        page.mouse.move(*sample_photo_point(page, .728, .346))
+        page.mouse.down()
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
+        page.mouse.up()
+        el("#workspaceDetect").click()
+        expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        expect(el("#summaryTotal")).to_have_text("8")
+        el("#inspectorTabDetection").click()
+        el(".detect-options summary").click()
+        el("#quickMode").select_option("replace")
+        el("#previewOpen").click()
+        expect(el("#pvDuplicates")).to_have_text("−8", timeout=180000)
+        expect(el("#pvAdd")).to_be_disabled()
+        el("#pvRange").fill("100")
+        expect(el("#pvAdd")).to_have_text("＋ Add 1")
+        expect(el("#summaryTotal")).to_have_text("8")
+        page.keyboard.press("Escape")
+        expect(el("#previewOpen")).to_be_focused()
+        expect(el("#autoThreshold")).to_have_value("0.05")
+        el("#photoDetectionUndo").click()
+        expect(el("#summaryTotal")).to_have_text("0")
+        el("#workspacePreview").click()
+        expect(el("#pvRange")).to_have_value("50")
+        expect(el("#pvFound")).to_have_text("8", timeout=180000)
+        boxes = el("#pvChoices button:visible")
+        expect(boxes).to_have_count(8)
+        boxes.first.press("Space")
+        expect(el("#pvExcluded")).to_have_text("−1")
+        el("#pvRange").fill("0")
+        el("#pvRange").fill("75")
+        expect(el("#pvFound")).to_have_text("9")
+        expect(el("#pvExcluded")).to_have_text("−1")
+        expect(el("#pvAdd")).to_have_text("＋ Add 8")
+        assert el("#sensitivityDlg").evaluate("e => !e.getAnimations({subtree:true}).length")
+        el("#pvRestore").click()
+        expect(el("#pvAdd")).to_have_text("＋ Add 9")
+        el("#pvVisibility").click()
+        expect(boxes).to_have_count(0)
+        el("#pvVisibility").click()
+        el("#pvZoomIn").click()
+        expect(el("#pvFit")).to_have_text("150%")
+        el("#pvFit").click()
+        boxes.first.click()
+        el("#pvAdd").click()
+        expect(el("#summaryTotal")).to_have_text("8")
+        assert abs(float(el("#autoThreshold").input_value()) - .05 / 5**.5) < 1e-10
+        saved = export_project(page, OUT / (label + "-preview.html"))
+        assert saved["categories"][0]["detectionSensitivity"] == 75
+        assert len(saved["images"][0]["markers"]) == 8
+        el("#undoBtn").click()
+        expect(el("#summaryTotal")).to_have_text("0")
+        expect(el("#autoThreshold")).to_have_value("0.05")
+        el("#redoBtn").click()
+        el("#workspacePreview").click()
+        expect(el("#pvRange")).to_have_value("75")
+        el("#pvCancel").click()
+        expect(el("#summaryTotal")).to_have_text("8")
+        el("#workspaceDetect").click()
+        expect(el("#summaryTotal")).to_have_text("9", timeout=180000)
+        verify_browser(page, errors, requests)
+        print(f"[{label}] preview 8 to 9, exclusions, cancel, saved level, Undo/Redo and direct count", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-preview-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
 def detailed_detection(browser, path, label):
     """The embedded photo repeated four times is a scale/coordinate regression fixture."""
     context, page, errors, requests = session(browser, path, label)
@@ -573,6 +649,7 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                sensitivity_preview(browser, path, label)
                 detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)
