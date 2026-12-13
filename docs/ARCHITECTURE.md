@@ -43,7 +43,7 @@ The single-photo preview uses the same run lock, worker, geometry checks and add
 
 The threshold is `0.05 × 5^((50 − level) / 50)` with exact endpoints for the three presets. Greedy suppression visits higher scores first. Filtering the sorted result by threshold therefore preserves earlier matches. Preview classifies overlaps with existing markers separately from overlaps between proposals, then updates only visibility and counts on slider input. Exclusions refer to candidate objects within the dialog. Matching standard and detailed boxes with IoU of at least 0.5 share exclusions.
 
-Only Add writes the optional integer `category.detectionSensitivity` (0–100) to the project, alongside new markers in one history entry. The quick preset control reflects the active category, including a custom option for intermediate values. Drafts and work HTML retain the value under schema 4. Preview state, cached proposals and manual exclusions are discarded on close.
+In sensitivity preview, Add writes the optional integer `category.detectionSensitivity` (0–100) to the project, alongside new markers in one history entry. The quick preset control reflects the active category, including a custom option for intermediate values. Drafts and work HTML retain the value under schema 4. Preview state, cached proposals and manual exclusions are discarded on close.
 
 ## Temporary examples for missed items
 
@@ -68,6 +68,14 @@ For a positive score `p`, require an exclusion box with intersection over union 
 | 2 · High | `max(0.01, 0.5 × p)` |
 
 Comparison evaluates each distinct saved and proposed prompt once and releases the worker. Filter the cached scores and deduplicate as on an empty photo. Match each new box to at most one previous box using the best remaining IoU of at least 0.5. Unpaired boxes show gains and losses even when totals are equal. Limit thumbnails to eight per direction while retaining all boxes in the overlay. The comparison itself never updates counts or review status.
+
+## Accuracy check
+
+The accuracy picker shares the quick-run lock, preview gestures, worker and per-reference embeddings. Completed photos with no pending reviews are eligible. Each selected photo uses its own area and the same high accuracy mode for both prompts. Candidate scans run at 0.01, including the saved exclusion prompt even when disabled so the user can compare strengths. Refuse truncated or invalid results. Release the worker after scanning. A preview token and project, type, source, example and label guards reject stale work.
+
+Labels are the active type's in-area marks in unrotated normalized coordinates. Exclusion filtering precedes ordinary duplicate suppression with an empty marker set. Build each prediction's eligible edges once (box IoU ≥ 0.5 or point inside). In descending score order, an augmenting path can reassign an earlier match to maximize the number of one-to-one pairs. Record the matched count for each prefix. Each sensitivity threshold selects a prefix because lower scores cannot suppress higher scores. Only the displayed photo needs explicit pairs for drawing.
+
+Sum misses and false positives across selected photos for each setting. Break ties by misses, distance to the current sensitivity and distance to the current strength, in order. The 101 or 404 scores and photo overlays stay in memory for this dialog. Apply validates a copy of the category and updates sensitivity and optional exclusion in one history step. The schema-4 optional boolean `detectionExclusion.disabled` bypasses exclusion on future runs while retaining the reference and numeric strength. Omitted means enabled. No photo is recounted or edited.
 
 ## Scoped detection (introduced in dev.14)
 
