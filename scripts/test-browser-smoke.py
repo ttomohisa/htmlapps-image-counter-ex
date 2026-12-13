@@ -140,6 +140,43 @@ def sample_photo_point(page, u, v):
             frame["y"] + frame["height"]/2 + (v-.5)*height*scale)
 
 
+def draw_partial_example(page):
+    # Offset the middle-right box enough to exercise a real miss. The old
+    # slightly loose fixture now finds all nine and is checked separately.
+    page.mouse.move(*sample_photo_point(page, .73125, .32344))
+    page.mouse.down()
+    page.mouse.move(*sample_photo_point(page, .86875, .58594), steps=5)
+    page.mouse.up()
+
+
+def refined_example(browser, path, label):
+    context, page, errors, requests = session(browser, path, label)
+    try:
+        page.locator("#sampleBtn").click()
+        page.locator("#workspaceDetect").click()
+        page.mouse.move(*sample_photo_point(page, .728, .346))
+        page.mouse.down()
+        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
+        page.mouse.up()
+        page.locator("#workspaceDetect").click()
+        expect(page.locator("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        project = export_project(page, OUT / (label + "-refined.html"))
+        markers = project["images"][0]["markers"]
+        assert len(markers) == 9
+        for x in (.207, .5, .79):
+            for y in (.19, .49, .796):
+                assert sum(m["x"] <= x <= m["x"] + m["w"] and
+                           m["y"] <= y <= m["y"] + m["h"] for m in markers) == 1
+        saved, = project["categories"][0]["detectionReference"]["examples"]
+        assert abs(saved["x"] - .728) < .005
+        assert abs(saved["y"] - (.346 * 2/3 + 106/640)) < .005
+        assert abs(saved["w"] - .136) < .005 and abs(saved["h"] - .275 * 2/3) < .005
+        verify_browser(page, errors, requests)
+        print(f"[{label}] loose example 9/9, original box preserved", flush=True)
+    finally:
+        context.close()
+
+
 def desktop(browser, path, label):
     context, page, errors, requests = session(browser, path, label)
     try:
@@ -195,10 +232,7 @@ def desktop(browser, path, label):
         layer = page.locator("#photoExampleLayer")
         expect(layer).to_be_visible()
         expect(page.locator("#workspaceDetect")).to_be_disabled()
-        page.mouse.move(*sample_photo_point(page, .728, .346))
-        page.mouse.down()
-        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
-        page.mouse.up()
+        draw_partial_example(page)
         expect(page.locator("#summaryTotal")).to_have_text("0")
         expect(page.locator("#workspaceDetect")).to_be_enabled()
         page.locator("#workspaceDetect").click()
@@ -479,10 +513,7 @@ def sensitivity_preview(browser, path, label):
     try:
         el("#sampleBtn").click()
         el("#workspaceDetect").click()
-        page.mouse.move(*sample_photo_point(page, .728, .346))
-        page.mouse.down()
-        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
-        page.mouse.up()
+        draw_partial_example(page)
         el("#workspaceDetect").click()
         expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
         expect(el("#summaryTotal")).to_have_text("8")
@@ -609,10 +640,7 @@ def missed_items(browser, path, label):
         # The usual quick count misses the lower left nut. A single tap on it
         # should add only the manual box, leaving every saved example intact.
         el("#workspaceDetect").click()
-        page.mouse.move(*sample_photo_point(page, .728, .346))
-        page.mouse.down()
-        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
-        page.mouse.up()
+        draw_partial_example(page)
         el("#workspaceDetect").click()
         expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
         expect(el("#summaryTotal")).to_have_text("8")
@@ -672,10 +700,7 @@ def detection_feedback(browser, path, label):
             for name in ("a.jpg", "b.jpg")
         ])
         el("#workspaceDetect").click()
-        page.mouse.move(*sample_photo_point(page, .728, .346))
-        page.mouse.down()
-        page.mouse.move(*sample_photo_point(page, .864, .621), steps=5)
-        page.mouse.up()
+        draw_partial_example(page)
         el("#workspaceDetect").click()
         expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
         before = export_project(page, OUT / (label + "-before-feedback.html"))
@@ -1033,6 +1058,7 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                refined_example(browser, path, label)
                 sensitivity_preview(browser, path, label)
                 missed_items(browser, path, label)
                 detection_feedback(browser, path, label)

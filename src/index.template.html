@@ -1445,7 +1445,7 @@ span.miss-mark{pointer-events:none}
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
 <li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
 <li data-i18n="landscapeHelp">スマホを横にすると左の写真を見ながら右側で操作できます。</li>
-<li data-i18n="galleryHelp">「一覧を見る」で種類ごとに写真と切り抜きを確認し、見本を追加・編集・削除できます。</li>
+<li data-i18n="galleryHelp">「一覧を見る」で見本を追加・編集・削除できます。検出時に見本の枠を自動調整しても、保存した枠は変わりません。</li>
 <li data-i18n="setHelp"></li>
 <li data-i18n="compareHelp">作業画面でマーカーを隠していても、「元写真と比較」ではすべての番号を確認できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
@@ -1899,7 +1899,7 @@ Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',c
 Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'Choose Compare with original and move the slider to check all numbered markers, including those hidden in the workspace.'});
 Object.assign(I18N.ja,{
   examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',
-  galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。作業用HTMLには枠の外も含む縮小写真が保存されます。',
+  galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。検出時に見本の枠を自動調整しても、保存した枠は変わりません。作業用HTMLには枠の外も含む縮小写真が保存されます。',
   autoSelectHint:'枠をドラッグして移動、四隅で大きさを調整。矢印キーで移動、Shift＋矢印キーでサイズ変更。',
   clearPhotoBoxes:'この写真の枠を消す',refAdd:'見本を追加',refAddTo:'「{type}」に見本を追加',refTotals:'{types}種類・見本{count}個',refEmpty:'見本を登録すると、ここで写真と範囲を確認できます。',
   refPrev:'前の見本',refNext:'次の見本',refOriginal:'元の写真',refCrop:'切り抜き',refExpand:'見本を拡大',refShrink:'一覧に戻る',refEdit:'範囲を編集',
@@ -1909,7 +1909,7 @@ Object.assign(I18N.ja,{
 });
 Object.assign(I18N.en,{
   examplesTitle:'Examples for {type} ({count})',examplesEmpty:'No examples saved for {type}',viewExamples:'View all',exampleNumber:'Example {n}',
-  galleryHelp:'Choose View all to compare source photos with crops by type, edit boxes or delete examples. Add examples from project photos or multiple device files. Adjust each photo before saving up to 20 boxes per type. Work HTML includes reduced photos, including areas outside the boxes.',
+  galleryHelp:'Choose View all to compare source photos with crops by type, edit boxes or delete examples. Add examples from project photos or multiple device files. Save up to 20 boxes per type. Detection can adjust example boxes temporarily without changing the saved boxes. Work HTML includes reduced photos, including areas outside the boxes.',
   autoSelectHint:'Drag the box to move it or a corner to resize. Use arrow keys to move, Shift + arrows to resize.',
   clearPhotoBoxes:'Clear boxes on this photo',refAdd:'Add examples',refAddTo:'Add examples to {type}',refTotals:'Types: {types} · Examples: {count}',refEmpty:'Add an example to see the source photo and its box here.',
   refPrev:'Previous example',refNext:'Next example',refOriginal:'Source photo',refCrop:'Crop',refExpand:'Enlarge example',refShrink:'Return to list',refEdit:'Edit box',
@@ -2076,6 +2076,45 @@ function autoOverlap(a,b){
   const intersection=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),aa=a.w*a.h,ba=b.w*b.h;
   return{iou:intersection/(aa+ba-intersection||1),contained:intersection/(Math.min(aa,ba)||1)};
 }
+function autoRefineExamples(examples,boxes,frame={x:0,y:0,w:1,h:1}){
+  // The reference pass already predicts class-independent xyxy boxes in the 640px input.
+  // Ignore scores (the prompt is still empty). Only consider proposals close to all four edges.
+  function align(b){
+    if(!autoValidRect(b,0)||Math.min(b.w,b.h)*640<24)return b;
+    const candidates=[];
+    for(let j=0;j<boxes.length;j+=4){
+      const x=Math.max(frame.x,boxes[j]/640),y=Math.max(frame.y,boxes[j+1]/640);
+      const right=Math.min(frame.x+frame.w,boxes[j+2]/640),bottom=Math.min(frame.y+frame.h,boxes[j+3]/640);
+      const dx=Math.max(Math.abs(x-b.x),Math.abs(right-b.x-b.w));
+      const dy=Math.max(Math.abs(y-b.y),Math.abs(bottom-b.y-b.h));
+      if(dx>.235*b.w||dy>.235*b.h)continue;
+      const c={x,y,w:right-x,h:bottom-y,right,bottom};
+      if(autoOverlap(c,b).iou>=.55){
+        candidates.push(c);
+        if(candidates.length>256)return b;
+      }
+    }
+    // Bound the pairwise search, then take the median edges of one supported cluster.
+    if(candidates.length<4)return b;
+    let best=null,maximum=0;
+    for(const c of candidates){
+      c.support=0;
+      for(const p of candidates)c.support+=Math.max(0,autoOverlap(c,p).iou-.8);
+      if(c.support>maximum){maximum=c.support;best=c}
+    }
+    // A competing cluster may be an adjacent object. Leave the user's choice alone.
+    if(candidates.some(c=>c.support>=maximum*.9&&autoOverlap(best,c).iou<.7))return b;
+    const cluster=candidates.filter(c=>autoOverlap(best,c).iou>=.81);
+    if(cluster.length<4||cluster.length*4<candidates.length)return b;
+    function median(key){
+      const values=cluster.map(c=>c[key]).sort((a,b)=>a-b),mid=values.length>>1;
+      return (values[mid]+values[values.length-1-mid])/2;
+    }
+    const x=median('x'),y=median('y'),p={x,y,w:median('right')-x,h:median('bottom')-y};
+    return autoValidRect(p,0)&&autoOverlap(p,b).iou<=.88?p:b;
+  }
+  return examples.map(align);
+}
 function autoDetectionWindows(bitmap,region,highDetail){
   const {width,height}=bitmap;
   if(region!==undefined&&!validDetectionRegion(region))throw new Error('autoInvalidOutput');
@@ -2163,14 +2202,26 @@ function applyAutoCandidates(owner,candidates,categoryId){
 function autoCheckTensor(tensor,dims){
   if(!tensor||tensor.type!=='float32'||tensor.dims.join(',')!==dims.join(',')||tensor.data.length!==dims.reduce((a,b)=>a*b,1))throw new Error('autoInvalidOutput');
 }
-async function autoRunModel(ort,session,pixels,mask,referencePixels=pixels,promptCache=null){
+async function autoRunModel(ort,session,pixels,mask,referencePixels=pixels,promptCache=null,refinement=null){
   if(session.inputNames.length!==3||!['image','vp_mask','prompt'].every(n=>session.inputNames.includes(n))||!['vpe','boxes','scores'].every(n=>session.outputNames.includes(n)))throw new Error('autoInvalidModel');
   const image=new ort.Tensor('float32',pixels,[1,3,640,640]),referenceImage=promptCache?.vpe||referencePixels===pixels?image:new ort.Tensor('float32',referencePixels,[1,3,640,640]);
-  async function pass(promptData,maskData,reference){
+  async function pass(promptData,maskData,reference,adjust=false){
     const vp_mask=new ort.Tensor('float32',maskData,[1,1,80,80]),prompt=new ort.Tensor('float32',promptData,[1,1,512]);let out;
     try{
       out=await session.run({image:reference?referenceImage:image,vp_mask,prompt});
-      if(reference){autoCheckTensor(out.vpe,[1,1,512]);const vpe=new Float32Array(out.vpe.data);if(!vpe.every(Number.isFinite))throw new Error('autoInvalidOutput');return vpe}
+      if(reference){
+        autoCheckTensor(out.vpe,[1,1,512]);
+        const vpe=new Float32Array(out.vpe.data);
+        if(!vpe.every(Number.isFinite))throw new Error('autoInvalidOutput');
+        if(adjust){
+          autoCheckTensor(out.boxes,[1,8400,4]);
+          if(!out.boxes.data.every(Number.isFinite))throw new Error('autoInvalidOutput');
+          const aligned=autoRefineExamples(refinement.examples,out.boxes.data,refinement.frame);
+          const next=autoPromptMask(aligned,autoLetterbox(640,640));
+          if(next.some((v,i)=>v!==maskData[i]))return {vpe,next};
+        }
+        return {vpe};
+      }
       autoCheckTensor(out.boxes,[1,8400,4]);autoCheckTensor(out.scores,[1,8400]);
       // Invalid tensors must not turn into an empty successful result during replacement.
       if(!out.boxes.data.every(Number.isFinite)||!out.scores.data.every(score=>Number.isFinite(score)&&score>=0&&score<=1))throw new Error('autoInvalidOutput');
@@ -2178,8 +2229,13 @@ async function autoRunModel(ort,session,pixels,mask,referencePixels=pixels,promp
     }finally{vp_mask.dispose();prompt.dispose();if(out)for(const tensor of Object.values(out))tensor.dispose()}
   }
   try{
-    const vpe=promptCache?.vpe||await pass(new Float32Array(512),mask,true);
-    if(promptCache)promptCache.vpe=vpe;
+    let vpe=promptCache?.vpe;
+    if(!vpe){
+      // Re-encode at most once, only when the actual 80×80 input mask changed.
+      const empty=new Float32Array(512),first=await pass(empty,mask,true,!!refinement);
+      vpe=first.next?(await pass(empty,first.next,true)).vpe:first.vpe;
+      if(promptCache)promptCache.vpe=vpe;
+    }
     return await pass(vpe,new Float32Array(6400),false);
   }finally{image.dispose();if(referenceImage!==image)referenceImage.dispose()}
 }
@@ -2223,11 +2279,12 @@ async function autoDetectWorker(){
       prompts.set(key,promptCache);
       const reference=promptCache.vpe?null:prepare(data.referenceBitmap||data.bitmap);
       const mask=reference?autoPromptMask(data.examples,reference.m):null;
+      const refinement=reference&&data.refineExamples?{examples:data.examples,frame:data.exampleFrame}:null;
       const candidates=[];let truncated=0;
       for(const [index,crop] of windows.entries()){
         post({phase:'processing',pass:index+1,passes:windows.length});
         const target=prepare(data.bitmap,crop);
-        const out=await autoRunModel(ort,session,target.pixels,mask,reference?.pixels,promptCache);
+        const out=await autoRunModel(ort,session,target.pixels,mask,reference?.pixels,promptCache,refinement);
         const pass=autoCandidates(out.boxes,out.scores,target.m,data.threshold,1000,b=>{
           const mapped=autoMapCandidate(b,crop,windows[0],data.bitmap);
           return mapped&&detectionRegionContains(data.region,mapped)?mapped:null;
@@ -3496,7 +3553,7 @@ function autoMovePinch(){
   const z=Math.max(1,Math.min(8,autoPinch.view.zoom*Math.hypot(b.x-a.x,b.y-a.y)/autoPinch.distance));
   autoSetView(z,(a.screenU+b.screenU)/2-.5-(autoPinch.anchorU-.5)*z,(a.screenV+b.screenV)/2-.5-(autoPinch.anchorV-.5)*z);renderAutoViewTools();renderAutoPreview();
 }
-function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoCandidates,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
+function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoRefineExamples,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoCandidates,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
 function autoPreviewRotation(){return autoState.referenceEdit?0:(activeImage()?.adjustments.rotation||0)}
 function referenceEditCurrent(edit){
   return autoOwnerCurrent(edit.owner)&&(edit.create?!P.categories.includes(edit.category):P.categories.includes(edit.category))
@@ -3588,14 +3645,16 @@ function snapshotPhoto(image,sourceName,boxes){
 function freezeSource(source,boxes){
   return Object.freeze({...source,examples:Object.freeze(boxes.map(box=>Object.freeze({...box})))});
 }
-function examplePrompt(pages){
+function examplePrompt(pages,refine=false){
   const first=pages[0],entries=pages.flatMap(({source,image})=>source.examples.map(box=>({box,image})));
   // Repeated saves of the same snapshot should be equivalent to drawing all boxes at once.
   if(pages.every(page=>page.source.dataUrl===first.source.dataUrl)){
-    return {image:first.image,examples:entries.map(entry=>entry.box)};
+    return {image:first.image,examples:entries.map(entry=>entry.box),frame:first.source.frame};
   }
   const image=document.createElement('canvas');image.width=image.height=640;
-  return {image,examples:composeExampleSheet(image,entries)};
+  // Two-column grids benefit from more context. Preserve object scale on denser sheets.
+  const margin=refine&&entries.length<=4 ? .75 : .5;
+  return {image,examples:composeExampleSheet(image,entries,margin)};
 }
 function buildReference(pages){
   const sources=pages.map(({source})=>source);
@@ -3626,19 +3685,18 @@ function savePhotoReference(boxes,appendSource=null){
   const page=snapshotPhoto(image,im.name,boxes);page.source=freezeSource(page.source,page.source.examples);
   commitReference(activeCategory(),[...(appendSource?.pages||[]),page]);
 }
-function composeExampleSheet(canvas,entries){
+function composeExampleSheet(canvas,entries,margin=.5){
   if(entries.length>20)throw new Error('exampleLimit');
   const columns=Math.ceil(Math.sqrt(entries.length)),rows=Math.ceil(entries.length/columns);
   const cellW=canvas.width/columns,cellH=canvas.height/rows,ctx=canvas.getContext('2d');
   ctx.fillStyle='rgb(114,114,114)';ctx.fillRect(0,0,canvas.width,canvas.height);
   return entries.map(({box,image},i)=>{
     const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height,sw=box.w*iw,sh=box.h*ih;
-    // Preserve the snapshot scale where possible. Leave half a box of context on each
-    // side, clipping at the photo edge without shifting the object or masking its surroundings.
-    const scale=Math.min(1,(cellW-8)/(2*sw),(cellH-8)/(2*sh)),w=sw*scale,h=sh*scale;
+    // Fit the unmasked context on both sides. Clip at edges without moving or enlarging the box.
+    const span=1+2*margin,scale=Math.min(1,(cellW-8)/(span*sw),(cellH-8)/(span*sh)),w=sw*scale,h=sh*scale;
     const x=(i%columns)*cellW+(cellW-w)/2,y=Math.floor(i/columns)*cellH+(cellH-h)/2;
-    const sx=box.x*iw,sy=box.y*ih,left=Math.min(sx,sw/2),top=Math.min(sy,sh/2);
-    const width=Math.min(iw-sx,sw*1.5)+left,height=Math.min(ih-sy,sh*1.5)+top;
+    const sx=box.x*iw,sy=box.y*ih,left=Math.min(sx,sw*margin),top=Math.min(sy,sh*margin);
+    const width=Math.min(iw-sx,sw*(1+margin))+left,height=Math.min(ih-sy,sh*(1+margin))+top;
     ctx.drawImage(image,sx-left,sy-top,width,height,x-left*scale,y-top*scale,width*scale,height*scale);
     return Object.freeze({x:x/canvas.width,y:y/canvas.height,w:w/canvas.width,h:h/canvas.height});
   });
@@ -4118,7 +4176,7 @@ function quickInferImage(run,im){
     return {candidates:filterExclusionMatches(result.candidates,negative.candidates,exclude.strength),truncated:result.truncated+negative.truncated};
   });
 }
-function inferPrompt(run,im,ref,threshold){
+function inferPrompt(run,im,ref,threshold,positive=ref===run.reference){
   let runtime=run.inferenceRuntime;
   if(!runtime){
     runtime={closed:false,worker:null,urls:[],requestId:0,pending:null,prompts:new Map()};run.inferenceRuntime=runtime;
@@ -4159,9 +4217,11 @@ function inferPrompt(run,im,ref,threshold){
         else try{
           let reference;
           initial.examples=ref.examples;
+          initial.refineExamples=positive;
+          initial.exampleFrame=ref.frame;
           if(ref.sources){
             const pages=await loadReferenceSources(ref);if(!current())return;
-            ({image:reference,examples:initial.examples}=examplePrompt(pages));
+            ({image:reference,examples:initial.examples,frame:initial.exampleFrame}=examplePrompt(pages,positive));
           }else reference=await loadImage(ref.dataUrl);
           if(!current())return;
           const referenceBitmap=await createImageBitmap(reference);
@@ -5541,8 +5601,8 @@ async function compareFeedback(run){
     const refs=[...new Set([run.reference,good,run.exclusion?.reference,bad].filter(Boolean))];
     for(const [i,ref] of refs.entries()){
       $('#pvStatus').textContent=t('fbRunning',{i:i+1,n:refs.length});
-      const threshold=ref===good||ref===run.reference?s.compareThreshold:.01;
-      const result=checkedPromptResult(await inferPrompt(run,image,ref,threshold));
+      const positive=ref===good||ref===run.reference;
+      const result=checkedPromptResult(await inferPrompt(run,image,ref,positive?s.compareThreshold:.01,positive));
       if(!current())return;
       f.cache.set(ref,result);
     }

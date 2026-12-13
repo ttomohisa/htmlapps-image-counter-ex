@@ -295,7 +295,7 @@ test('older multi-source work rebuilds the inference pixels and mask together wi
   c.examplePrompt=pages=>({image:{src:'recomposed'},examples:fresh});
   const task=c.quickInferImage(run,images[0]);await new Promise(resolve=>setImmediate(resolve));
   const w=workers[0];assert.equal(w.data.referenceBitmap.image.src,'recomposed');
-  assert.equal(w.data.examples,fresh);assert.deepEqual(plain(run.reference),before);
+  assert.equal(w.data.examples,fresh);assert.equal(w.data.refineExamples,true);assert.deepEqual(plain(run.reference),before);
   reply(w,{phase:'result',candidates:[]});await task;c.finishQuickDetection(run,'done');
 });
 
@@ -379,7 +379,7 @@ test('missed prompts use the current photo and temporary boxes even with a saved
   const pending=c.quickInferImage(run,im);await new Promise(resolve=>setImmediate(resolve));
   const worker=workers[0];
   assert.deepEqual(worker.data.examples,[box(.4)]);assert.equal(worker.data.bitmap.image.src,im.dataUrl);
-  assert.equal(worker.data.referenceBitmap,undefined);assert.equal(bitmaps.length,1);
+  assert.equal(worker.data.referenceBitmap,undefined);assert.equal(worker.data.refineExamples,undefined);assert.equal(bitmaps.length,1);
   assert.equal(worker.transfers.length,4);assert.ok(!worker.transfers.includes(undefined));
   reply(worker,{phase:'result',candidates:[]});await pending;
   assert.equal(category.detectionReference,ref);assert.equal(c.history.length,0);
@@ -470,10 +470,12 @@ test('both prompts share one worker and keep separate embeddings across photos w
     await new Promise(resolve=>setImmediate(resolve));
     const worker=workers[0],small={...box(.5),h:i ? .002 : .2};
     assert.equal(worker.data.promptId,0);assert.equal(worker.data.threshold,.05);
+    assert.equal(worker.data.refineExamples,i?undefined:true);
     assert.equal(worker.data.referenceBitmap?.image.src,i?undefined:'ref');
     reply(worker,{phase:'result',candidates:[box(),small],truncated:2});
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(worker.data.promptId,1);assert.equal(worker.data.threshold,.01);
+    assert.equal(worker.data.refineExamples,i?undefined:false);
     assert.equal(worker.data.referenceBitmap?.image.src,i?undefined:'neg');
     reply(worker,{phase:'result',candidates:[box()],truncated:1});
     const result=await pending;
