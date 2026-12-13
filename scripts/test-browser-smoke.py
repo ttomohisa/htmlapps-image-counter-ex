@@ -506,6 +506,66 @@ def example_manager(browser, path, label):
         context.close()
 
 
+def append_example(browser, path, label):
+    """Reopen the current photo with one saved example and no new boxes."""
+    context, page, errors, requests = session(browser, path, label, width=390, height=760, mobile=True)
+    el = page.locator
+    try:
+        el("#langBtn").tap()
+        el("#sampleBtn").tap()
+        el("#showReferences").tap()
+        el("#refAdd").tap()
+        el("#refProject button").first.tap()
+        el("#autoSave").tap()
+        expect(el("#autoDlg")).to_be_hidden()
+        page.keyboard.press("Escape")
+        el("#photoAppendExample").tap()
+        expect(el("#autoTitle")).to_have_text("見本を追加")
+        expect(el("#autoExampleCount")).to_have_text("登録済み 1 / 20")
+        expect(el("#autoGuide")).to_be_visible()
+        for selector in ("#autoExampleToolbar", "#autoMore", "#autoSaveActions", "#autoPanMode"):
+            expect(el(selector)).to_be_hidden()
+        canvas = el("#autoCanvas")
+        frame = canvas.bounding_box()
+        el("#autoZoomIn").tap()
+        expect(el("#autoPanMode")).to_be_visible()
+        el("#autoZoomLabel").tap()
+        expect(el("#autoZoomLabel")).to_have_text("100%")
+        touch = context.new_cdp_session(page)
+        for kind, u, v in (("touchStart", .42, .38), ("touchMove", .58, .62), ("touchEnd", 0, 0)):
+            points = [] if kind == "touchEnd" else [{"x": frame["x"]+frame["width"]*u, "y": frame["y"]+frame["height"]*v}]
+            touch.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+        touch.detach()
+        expect(el("#autoExampleCount")).to_have_text("合計 2 / 20")
+        expect(el("#autoSaveDetect")).to_be_in_viewport()
+        expect(el("#autoRemoveExample")).to_be_visible()
+        assert canvas.bounding_box() == frame
+        canvas.tap()
+        expect(el("#autoSelectMode")).to_have_attribute("aria-pressed", "true")
+        assert canvas.bounding_box() == frame
+        el("#autoDeleteExample").tap()
+        expect(el("#autoGuide")).to_be_visible()
+        expect(el("#autoExampleCount")).to_have_text("登録済み 1 / 20")
+        expect(el("#autoSaveActions")).to_be_hidden()
+        el("#autoBoundsDetails summary").press("Enter")
+        el("#autoAddBounds").press("Enter")
+        expect(el("#autoSaveDetect")).to_be_enabled()
+        el("#autoAddBounds").press("Enter")
+        el("#autoMore summary").press("Enter")
+        expect(el("#autoClearExamples")).to_have_text("この写真の枠を消す")
+        page.keyboard.press("Escape")
+        expect(el("#autoMore summary")).to_be_focused()
+        el("#autoMore summary").press("Enter")
+        el("#autoClearExamples").press("Enter")
+        expect(canvas).to_be_focused()
+        expect(el("#autoExampleCount")).to_have_text("登録済み 1 / 20")
+        page.keyboard.press("Escape")
+        expect(el("#autoDlg")).to_be_hidden()
+        verify_browser(page, errors, requests)
+    finally:
+        context.close()
+
+
 def sensitivity_preview(browser, path, label):
     """Exercise score filtering on real worker output, including a cancelled second run."""
     context, page, errors, requests = session(browser, path, label)
@@ -1058,6 +1118,7 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                append_example(browser, path, label)
                 refined_example(browser, path, label)
                 sensitivity_preview(browser, path, label)
                 missed_items(browser, path, label)

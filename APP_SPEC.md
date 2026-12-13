@@ -400,12 +400,13 @@ Compatibility exception: the former native resize handler could create an exact 
 
 ### Selecting and adjusting examples
 
-- Both new examples and saved-reference drafts provide **Add** and **Select / edit** modes. Add draws a new box; Select / edit selects from the canvas or numbered list without creating a box. Show the selected box distinctly; deletion affects only that box and is unavailable without selection.
+- Put the photo directly below the editor title, source and count. In **Add examples from this photo**, show the saved count until the first new box, then the combined total out of 20. Without a draft box, show a brief drawing hint and keep numeric entry available. Show save actions only for a nonempty draft. Keep reset, replacement and bulk removal in the overflow menu when applicable.
+- In **Add**, dragging creates a box even over another box. Tapping a box switches to **Edit** without creating one. The current photo's boxes enable the Add/Edit controls. Keep the photo stationary when switching tools. Use a numbered list and a distinct outline with handles for selection. Deletion affects only the selection. Removing the last local box returns to Add.
 - Drag inside a selected box to move it or use any of its four corner handles to resize it. Keep positive-size geometry inside the image at every supported rotation. Percentage bounds describe displayed-image coordinates; map them through the existing display/original transform. Saved snapshots use rotation zero.
-- Selection fills left/top/right/bottom bounds. In Select / edit, the numeric action updates that example; in Add it adds a new example. Validate finite 0–100% values, ordered edges and valid size before committing. Invalid values leave geometry unchanged. Keep keyboard-accessible selection, deletion and numeric controls.
+- Selection fills left/top/right/bottom bounds. In Edit the numeric action updates the selected example. In Add it adds a new example. Validate finite 0–100% values, ordered edges and valid size before committing. Invalid values leave geometry unchanged. Keep keyboard-accessible selection, deletion and numeric controls.
 - Pointer cancellation, lost capture or the start of multitouch abandons the unfinished add/move/resize. Preserve selection and reject surviving/late events from that gesture. Selection and unfinished geometry are temporary and never serialized.
-- Support 1–8× zoom with anchored pinch, two-finger pan, **Pan view** for one-pointer panning, adjacent **− / +**, zoom level and **Fit** controls. Buttons scale by 1.5 within limits; Fit restores the whole image. Corner handles retain a fixed CSS size.
-- Image, overlays and pointer mapping share one viewport transform. Zoom/pan changes no boxes, saved pixels, counts, inference input or history. Reset the view on dialog/source/reference transitions; switching Add / Select keeps it and exits Pan view.
+- Support 1–8× zoom with anchored pinch and two-finger pan. While zoomed, the hand button toggles one-pointer panning. Keep it available until the user exits pan mode. The −/+ buttons step by a factor of 1.5. Pressing the percentage or the 0 key on the canvas fits the whole image. Corner handles retain a fixed CSS size.
+- Image, overlays and pointer mapping share one viewport transform. Zoom/pan changes no boxes, saved pixels, counts, inference input or history. Reset the view on dialog/source/reference transitions; switching between Add and Edit keeps the view and exits pan mode.
 
 ### Detection and lifecycle
 
@@ -442,7 +443,7 @@ Compatibility exception: the former native resize handler could create an exact 
 
 ### Editor and report polish (dev.22)
 
-The example editor groups Add, Edit boxes and Pan image as a mutually exclusive segmented tool choice. The joined minus/percentage/plus control resets to fit (100%) on percentage activation, with busy/owner guards. View changes do not change example geometry. Finished detection reports move into Detection; active progress and Stop remain outside the inert workspace. Project display/storage disclosures share padding and SVG chevrons.
+Finished detection reports move into Detection; active progress and Stop remain outside the inert workspace. Project display/storage disclosures share padding and SVG chevrons.
 
 
 ### v2.0.1 reliability acceptance criteria
