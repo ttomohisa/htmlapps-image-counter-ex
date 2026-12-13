@@ -958,3 +958,70 @@ for(const fail of [false,true])test('high accuracy runs all five passes with one
   assert.equal(last.candidates[0].x,.625);assert.equal(last.candidates[0].w,.125);
   assert.equal(last.candidates[4].x,(928+352/4)/1280);
 });
+test('reference adjustment requires several nearby proposals and takes median edges without editing the source',()=>{
+  const c=core(),original=Object.freeze(box(.25,.25,.25,.25));
+  const proposals=[[174,176,304,304],[176,176,304,304],[176,176,304,304],[178,176,304,304],[196,180,320,316]];
+  const align=(boxes,b=original,frame)=>c.autoRefineExamples([b],new Float32Array(boxes.flat()),frame)[0];
+  assert.equal(align(proposals.slice(0,3)),original);
+  assert.equal(align(Array(6).fill([162,162,318,318])),original,'ignore minor jitter');
+  assert.equal(align(Array(6).fill([200,160,320,320])),original,'one distant edge');
+  assert.equal(align(Array(6).fill([320,320,480,480])),original,'another object');
+  const competing=[...Array(4).fill([136,160,296,320]),...Array(4).fill([184,160,344,320])];
+  assert.equal(align(competing),original,'equally supported neighbors');
+  assert.equal(align(Array(257).fill([176,176,304,304])),original,'bound clustering work');
+  const tiny=box(.25,.25,.03,.03);
+  assert.equal(align(Array(6).fill([162,162,177,177]),tiny),tiny);
+  assert.deepEqual(plain(align(proposals)),{x:176/640,y:176/640,w:304/640-176/640,h:304/640-176/640});
+  assert.deepEqual(original,box(.25,.25,.25,.25));
+  const clipped=align(Array(6).fill([144,176,304,304]),original,box(.25,0,.75,1));
+  assert.equal(clipped.x,.25);assert.equal(clipped.y,176/640);
+});
+
+test('a changed mask is encoded once per batch and only the adjusted embedding reaches targets',async()=>{
+  const c=engine(),f=runtimeFixture(),calls=[],cache={},examples=[box(.25,.25,.25,.25)];
+  const target=new Float32Array(3*640*640),reference=new Float32Array(target.length).fill(.5);
+  const mask=c.autoPromptMask(examples,c.autoLetterbox(640,640));
+  f.session.run=async({image,vp_mask,prompt})=>{
+    calls.push([image.data[0],vp_mask.data.reduce((a,b)=>a+b,0),prompt.data[0]]);
+    const boxes=new Float32Array(33600);
+    for(let i=0;i<4;i++)boxes.set([176,176,304,304],4*i);
+    return {boxes:new f.ort.Tensor('float32',boxes,[1,8400,4]),
+      vpe:new f.ort.Tensor('float32',new Float32Array(512).fill(calls.length),[1,1,512]),
+      scores:new f.ort.Tensor('float32',new Float32Array(8400),[1,8400])};
+  };
+  await c.autoRunModel(f.ort,f.session,target,mask,reference,cache,{examples});
+  await c.autoRunModel(f.ort,f.session,target,null,undefined,cache);
+  assert.deepEqual(calls,[[.5,400,0],[.5,256,0],[0,0,2],[0,0,2]]);
+  assert.ok(f.tensors.every(t=>t.disposed));
+  assert.equal(mask.reduce((a,b)=>a+b,0),400);
+});
+
+test('reference adjustments that leave the grid mask unchanged skip re-encoding',async()=>{
+  const c=engine(),f=runtimeFixture(),examples=[box(0,0,31/640,31/640)];
+  const run=f.session.run;
+  f.session.run=async feeds=>{
+    const out=await run(feeds);
+    for(let i=0;i<4;i++)out.boxes.data.set([0,0,26,26],i*4);
+    return out;
+  };
+  const mask=c.autoPromptMask(examples,c.autoLetterbox(640,640));
+  await c.autoRunModel(f.ort,f.session,new Float32Array(3*640*640),mask,undefined,{}, {examples});
+  assert.equal(f.calls(),2);assert.ok(f.tensors.every(t=>t.disposed));
+});
+
+test('multi-photo inference adjusts context while preserving source boxes and the saved sheet',()=>{
+  const {c}=validatedReferenceEditor(),b=Object.freeze(box(.25,.25,.5,.5));
+  const pages=Array.from({length:5},(_,i)=>({image:{width:640,height:640},source:{dataUrl:String(i),examples:[b]}}));
+  for(const count of [2,3,4,5]){
+    const slice=pages.slice(0,count),before=plain(slice);
+    const saved=c.examplePrompt(slice),temporary=c.examplePrompt(slice,true);
+    if(count<=4){
+      assert.equal(saved.examples[0].w,156/640);
+      assert.equal(temporary.examples[0].w,124.8/640);
+      assert.equal(temporary.examples[0].x+temporary.examples[0].w/2,.25);
+    }else assert.deepEqual(plain(saved.examples),plain(temporary.examples));
+    assert.deepEqual(plain(slice),before);
+  }
+  pages[1].source.dataUrl=pages[0].source.dataUrl;
+  assert.equal(c.examplePrompt(pages.slice(0,2),true).image,pages[0].image);
+});

@@ -2,6 +2,8 @@
 
 Users can append examples from the current photo to a selected type directly beside Count automatically. Save combines the examples into one 640 × 640 visual prompt (up to 20 boxes) with a single undo step. Use the original snapshot and all its boxes when the saved pixels match across registrations. For different photos retain context around each marked object, keep that context outside the prompt mask and avoid enlarging the crops. Rebuild prompts from retained sources at inference even for previously saved work.
 
+For positive detection, keep up to 75% of the drawn width and height as surrounding context on each side of a two-column sheet (2–4 examples). Keep half on denser sheets. Use local agreement between predicted rectangles on the reference image to refine the temporary mask. Skip tiny boxes, ambiguous matches and minor changes. Repeat reference encoding at most once, only for a changed grid mask, and reuse the resulting embedding across tiles and photos. The same rule applies to previews, accuracy checks and proposed positive examples. Do not modify saved boxes, thumbnails, example sets, history, exclusion prompts or temporary missed-item boxes. Add no new settings or detection effects.
+
 In phone portrait, counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input.
 
 The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.

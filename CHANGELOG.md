@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adjust loose or off-center example boxes during detection when nearby predictions agree. Retain wider surroundings for two to four examples from different photos. Saved examples and exclusions stay unchanged.
+
 - Save and reuse named example sets across projects in this browser or via portable JSON files. Preview examples and choose a destination type before applying.
 - Stage one offline editor for Cloudflare with a hard 25,000,000 byte budget. Drop unused WebGPU assets while keeping both standalone release variants.
 

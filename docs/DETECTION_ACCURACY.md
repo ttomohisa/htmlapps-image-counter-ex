@@ -1,5 +1,33 @@
 # Detection accuracy
 
+## Temporary box alignment and surrounding context
+
+The offline Chromium smoke test draws a loose box around the middle-right brass nut. The previous version found eight nuts. The new check requires all nine positions and verifies that the exported example retains its drawn coordinates. A second, more offset box still misses the bottom-left nut and exercises manual correction, sensitivity and feedback.
+
+### Development comparison
+
+We used 48 reference photos and 144 separate target photos from COCO validation and Open Images validation. Each of 24 groups used two boxes on each of two reference photos. Each run covered 168 category–photo pairs (120 positive, 48 annotation-negative), with 525 annotated objects. Open Images controls reuse other groups’ target photos. Absence of an annotation can include labeling errors. The photos may overlap pretraining data.
+
+The table reports micro F1 × 100 at Standard sensitivity (0.05) with one-to-one IoU ≥ 0.5 matching. The baseline uses half a box of context per side. Wider context uses 75%. Alignment runs on the combined sheet. We kept the same targets, thresholds, postprocessing and full-image scans without exclusions across methods.
+
+| Reference boxes | 26n baseline | 26n wider context only | 26n wider + alignment | 26s 8-bit storage, wider + alignment |
+|---|---:|---:|---:|---:|
+| Original annotations | 42.75 | 48.50 | 48.45 | 49.23 |
+| Width and height × 1.20 | 26.65 | 32.16 | 48.11 | 50.53 |
+| Width and height × 0.90 | 41.35 | 46.77 | 48.69 | 49.03 |
+| Center moved 10% right and down | 30.66 | 40.27 | 47.47 | 48.41 |
+| Mixed sizes and offsets, three repeats | 38.39 | 42.50 | 48.46 | 49.07 |
+
+Mixed trials independently scale each side by 0.9–1.2 and shift the center up to 10% per axis with a fixed seed (99672), clipping at image edges. These are simulated drawing differences. The three repeats use the same photos. For 26n, mean absolute count error fell from 2.359 to 2.075 per query, misses from 1,128 to 961 and false positives rose from 307 to 345. Exact count matches went from 167 to 164 out of 504. Without the strawberry group the F1 gain drops from 10.07 points to 3.93. Verify results for the intended objects.
+
+At sensitivity 44 the adjusted 26n produced 994 misses and 306 false positives on the same mixed trials (F1 47.20, count error 2.131). This post-hoc comparison illustrates the trade-off. The default remains 50.
+
+With a single box from the first reference photo there is no grid change. Across the same three mixed draws, alignment raised 26n F1 from 18.42 to 26.13. With two boxes (one per photo), F1 on the original annotations went from 41.25 to 41.73 and on loose boxes from 25.46 to 42.95. No quantitative comparison was made for three boxes or for grids with more than four boxes.
+
+The 26s experiment used 8-bit stored weights with FP32 computation. Its mixed count error was 1.938. The mixed F1 difference versus the adjusted 26n was 0.61 points. A paired bootstrap of groups within each dataset (12,000 draws) gave a broad 95% interval of −4.93 to +5.15 points. A single example showed a larger difference, with 26s at 33.06 F1 versus 26.13 for 26n, but also 238 false positives versus 188 across the mixed trials. Keep the embedded 26n for this change. No additional model ships.
+
+Exploratory runs used Chromium to prepare inputs and native ONNX Runtime CPU to reuse target features. We cross-checked the first positive and last control from each group on the first mixed draw using the 26n offline Chromium Worker. Miss and false-positive counts matched native results for all 48 queries before and after adjustment. Median Worker inference time on this shared CPU went from 1.47 to 2.13 seconds for the first photo and stayed near 0.76 seconds for the next. Physical phones and real user box variations remain unmeasured.
+
 ## Example composition and small objects
 
 The Chromium smoke test (`scripts/test-browser-smoke.py`) uses the built-in
