@@ -2800,11 +2800,31 @@ function captureExampleSet(category,name,threshold){
     positive:referenceSources(category.detectionReference),
     exclusion:e?{strength:e.strength,disabled:!!e.disabled,sources:referenceSources(e.reference)}:undefined});
 }
+// Some browsers fire load even for incomplete PNGs. Require intact chunks
+// through IEND before a set can be previewed, saved or applied.
+function validateSetPng(url){
+  const bytes=decodeBase64Bytes(url.slice('data:image/png;base64,'.length));
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let data=false;
+  for(let pos=8;pos+12<=bytes.length;){
+    const length=view.getUint32(pos),type=view.getUint32(pos+4),end=pos+8+length;
+    if(end+4>bytes.length||view.getUint32(end)!==crc32(bytes.subarray(pos+4,end)))break;
+    if(pos===8&&(type!==0x49484452||length!==13))break; // IHDR
+    if(type===0x49444154&&length)data=true; // IDAT
+    if(type===0x49454e44){ // IEND
+      if(data&&length===0&&end+4===bytes.length)return;
+      break;
+    }
+    pos=end+4;
+  }
+  throw new Error('setInvalid');
+}
 async function prepareExampleSet(set,current){
   async function prepare(sources){
     const pages=[];
     for(const source of sources){
       if(!current())throw new Error('cancelled');
+      validateSetPng(source.dataUrl);
       const image=await loadImage(source.dataUrl);
       if(!current())throw new Error('cancelled');
       if(image.naturalWidth!==640||image.naturalHeight!==640)throw new Error('setInvalid');

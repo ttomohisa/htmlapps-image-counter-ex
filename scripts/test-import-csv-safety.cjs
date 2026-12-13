@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 let source=fs.readFileSync(process.env.IMAGE_COUNTER_HTML||path.join(__dirname,'../src/index.template.html'),'utf8');
 if(source.includes('id="self-extract-payload"'))source=require('node:zlib').gunzipSync(Buffer.from(source.match(/<script id="self-extract-payload" type="application\/octet-stream">([A-Za-z0-9+/=\r\n]+)<\/script>/)[1],'base64')).toString();
 const section=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b));
-const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 // Header fixture for validation only; browser tests use a real 640px PNG snapshot.
 function fixedReference(){const b=Buffer.from(png.split(',')[1],'base64');b.writeUInt32BE(640,16);b.writeUInt32BE(640,20);return{version:1,sourceName:'reference.jpg',dataUrl:'data:image/png;base64,'+b.toString('base64'),examples:[{x:.1,y:.2,w:.2,h:.3}]};}
 test('fixed reference survives draft normalization, viewer export/import and original photo removal',()=>{
@@ -158,6 +158,7 @@ function setFixture(){
   vm.runInContext(section('// SETS:CORE:BEGIN','// SETS:CORE:END')+
     section('function sensitivityThreshold(','// A tap estimates size')+
     section('function referenceSources(','async function loadReferenceSources('),c);
+  vm.runInContext(section('function decodeBase64Bytes(','async function inflateEmbeddedAsset(')+section('const CRC=','const u16='),c);
   const category=p.categories[0];
   category.detectionReference=fixedReference();category.detectionSensitivity=77;
   category.detectionExclusion={strength:2,disabled:true,reference:fixedReference()};
@@ -196,6 +197,8 @@ test('portable sets reject bad formats, external images, invalid settings and ov
 });
 test('cancelled set decoding and malformed decoded dimensions cannot build settings',async()=>{
   const {c,set,saved}=setFixture();
+  // Use the fixture with its original checksum for the independent decode checks.
+  set.positive[0].dataUrl=png;
   c.loadImage=async()=>({naturalWidth:640,naturalHeight:1});
   await assert.rejects(c.prepareExampleSet(set,()=>true),/setInvalid/);
   let current=true;
@@ -220,4 +223,14 @@ test('apply replaces all detection settings without writing marks and validates 
   const added=c.applyExampleSet(p,null,'Another',settings);
   assert.equal(added.id,'generated');assert.equal(c.activeCategoryId,added.id);
   assert.equal(p.categories[0],applied);assert.equal(p.categories.length,2);assert.deepEqual(p.images,before);
+});
+
+test('set PNGs require a complete image with valid checksums and no trailing data',()=>{
+  const {c}=setFixture();
+  c.validateSetPng(png);
+  const copy=Buffer.from(png.split(',')[1],'base64');
+  copy[45]^=1;
+  for(const url of [png.slice(0,-16),png.slice(0,-4),png+'AAAA','data:image/png;base64,'+copy.toString('base64')]){
+    assert.throws(()=>c.validateSetPng(url));
+  }
 });

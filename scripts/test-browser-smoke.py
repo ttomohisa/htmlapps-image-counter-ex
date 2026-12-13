@@ -895,6 +895,12 @@ def example_sets(browser, path, label):
         library()
         el("#setFile").set_input_files({"name": "invalid.json", "mimeType": "application/json", "buffer": b"{}"})
         expect(el("#setStatus")).to_contain_text("Cannot read")
+        clipped = json.loads(packed.read_text(encoding="utf-8"))
+        clipped["positive"][0]["dataUrl"] = clipped["positive"][0]["dataUrl"][:94]
+        el("#setFile").set_input_files({"name": "truncated.json", "mimeType": "application/json",
+                                          "buffer": json.dumps(clipped).encode()})
+        expect(el("#setStatus")).to_contain_text("Cannot read")
+        expect(el("#setPreview")).to_be_hidden()
         el("#setFile").set_input_files(packed)
         el("#setDestination").select_option("new")
         el("#setApply").click()
