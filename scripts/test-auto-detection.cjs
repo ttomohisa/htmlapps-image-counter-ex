@@ -1022,6 +1022,63 @@ test('reference adjustment requires several nearby proposals and takes median ed
   assert.equal(clipped.x,.25);assert.equal(clipped.y,176/640);
 });
 
+function looseExamples(){
+  const c=core(),origins=[[0,0],[320,0],[0,320],[320,320]];
+  const examples=Object.freeze(origins.map(([x,y])=>Object.freeze(box(x/640,y/640,.25,.25))));
+  function votes(index,{size=96,dx=0,count=5}={}){
+    const [x,y]=origins[index],left=x+(160-size)/2+dx,top=y+(160-size)/2;
+    return Array(count).fill([left,top,left+size,top+size]);
+  }
+  const align=(groups,refs=examples)=>c.autoRefineExamples(refs,new Float32Array(groups.flat(2)));
+  return {examples,votes,align};
+}
+
+test('wide margins require four examples and two independently supported inner boxes',()=>{
+  const {examples,votes,align}=looseExamples();
+  const pair=[votes(0),votes(1)];
+  for(const refs of [examples.slice(0,1),examples.slice(0,2),examples.slice(0,3),[...examples,examples[0]]]){
+    assert.deepEqual(plain(align(pair,refs)),refs);
+  }
+  assert.deepEqual(plain(align([votes(0)])),examples);
+  const result=align(pair);
+  for(const i of [0,1]){
+    assert.equal(result[i].x,examples[i].x+32/640);
+    assert.equal(result[i].y,32/640);
+    assert.ok(Math.abs(result[i].w-96/640)<1e-12);
+  }
+  assert.equal(result[2],examples[2]);
+  assert.equal(result[3],examples[3]);
+  assert.equal(examples[0].w,.25);
+});
+
+test('a smaller center alone cannot shrink the box, and an outer contour protects a hollow object',()=>{
+  const {examples,votes,align}=looseExamples();
+  const pair=[votes(0),votes(1)],small=votes(2,{size:80});
+  assert.equal(align([...pair,small])[2],examples[2]);
+  const all=align([...pair,small,votes(3,{size:80})]);
+  assert.deepEqual(all.map(b=>Math.round(b.w*640)),[96,96,80,80]);
+  const protectedBoxes=align([...pair,small,votes(3),votes(3,{size:160,count:4})]);
+  assert.equal(protectedBoxes[2],examples[2]);
+  assert.equal(protectedBoxes[3],examples[3]);
+  const onlyOneStrong=[votes(0),votes(1,{size:80}),votes(2,{size:80}),votes(3,{size:80})];
+  assert.deepEqual(plain(align(onlyOneStrong)),examples);
+});
+
+test('ambiguous, off-center, tiny and overpopulated inner proposals cannot provide the second vote',()=>{
+  const {examples,votes,align}=looseExamples();
+  for(const other of [
+    votes(1,{count:4}),votes(1,{count:201}),votes(1,{dx:20}),votes(1,{size:64}),
+    [...votes(1,{dx:-16}),...votes(1,{dx:16})]
+  ])assert.deepEqual(plain(align([votes(0),other])),examples);
+  const tiny=Object.freeze(box(.5,0,44/640,44/640));
+  assert.deepEqual(plain(align([votes(0),Array(6).fill([328,8,356,36])],[examples[0],tiny,...examples.slice(2)])),
+    [examples[0],tiny,...examples.slice(2)]);
+  // Ordinary edge alignment still wins over any smaller boxes inside the same example.
+  const normal=votes(2,{size:128});
+  const result=align([votes(0),votes(1),normal,votes(2),votes(3)]);
+  assert.equal(Math.round(result[2].w*640),128);
+});
+
 test('a changed mask is encoded once per batch and only the adjusted embedding reaches targets',async()=>{
   const c=engine(),f=runtimeFixture(),calls=[],cache={},examples=[box(.25,.25,.25,.25)];
   const target=new Float32Array(3*640*640),reference=new Float32Array(target.length).fill(.5);
