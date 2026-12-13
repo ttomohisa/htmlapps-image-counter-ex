@@ -149,6 +149,8 @@ Choose **Correct results** after counting, or **Detection → Correct detections
 3. Choose **Compare on next photo** to see the model's matches before and after the change. The last photo uses itself. Check **Changes** for lost matches. Lower the strength or uncheck exclusions if valid objects disappear.
 4. **Save changes** corrects the original photo and saves the checked examples for the active type. Other photos keep their counts. One **Undo** restores both marks and settings.
 
+**High** also compares example colors and relative sizes when similar parts appear together. If you count items of different colors or sizes, start with **Medium** and check **Changes** for missing items.
+
 Each type can store up to 20 examples to count and 20 to exclude. Drafts and work HTML retain reduced copies of the entire photos and filenames, including areas outside the boxes. Exclusions take extra processing time. Use **Detection** to adjust their strength or **Clear all** to remove the exclusion examples.
 
 ### Check accuracy on completed photos

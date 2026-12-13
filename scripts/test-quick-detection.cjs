@@ -644,3 +644,85 @@ test('turning exclusion off preserves its reference and avoids the extra inferen
   const result=await c.quickInferImage(run,images[0]);
   assert.deepEqual(calls,[run.reference]);assert.equal(result.candidates.length,1);
 });
+
+function colorFixture(c){
+  const color=v=>Array(15).fill(v);
+  const candidates=[.9,.8,.7,.20,.15].map((score,i)=>({...box(.02+.19*i),w:i===4?.15:.10,h:.10,score}));
+  const positive={candidates,profiles:[color(30)],colors:[30,30,30,30,0].map(color),truncated:0};
+  const negative={candidates:[{...candidates[3],score:.11}],profiles:[color(0)],truncated:0};
+  const filter=(strength=2)=>c.filterExclusionMatches(candidates,negative.candidates,strength,c.exclusionAppearance(positive,negative));
+  return {positive,negative,candidates,filter,color};
+}
+test('High protects similar objects and suppresses only distinct lower-confidence outliers',()=>{
+  const {c}=setup(),{positive,negative,candidates,filter}=colorFixture(c);
+  const before=structuredClone({positive,negative});
+  for(const level of [0,1])assert.deepEqual(plain(filter(level)),candidates);
+  assert.deepEqual(plain(filter()),candidates.slice(0,4));
+  assert.deepEqual({positive,negative},before);
+  // Never bring back a candidate already rejected at Medium.
+  negative.candidates[0].score=.5;
+  assert.deepEqual(plain(filter()),candidates.slice(0,3));
+  // Distinct colors can help even when there is no matching negative model box.
+  negative.candidates=[];
+  assert.deepEqual(plain(filter()),candidates.slice(0,4));
+  assert.deepEqual(plain(c.filterExclusionMatches(candidates,[],2)),candidates);
+});
+test('High falls back to score matching with insufficient evidence, tiny boxes or ambiguous references',()=>{
+  for(const change of [
+    ({positive})=>positive.colors[0]=null,
+    ({candidates})=>candidates[2].score=.24,
+    ({positive,color})=>positive.profiles.push(color(6)),
+    ({negative,color})=>negative.profiles.push(color(28)),
+    ({candidates})=>candidates[1].w=.16,
+    ({positive})=>positive.colors.pop()
+  ]){
+    const {c}=setup(),d=colorFixture(c);change(d);
+    assert.deepEqual(plain(d.filter()),d.candidates.filter((_,i)=>i!==3));
+  }
+  for(const change of [
+    ({positive})=>positive.colors[4]=null,
+    ({candidates})=>candidates[4].w=.10,
+    ({candidates})=>{candidates[4].score=.52;candidates[3].score=.6},
+    ({positive,color})=>positive.colors[4]=color(20)
+  ]){
+    const {c}=setup(),d=colorFixture(c);change(d);
+    assert.ok(d.filter().includes(d.candidates[4]));
+  }
+});
+test('High uses the same score prefixes for direct counts, comparison, sensitivity and accuracy',()=>{
+  const {c}=setup(),{positive,negative,candidates}=colorFixture(c);
+  vm.runInContext(section('function feedbackResult(','function selectedFeedback('),c);
+  const ref={},exclude={},cache=new Map([[ref,positive],[exclude,negative]]);
+  const before=c.feedbackResult({cache,target:{}},ref,{reference:exclude,strength:2});
+  const context=c.exclusionAppearance(positive,negative);
+  const pools=c.accuracyPools({truth:[]},candidates,negative.candidates,false,context);
+  assert.deepEqual(plain(before),candidates.slice(0,4));
+  const preview=c.previewCandidates({candidates:before},{markers:[]},false);
+  for(let level=0;level<=100;level++){
+    const visible=candidates.filter(b=>b.score>=c.sensitivityThreshold(level));
+    const direct=c.filterExclusionMatches(visible,negative.candidates,2,context);
+    const pool=pools.get(2);
+    assert.deepEqual(plain(pool.boxes.slice(0,pool.levels[level].n)),plain(direct));
+    assert.deepEqual(plain(c.previewSelection(preview,level,new Set()).add),plain(direct));
+  }
+});
+test('only High requests color data on direct runs and never persists it on markers',async()=>{
+  for(const strength of [0,1,2]){
+    const {c,run,images,workers}=runner();
+    const {positive,negative}=colorFixture(c);
+    run.exclusion=run.category.detectionExclusion={strength,reference:{examples:[box()],dataUrl:'exclude'}};
+    const pending=c.quickInferImage(run,images[0]);
+    await new Promise(resolve=>setImmediate(resolve));
+    const worker=workers[0];
+    assert.equal(worker.data.appearance,strength===2?'positive':undefined);
+    reply(worker,{phase:'result',...positive});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(worker.data.appearance,strength===2?'negative':undefined);
+    reply(worker,{phase:'result',...negative});
+    const result=await pending;
+    c.quickCommitResult(run,images[0],result.candidates);
+    assert.equal(images[0].markers.length,strength===2?4:5);
+    assert.doesNotMatch(JSON.stringify(c.P),/profiles|colors|appearance/);
+    run.cancelInference();
+  }
+});

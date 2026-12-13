@@ -61,6 +61,10 @@ Each run assigns a prompt ID to each distinct reference. One worker and model se
 
 For a positive score `p`, require an exclusion box with intersection over union (IoU) at least 0.5 and a score at or above the indicated limit. These thresholds are heuristics. Strong suppression can remove genuine objects.
 
+Only High can adjust this score decision. The worker samples a 12 × 12 interior grid on the already decoded 640-pixel input. It returns five quantiles for each of two color differences and weighted luminance. Use the aligned reference boxes for positive examples and the original boxes for exclusions. Each prompt retains its profiles for the run. Map merged tile detections back into the first pass’s crop before sampling. Skip target boxes below 16 pixels on the short side. Profiles travel separately from marker data.
+
+If every exclusion is clearly different in color from every positive, look for at least three positive-like boxes in the Medium results. Use up to seven at scores of 0.25 or above, which appear at every sensitivity. Require at least three and 70% of those boxes within a factor of 1.08 of the median square root of area. Within a factor of 1.10, keep positive-like matches. Outside this range, drop only weaker matches that closely resemble an exclusion before or after correcting for the group’s median color shift. Otherwise keep the original High decision. This preserves the score-prefix property used by preview and accuracy checks. The thresholds were tested on a small parts sample and are heuristic.
+
 | Strength | Minimum exclusion score |
 | --- | --- |
 | 0 · Low | `max(0.05, 1.5 × p)` |
