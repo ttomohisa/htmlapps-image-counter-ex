@@ -5,7 +5,6 @@
 | Package | Version | Assets | License |
 | --- | --- | --- | --- |
 | onnxruntime-web | 1.29.0 | ort.wasm.bundle.min.mjs; ort-wasm-simd-threaded.wasm | MIT |
-| onnxruntime-web | 1.27.0 | ort.webgpu.bundle.min.mjs; ort-wasm-simd-threaded.asyncify.wasm | MIT |
 
 Homepage: https://onnxruntime.ai/ · Source: https://github.com/microsoft/onnxruntime
 
@@ -13,7 +12,7 @@ Exact package versions, original SHA-256 hashes and storage sizes are recorded i
 
 ## Embedded YOLOE-26n and corresponding source
 
-The 1.1.0-dev.3 editor embeds the 6.44 MiB compact YOLOE-26n model under
+The editor embeds the 6.44 MiB compact YOLOE-26n model under
 GNU AGPL version 3. Copyright Ultralytics; upstream source:
 https://github.com/ultralytics/ultralytics (8.4.131).
 Licensing: https://www.ultralytics.com/license.
@@ -56,12 +55,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-# Model development tools (2026-10-23)
 
-`scripts/model_lab/` and its exported YOLOE models are covered by AGPL-3.0-only;
-see `scripts/model_lab/COPYING` and its README for checkpoint provenance and
-reproduction. The historical application source license does not relicense
-these tools, upstream Ultralytics code, or model weights. Model weights are not
-embedded in the current HTML. An eventual combined model-embedded distribution
-must carry compatible licensing, corresponding source and required notices.
-Official licensing: https://www.ultralytics.com/license.
+## Model development tools
+
+The model wrapper, exported ONNX and original checkpoint are distributed under
+AGPL-3.0-only. See `scripts/model_lab/COPYING`, `assets/models/metadata.json`
+and the build instructions in `scripts/model_lab/README.md`. The historical
+MIT application notice does not relicense the combined distribution. Hosts
+must maintain a corresponding source offer for the deployed version.

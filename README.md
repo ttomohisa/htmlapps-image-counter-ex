@@ -123,6 +123,14 @@ If the count missed anything, choose **Add missed items** in the result or **Det
 2. Choose **Detect with examples**. Green boxes show new matches. Adjust sensitivity and tap any unwanted match on the photo or in the thumbnail strip to exclude it.
 3. **Add** counts the yellow boxes and the remaining matches together. You can add just the items you marked if there are no new matches. Saved examples and sensitivity stay unchanged. One Undo removes the entire addition.
 
+### Reuse an example set across projects
+
+1. In **Detection → Saved examples**, select the type to keep and open **Example sets**.
+2. Choose **Save “type” as a set** and give it a name. Choose **Save in this browser** to reuse it on this site, or **Save to file** for a portable `.examples.json` file.
+3. Open a photo in another project. Under **Example sets**, choose a saved set or **Open set file**. Select an existing or new type, then **Use this set**. Replacing existing settings requires confirmation. Undo restores the previous configuration.
+
+Sets contain complete reduced source photos, including areas outside the boxes, filenames, example and exclusion boxes, sensitivity and exclusion strength. Check the content before sharing. Counts, notes and detection areas stay with the project. Deleting a set leaves applied examples intact. The browser library is separate from the draft. Export files before changing sites or clearing browser data.
+
 ### Use corrections on future photos
 
 Choose **Correct results** after counting, or **Detection → Correct detections**. After finding missed items you can also choose **Use these examples next time** to carry over the items and selected matches.
@@ -324,6 +332,10 @@ The repository includes a workflow that builds the standalone HTML and deploys `
 
 The workflow runs the repository checks before publishing. If Pages is not enabled yet, the build still runs and the workflow summary explains the one-time setup step.
 
+## Hosting on Cloudflare
+
+Publish **`cloudflare-dist/`** from the default build. It contains only the self-contained `index.html`. The build rejects extra entries or a site larger than 25,000,000 bytes before HTTP compression. Both downloadable variants stay in `dist/`. Preserve the AGPL v3 notices and provide access to the corresponding source for the version you serve.
+
 ## Development and build layout
 
 The default build also refreshes the tracked `image-counter.html` release alias. Commit that file with source changes. Custom `-OutputPath` builds leave it unchanged. Run `scripts/check-repository.ps1` with Node.js 24 available to verify alias freshness and release/camera regressions; the check reports stale aliases without overwriting them.
@@ -373,7 +385,7 @@ The GitHub Pages version still requires the initial HTML request. For use with t
 
 ## Dependencies
 
-Image Counter EX embeds ONNX Runtime Web 1.29.0 (CPU/WASM) and 1.27.0 (WebGPU), both MIT. Models have separate terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Image Counter EX embeds ONNX Runtime Web 1.29.0 (CPU/WASM) under MIT. Models have separate terms. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 

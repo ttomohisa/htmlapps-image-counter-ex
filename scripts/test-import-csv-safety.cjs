@@ -151,3 +151,73 @@ test('exclusion off is optional, validated and preserved through work HTML',()=>
   assert.deepEqual(JSON.parse(JSON.stringify(c.normalizeProject(json,{viewer:true}).categories[0].detectionExclusion)),e);
   for(const bad of ['false',1,null,{}]){e.disabled=bad;assert.throws(()=>c.normalizeProject(p))}
 });
+
+function setFixture(){
+  const c=setup(),p=project(),saved=[];
+  Object.assign(c,{P:p,quickState:{},resetReviewSelection(){},pushHistory:()=>saved.push(structuredClone(p)),touch(){}});
+  vm.runInContext(section('// SETS:CORE:BEGIN','// SETS:CORE:END')+
+    section('function sensitivityThreshold(','// A tap estimates size')+
+    section('function referenceSources(','async function loadReferenceSources('),c);
+  const category=p.categories[0];
+  category.detectionReference=fixedReference();category.detectionSensitivity=77;
+  category.detectionExclusion={strength:2,disabled:true,reference:fixedReference()};
+  const set=c.captureExampleSet(category,'Nuts');
+  return {c,p,set,category,saved};
+}
+test('sets preserve reusable snapshots, disabled exclusions and preset overrides without work data',()=>{
+  const {c,category,set}=setFixture();
+  assert.deepEqual(Object.keys(set).sort(),['exclusion','format','name','positive','sensitivity','version']);
+  assert.equal(set.sensitivity,77);assert.equal(set.exclusion.disabled,true);
+  assert.equal(set.exclusion.strength,2);
+  assert.equal(c.captureExampleSet(category,'preset',.05).sensitivity,50);
+  assert.equal(c.captureExampleSet(category,'preset',.01).sensitivity,100);
+  const ref=category.detectionReference;ref.sources=[fixedReference(),fixedReference()];
+  ref.examples.push({...ref.examples[0]});
+  const multi=c.captureExampleSet(category,'several');
+  assert.equal(multi.positive.length,2);
+  assert.equal(multi.positive[0].sources,undefined);
+  multi.positive[0].examples[0].x=.3;
+  assert.equal(ref.sources[0].examples[0].x,.1);
+  set.positive[0].examples[0].extra={private:true};
+  assert.equal(c.cleanExampleSet(set).positive[0].examples[0].extra,undefined);
+});
+test('portable sets reject bad formats, external images, invalid settings and over 20 total boxes per sign',()=>{
+  const {c,set}=setFixture();
+  for(const mutate of [
+    v=>v.version=2,v=>v.format='image-counter',v=>v.name=' ',v=>v.sensitivity=101,v=>v.sensitivity=.5,
+    v=>v.positive=[],v=>v.positive[0].dataUrl='https://example.org/a.png',v=>v.positive[0].frame={},
+    v=>v.positive[0].sources=[],v=>v.exclusion.disabled=1,v=>v.exclusion.strength=-1,
+    v=>v.exclusion.sources[0].examples[0].x=.99,v=>v.exclusion.sources=Array(21).fill(fixedReference()),
+    v=>{v.positive=Array.from({length:20},fixedReference);v.positive[1].examples.push(fixedReference().examples[0])}
+  ]){
+    const invalid=structuredClone(set);mutate(invalid);
+    assert.throws(()=>c.cleanExampleSet(invalid));
+  }
+});
+test('cancelled set decoding and malformed decoded dimensions cannot build settings',async()=>{
+  const {c,set,saved}=setFixture();
+  c.loadImage=async()=>({naturalWidth:640,naturalHeight:1});
+  await assert.rejects(c.prepareExampleSet(set,()=>true),/setInvalid/);
+  let current=true;
+  c.loadImage=async()=>{current=false;return {naturalWidth:640,naturalHeight:640}};
+  await assert.rejects(c.prepareExampleSet(set,()=>current),/cancelled/);
+  assert.equal(saved.length,0);
+});
+test('apply replaces all detection settings without writing marks and validates before one undo point',()=>{
+  const {c,p,category,saved}=setFixture();
+  const settings={detectionReference:fixedReference(),detectionSensitivity:42};
+  const before=structuredClone(p.images);
+  assert.throws(()=>c.applyExampleSet(p,null,'Count',settings));
+  assert.throws(()=>c.applyExampleSet(p,{},'',settings));
+  assert.throws(()=>c.applyExampleSet(p,category,'',{...settings,detectionSensitivity:-1}));
+  assert.throws(()=>c.applyExampleSet(project(),null,'new',settings));
+  assert.equal(saved.length,0);
+  const applied=c.applyExampleSet(p,category,'',settings);
+  assert.equal(applied.id,category.id);assert.equal(applied.name,category.name);
+  assert.equal(applied.detectionExclusion,undefined);assert.equal(applied.detectionSensitivity,42);
+  assert.deepEqual(saved[0].categories[0],category);
+  assert.equal(saved.length,1);assert.deepEqual(p.images,before);
+  const added=c.applyExampleSet(p,null,'Another',settings);
+  assert.equal(added.id,'generated');assert.equal(c.activeCategoryId,added.id);
+  assert.equal(p.categories[0],applied);assert.equal(p.categories.length,2);assert.deepEqual(p.images,before);
+});

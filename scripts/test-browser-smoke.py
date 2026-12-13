@@ -834,6 +834,98 @@ def accuracy_check(browser, path, label):
         context.close()
 
 
+def example_sets(browser, path, label):
+    """Reuse actual multi-photo examples in a new project, independently of its draft."""
+    context, page, errors, requests = session(browser, path, label, mobile=True)
+    el = page.locator
+    work = OUT / (label + "-accuracy.html")
+    packed = OUT / (label + "-examples.json")
+
+    def library():
+        el("#showReferences").click()
+        el("#setOpen").click()
+        expect(el("#setImport")).to_be_enabled()
+
+    try:
+        el("#viewerInput").set_input_files(work)
+        expect(el("#summaryTotal")).to_have_text("8")
+        library()
+        expect(el("#setEmpty")).to_be_visible()
+        el("#setCreate").click()
+        expect(el("#setTiles canvas")).to_have_count(3)
+        el("#setName").fill("Brass nuts")
+        with page.expect_download() as event:
+            el("#setDownload").click()
+        event.value.save_as(packed)
+        raw = json.loads(packed.read_text(encoding="utf-8"))
+        assert set(raw) == {"format", "version", "name", "positive", "sensitivity", "exclusion"}
+        assert len(raw["positive"]) == 2 and raw["sensitivity"] == 82
+        assert raw["exclusion"]["disabled"] is True
+        el("#setSave").click()
+        expect(el("#setItems button")).to_have_count(1)
+        el("#setItems button").click()
+        expect(el("#setDestination")).to_have_value("new")
+        el("#setDestination").select_option("0")
+        el("#setApply").click()
+        el("#confirmCancel").click()
+        expect(el("#setUseForm")).to_be_visible()
+        expect(el("#summaryTotal")).to_have_text("8")
+        page.keyboard.press("Escape")
+        page.keyboard.press("Escape")
+
+        page.reload()
+        el("#sampleBtn").click()
+        library()
+        expect(el("#setCreate")).to_be_hidden()
+        el("#setItems button").click()
+        expect(el("#setLabel")).to_have_text("Brass nuts")
+        for width, height in [(320, 640), (844, 390), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            for selector in ["#exampleSetDlg", "#setBody"]:
+                assert el(selector).evaluate("e => e.scrollWidth <= e.clientWidth + 1"), selector
+            expect(el("#setApply")).to_be_in_viewport()
+        el("#setApply").tap()
+        expect(el("#referenceDlg")).to_be_hidden()
+        expect(el("#summaryTotal")).to_have_text("0")
+        page.set_viewport_size({"width": 1280, "height": 900})
+        expect(el("#fbSavedStrength")).to_have_value("-1")
+        expect(el("#autoThreshold option:checked")).to_contain_text("82")
+        el("#undoBtn").click()
+        expect(el("#workspacePreview")).to_be_hidden()
+        library()
+        el("#setFile").set_input_files({"name": "invalid.json", "mimeType": "application/json", "buffer": b"{}"})
+        expect(el("#setStatus")).to_contain_text("Cannot read")
+        el("#setFile").set_input_files(packed)
+        el("#setDestination").select_option("new")
+        el("#setApply").click()
+        expect(el("#referenceDlg")).to_be_hidden()
+        el("#workspaceDetect").click()
+        expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        expect(el("#summaryTotal")).to_have_text("9")
+        saved = export_project(page, OUT / (label + "-reused.html"))
+        category = saved["categories"][-1]
+        assert category["name"] == "Brass nuts"
+        assert len(category["detectionReference"]["sources"]) == 2
+        assert category["detectionExclusion"]["disabled"] is True
+        assert category["detectionSensitivity"] == 82
+        library()
+        el("#setItems button").click()
+        el("#setDelete").click()
+        el("#confirmOk").click()
+        expect(el("#setEmpty")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(el("#refIndex")).to_have_text("1 / 2")
+        expect(el("#summaryTotal")).to_have_text("9")
+        verify_browser(page, errors, requests)
+        print(f"[{label}] example library, portable sets, replacement cancellation, undo and deletion", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-sets-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
 def detailed_detection(browser, path, label):
     """The embedded photo repeated four times is a scale/coordinate regression fixture."""
     context, page, errors, requests = session(browser, path, label)
@@ -939,6 +1031,7 @@ if __name__ == "__main__":
                 missed_items(browser, path, label)
                 detection_feedback(browser, path, label)
                 accuracy_check(browser, path, label)
+                example_sets(browser, path, label)
                 detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)

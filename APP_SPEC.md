@@ -144,6 +144,13 @@ On short landscape phone screens, counting controls scroll independently to the 
 - Use these temporary examples for the positive scan. Apply the current accuracy mode and any saved exclusions for the type. Review new matches as static boxes and thumbnails. Allow exclusion, restoration and immediate sensitivity filtering starting at 50. Editing the examples invalidates old scores. Cancelling or changing the source must leave the work unchanged.
 - Add counts each marked example once as a manual rectangle plus the selected new matches. Allow the examples alone when there are no new matches. Preserve every existing mark even in Replace mode. Keep the type’s saved examples and sensitivity unchanged and support one-step Undo/Redo for the entire addition.
 
+### Reusable example sets
+
+- Open Example sets from Saved examples. Capture the displayed type and its active sensitivity, exclusion examples, strength and Off state. Include only reduced example sources, filenames and settings. Explain that entire reduced photos are included. Do not copy work photos, notes, counts, per-photo regions, completion status or history.
+- Save named copies in this browser independently of the project draft. Offer local file export and import, including when browser storage is unavailable. Confirm deletion of a browser copy. Never delete applied examples with a library record.
+- Before applying, show the examples and destination. Allow a new type or confirm replacement of existing detection settings. Validate all sources and the resulting project. One Undo restores the prior state. No implicit detection. Never commit cancelled or stale reads.
+- Cloudflare hosts one self-contained CPU editor in `cloudflare-dist/`. Enforce a hard site limit of 25,000,000 bytes before transport compression. Keep both standard release variants. Retain the existing AGPL source and license disclosures. Exclude paid-only and research-only models and runtimes.
+
 ### Correct results and reuse examples by type
 
 - Open from the result, the Detection panel or the reviewed missed-item draft. Carry over the draft and its selected suggestions. Keep the original Add action temporary.
@@ -400,7 +407,7 @@ Compatibility exception: the former native resize handler could create an exact 
 
 ### Detection and lifecycle
 
-- Use the embedded 6.44 MiB YOLOE-26n automatically with CPU/WASM FP32 computation. Stored FP16 weights do not change compute precision. Remove user-facing model-file, backend and precision settings. The existing embedded assets remain unchanged; WebGPU assets may remain bundled but are not selectable in this workflow.
+- Use the embedded 6.44 MiB YOLOE-26n automatically with CPU/WASM FP32 computation. Stored FP16 weights do not change compute precision. Remove user-facing model-file, backend and precision settings. Ship only the CPU/WASM runtime used by the editor.
 - ORT assets and model weights decode lazily. Blob module Workers, `wasmBinary`, one WASM thread and `wasm-unsafe-eval` retain `connect-src 'none'`; no external runtime request occurs. Each run receives fresh transferable model bytes.
 - **Detect this photo**, **Detect list (N)** and **Detect all photos**, including Save & detect, use the same captured selected-type reference and detection settings. Pending imports or processing block starts. All/list require saved examples, and list also requires matching photos. All includes completed photos; list captures its matching-photo snapshot at start.
 - Run phases are ready → loading-runtime → processing → result or error. Reuse one Worker, model session and computed visual prompt within a run; prepare the saved reference once and then process targets sequentially with guarded request IDs. A later run starts fresh.
