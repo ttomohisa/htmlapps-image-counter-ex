@@ -327,6 +327,7 @@ function detectionUI(useDefault=false){
   vm.runInContext(section('// AUTO:UI:BEGIN','// AUTO:UI:END'),c);
   vm.runInContext("autoState.owner={project:P,imageId:'one',dataUrl:'pixels',categoryId:'a'};autoState.examples=[{x:.1,y:.1,w:.2,h:.2}]",c);
   if(!useDefault)vm.runInContext('autoState.model=model',c);
+  element('#autoMore').open=false;
   const pointer=(name,{id=1,primary=true,x=78,y=68,type='touch',button=0}={})=>{
     element('#autoCanvas').listeners.get(name)({pointerId:id,isPrimary:primary,button,pointerType:type,clientX:x,clientY:y,preventDefault(){}});
   };
@@ -508,6 +509,42 @@ test('saving an edit cannot overwrite a newer category reference',async()=>{
 const exampleState=c=>plain(vm.runInContext('autoState.examples',c));
 function setExampleBounds(element,values){for(const [i,id]of ['autoLeft','autoTop','autoRight','autoBottom'].entries()){element('#'+id).valueAsNumber=values[i];element('#'+id).value=String(values[i])}}
 function nearBox(actual,wanted){for(const key of ['x','y','w','h'])assert.ok(Math.abs(actual[key]-wanted[key])<1e-10,`${key}: ${actual[key]} should be ${wanted[key]}`)}
+
+test('tapping a box enters Edit, while a deliberate drag from the same spot can overlap it',()=>{
+  const {c,element,pointer,im}=detectionUI();im.adjustments.rotation=0;
+  const before=exampleState(c);
+  pointer('pointerdown',{x:78,y:86});pointer('pointerup',{x:80,y:87});
+  assert.deepEqual(exampleState(c),before);
+  assert.equal(element('#autoSelectMode').getAttribute('aria-pressed'),'true');
+  assert.equal(element('#autoExampleSelect').value,'0');
+  assert.equal(element('#autoRemoveExample').hidden,true);
+  element('#autoAddMode').onclick();
+  // The resize handles are inactive outside Edit. A small motion in blank space is a tap.
+  pointer('pointerdown',{x:52,y:64});pointer('pointerup',{x:51,y:63});
+  assert.equal(element('#autoAddMode').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(exampleState(c),before);
+  pointer('pointerdown',{x:78,y:86});pointer('pointerup',{x:150,y:140});
+  assert.equal(exampleState(c).length,2);nearBox(exampleState(c)[1],box(.2,.2,.3,.3));
+  assert.equal(element('#autoClearExamples').hidden,false);
+  element('#autoRemoveExample').onclick();
+  assert.deepEqual(exampleState(c),before);
+  assert.equal(element('#autoMore').hidden,true);
+});
+
+test('removing the last draft box restores the drawing hint and leaves numeric entry available',()=>{
+  const {c,element}=detectionUI();
+  c.selectAutoExample(0);element('#autoDeleteExample').onclick();
+  assert.equal(element('#autoExampleToolbar').hidden,true);
+  assert.equal(element('#autoSaveActions').hidden,true);
+  assert.equal(element('#autoGuide').hidden,false);
+  assert.equal(element('#autoAddBounds').hidden,false);
+  setExampleBounds(element,[25,25,50,50]);element('#autoAddBounds').onclick();
+  assert.equal(element('#autoAddMode').getAttribute('aria-pressed'),'true');
+  assert.equal(element('#autoExampleToolbar').hidden,false);
+  assert.equal(element('#autoSaveActions').hidden,false);
+  assert.equal(element('#autoGuide').hidden,true);
+  assert.equal(element('#autoSaveDetect').disabled,false);
+});
 
 test('deleting the selected middle example preserves both neighbors and all saved data until Save',async()=>{
   const {c,ref,im}=editableReference();ref.examples=[box(.1,.2,.2,.2),box(.4,.2,.15,.2),box(.7,.2,.2,.2)];const original=plain(ref.examples),imageBefore=JSON.stringify(im);
@@ -712,13 +749,21 @@ for(const cancellation of ['pointercancel','lostpointercapture'])test(`${cancell
   nearBox(exampleState(c)[0],{x:.2,y:.2,w:.3,h:.3});
 });
 
-test('zoom controls clamp the preview, preserve geometry, and Fit restores the full image',()=>{
+test('zoom controls clamp the preview, preserve geometry, and the percentage or 0 restores the full image',()=>{
   const {c,element}=detectionUI(),before=exampleState(c),project=JSON.stringify(c.P);
-  assert.equal(typeof element('#autoZoomIn').onclick,'function');assert.equal(typeof element('#autoZoomOut').onclick,'function');assert.equal(typeof element('#autoFit').onclick,'function');
+  assert.equal(typeof element('#autoZoomIn').onclick,'function');assert.equal(typeof element('#autoZoomOut').onclick,'function');assert.equal(typeof element('#autoZoomLabel').onclick,'function');
   element('#autoZoomIn').onclick();nearPoint(previewPoint(c,30,50),1/6,1/6);
   for(let i=0;i<20;i++)element('#autoZoomIn').onclick();nearPoint(previewPoint(c,30,50),.4375,.4375);
   for(let i=0;i<30;i++)element('#autoZoomOut').onclick();nearPoint(previewPoint(c,30,50),0,0);nearPoint(previewPoint(c,270,230),1,1);
-  element('#autoZoomIn').onclick();element('#autoFit').onclick();nearPoint(previewPoint(c,30,50),0,0);nearPoint(previewPoint(c,270,230),1,1);
+  for(const key of ['percentage','0']){
+    assert.equal(element('#autoPanMode').hidden,true);
+    element('#autoZoomIn').onclick();
+    assert.equal(element('#autoPanMode').hidden,false);
+    assert.equal(element('#autoZoomLabel').textContent,'150%');
+    if(key==='0')element('#autoCanvas').listeners.get('keydown')({key,preventDefault(){}});
+    else element('#autoZoomLabel').onclick();
+    nearPoint(previewPoint(c,30,50),0,0);nearPoint(previewPoint(c,270,230),1,1);
+  }
   assert.deepEqual(exampleState(c),before);assert.equal(JSON.stringify(c.P),project);
 });
 
@@ -797,9 +842,9 @@ test('selected preview handles render at 12 CSS pixels after zoom',()=>{
 });
 
 test('zoomed preview does not paint labels for fully offscreen example boxes',()=>{
-  const {c,labels}=previewDrawing();c.t=(key,values)=>key==='autoExampleShort'?`Example ${values.count}`:key;
+  const {c,labels}=previewDrawing();
   vm.runInContext('autoState.view={zoom:4,panX:0,panY:0};autoState.examples=[{x:.4,y:.1,w:.1,h:.1},{x:.4,y:.8,w:.1,h:.1},{x:.1,y:.4,w:.1,h:.1},{x:.8,y:.4,w:.1,h:.1},{x:.4,y:.4,w:.2,h:.2}]',c);
-  c.renderAutoPreview();assert.deepEqual(labels,['Example 5']);
+  c.renderAutoPreview();assert.deepEqual(labels,['5']);
 });
 
 test('preview resize redraws fixed-size handles and abandons a pending example edit',()=>{

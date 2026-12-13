@@ -101,11 +101,20 @@ Deleting the last example keeps the counting type and existing markers. Undo and
 
 ### Edit saved examples
 
-Open **Edit examples** in the **Detection** panel to adjust the saved source image, even if its original photo has been removed. **Add** draws another box; **Select / edit** selects a box from the image or numbered list. Drag inside a selected box to move it, use its corners to resize it, or enter percentage bounds. **Delete selected example** removes only that box.
+<p>
+  <img src="assets/example-start-mobile-en.jpg" width="260" alt="Starting with one saved example">
+  <img src="assets/example-editor-mobile-en.jpg" width="260" alt="Editing the second new box with three examples in total">
+</p>
 
-Pinch or use **− / +** to zoom from 1× to 8×. Two fingers pan; **Pan view** enables one-pointer panning. **Fit** restores the whole image. Zoom changes only the view, not saved coordinates or inference inputs.
+Open **Edit examples** in the **Detection** panel. You can adjust the saved examples even if their original photo has been removed.
 
-Choose **Use this photo for new examples** to draw a fresh set on the currently selected photo. Your previous saved examples remain unchanged until a valid save. Closing the editor discards unsaved edits; a changed save is reversible with one Undo. Interrupted gestures and a second finger discard unfinished box edits. At least one valid example is required to save. Small valid boxes remain usable when saving and editing, including near image edges; their saved positions and sizes stay unchanged. Very small objects can still be difficult to detect, so check the results. Editing examples alone never changes counts.
+- Tap a box to enter **Edit**. Drag inside the box to move it or drag a corner to resize it. You can also select small boxes by number. The trash button deletes the selected box.
+- In **Add**, drag around one item at a time. **Undo last** removes the last box. When you open **Add examples from this photo**, the save actions appear after you draw the first box.
+- Open **Bounds** to enter the four edges as percentages of the displayed image.
+
+Pinch or use **− / +** to zoom from 1× to 8×. Pan with two fingers, or tap the hand button while zoomed to drag with one finger. Tap the percentage to fit the whole photo. Zoom leaves saved coordinates and detection inputs unchanged.
+
+Choose **… → Use this photo for new examples** to draw a fresh set on the currently selected photo. Your previous saved examples remain unchanged until a valid save. Closing the editor discards unsaved edits; a changed save is reversible with one Undo. Interrupted gestures and a second finger discard unfinished box edits. At least one valid example is required to save. Small valid boxes remain usable when saving and editing, including near image edges; their saved positions and sizes stay unchanged. Very small objects can still be difficult to detect, so check the results. Editing examples alone never changes counts.
 
 ### Run and review
 
@@ -405,7 +414,7 @@ Viewer HTML imports validate the native project format and embedded raster image
 
 CSV text that resembles a formula is prefixed with an apostrophe in both editor and viewer exports. Numbers remain numeric; your project text is unchanged. Some spreadsheet programs display the apostrophe. Do not strip this protection from untrusted text.
 
-Example editing uses Add / Edit boxes / Pan image. Tap the zoom percentage to return to 100%. Finished detection details are available in the Detection panel.
+Tap an example box to edit it. Tap the zoom percentage to return to 100%. Finished detection details are available in the Detection panel.
 
 Download the latest published version from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). See the [v2.1.0 release notes](docs/RELEASE_V2_1_0.md) and the [physical Android checks](docs/ANDROID_FILE_TEST.md).
 

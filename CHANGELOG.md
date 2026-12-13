@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Put the photo first in the example editor. Tap a box to adjust it, draw to add another, and tap the zoom percentage to fit the photo. Save actions appear with the first draft box.
+
 - Adjust loose or off-center example boxes during detection when nearby predictions agree. Retain wider surroundings for two to four examples from different photos. Saved examples and exclusions stay unchanged.
 
 - Save and reuse named example sets across projects in this browser or via portable JSON files. Preview examples and choose a destination type before applying.
