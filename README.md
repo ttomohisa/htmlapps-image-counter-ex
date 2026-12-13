@@ -134,6 +134,15 @@ Choose **Correct results** after counting, or **Detection → Correct detections
 
 Each type can store up to 20 examples to count and 20 to exclude. Drafts and work HTML retain reduced copies of the entire photos and filenames, including areas outside the boxes. Exclusions take extra processing time. Use **Detection** to adjust their strength or **Clear all** to remove the exclusion examples.
 
+### Check accuracy on completed photos
+
+1. Save examples, correct the marks and mark the photo complete. Open **Detection → Accuracy check**. Select complete photos with at least one mark of the active type inside a detection area across the selection. You can include photos with no such objects too.
+2. Choose **Check**. Initially the photo shows only misses (+) and false positives (×). Switch between **Current** and **Suggested**, or tap a box to compare that location. Clear **Fixes only** to see matches.
+3. The suggestion minimizes misses plus false positives across your selection. Choose **Adjust** to try other sensitivities. With saved exclusion examples you can also try different strengths. **Off** keeps those examples.
+4. **Apply suggestion** or **Apply settings** changes future detections for the active type. Existing counts and completion flags stay intact. **Undo** restores the previous settings.
+
+The check treats your marks as correct. Each detection can match one mark with at least 50% intersection over union for boxes, or a point inside the detection. Test the settings on other photos as results can vary.
+
 ### Small objects and detection areas
 
 For small objects, try these options in **Detection**. Both use the original pixels before display corrections.

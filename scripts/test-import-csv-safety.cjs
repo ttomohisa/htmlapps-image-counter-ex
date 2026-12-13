@@ -144,3 +144,10 @@ test('reject invalid strengths, missing references and malformed exclusion snaps
     assert.throws(()=>c.normalizeProject(p,{viewer:true}));
   }
 });
+test('exclusion off is optional, validated and preserved through work HTML',()=>{
+  const c=setup(),p=project(),e=p.categories[0].detectionExclusion={reference:fixedReference(),strength:1,disabled:true};
+  const html=c.viewerHtml(c.normalizeProject(p));
+  const json=JSON.parse(html.match(/<script id="imageCounterProject" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.normalizeProject(json,{viewer:true}).categories[0].detectionExclusion)),e);
+  for(const bad of ['false',1,null,{}]){e.disabled=bad;assert.throws(()=>c.normalizeProject(p))}
+});

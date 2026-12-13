@@ -751,6 +751,89 @@ def detection_feedback(browser, path, label):
         context.close()
 
 
+def accuracy_check(browser, path, label):
+    """Use real saved examples from the correction test, including a strong exclusion."""
+    context, page, errors, requests = session(browser, path, label, mobile=True)
+    el = page.locator
+    try:
+        el("#viewerInput").set_input_files(OUT / (label + "-feedback.html"))
+        el("#inspectorTabDetection").click()
+        el("#acOpen").click()
+        expect(el("#acIntro")).to_contain_text("mark it complete")
+        expect(el("#acRun")).to_be_hidden()
+        el("#acCancel").click()
+        el("#completeBtn").click()
+        expect(el("#completeBtn")).to_have_attribute("aria-pressed", "true")
+        el("#acOpen").click()
+        expect(el("#acList input")).to_have_count(1)
+        el("#acAll").click()
+        expect(el("#acRun")).to_be_disabled()
+        el("#acAll").click()
+        el("#acRun").click()
+        el("#acCancel").click()
+        expect(el("#acRun")).to_be_enabled()
+        el("#acRun").click()
+        expect(el("#acPanel")).to_be_visible(timeout=180000)
+        expect(el("#acOldTotal")).to_have_text("8")
+        assert int(el("#acOldFix").inner_text()) > int(el("#acNewFix").inner_text())
+        expect(el("#acOnly")).to_be_checked()
+        expect(el("#pvChoices .ac-good")).to_have_count(0)
+        el("#pvChoices button").first.press("Enter")
+        expect(el("#acInspect")).to_be_visible()
+        page.keyboard.press("Escape")
+        el("#acProposed").tap()
+        el("#acOnly").uncheck()
+        expect(el("#pvChoices .ac-good")).to_have_count(int(el("#acNewGood").inner_text()))
+        el("#acChoose").click()
+        el("#acRun").click()
+        expect(el("#acPanel")).to_be_visible(timeout=5000)
+        for width, height in [(844, 390), (320, 640), (390, 844)]:
+            page.set_viewport_size({"width": width, "height": height})
+            no_horizontal_overflow(page)
+            for selector in ["#acLegend", "#acBody", ".pv-bar"]:
+                assert el(selector).evaluate("e => e.scrollWidth <= e.clientWidth + 1"), selector
+            expect(el("#acApply")).to_be_in_viewport()
+            el("#acExpand").tap()
+            expect(el("#acPanel")).to_be_hidden()
+            el("#acExpand").tap()
+        el("#acAdjust").tap()
+        el("#acRange").fill("82")
+        el("#acStrength").select_option("-1")
+        expect(el("#acNewTitle")).to_have_text("Custom")
+        el("#acRestore").tap()
+        expect(el("#acNewTitle")).to_have_text("Suggested")
+        el("#acRange").fill("82")
+        el("#acStrength").select_option("-1")
+        el("#acApply").tap()
+        expect(el("#sensitivityDlg")).to_be_hidden()
+        page.set_viewport_size({"width": 1280, "height": 900})
+        expect(el("#summaryTotal")).to_have_text("8")
+        expect(el("#completeBtn")).to_have_attribute("aria-pressed", "true")
+        saved = export_project(page, OUT / (label + "-accuracy.html"))
+        cat = saved["categories"][0]
+        assert cat["detectionSensitivity"] == 82
+        assert cat["detectionExclusion"]["disabled"] is True
+        assert len(cat["detectionExclusion"]["reference"]["examples"]) == 1
+        el("#undoBtn").click()
+        restored = export_project(page, OUT / (label + "-accuracy-undo.html"))
+        assert restored["images"] == saved["images"]
+        assert not restored["categories"][0]["detectionExclusion"].get("disabled")
+        assert "detectionSensitivity" not in restored["categories"][0]
+        el("#redoBtn").click()
+        el("#inspectorTabDetection").click()
+        expect(el("#fbSavedStrength")).to_have_value("-1")
+        el("#fbSavedStrength").select_option("2")
+        expect(el("#fbSavedStrength")).to_have_value("2")
+        verify_browser(page, errors, requests)
+        print(f"[{label}] accuracy, cancellation, photo comparison, settings and undo/redo", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-accuracy-failure.png")))
+        print(errors, requests)
+        raise
+    finally:
+        context.close()
+
+
 def detailed_detection(browser, path, label):
     """The embedded photo repeated four times is a scale/coordinate regression fixture."""
     context, page, errors, requests = session(browser, path, label)
@@ -855,6 +938,7 @@ if __name__ == "__main__":
                 sensitivity_preview(browser, path, label)
                 missed_items(browser, path, label)
                 detection_feedback(browser, path, label)
+                accuracy_check(browser, path, label)
                 detailed_detection(browser, path, label)
                 example_manager(browser, path, label)
                 project = desktop(browser, path, label)

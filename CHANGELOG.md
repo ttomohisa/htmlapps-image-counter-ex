@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Check detection accuracy against completed photos. Compare misses and false positives, tune the suggested sensitivity and optional exclusion strength, and apply settings to future detections in one undoable action.
 - Correct missed and false detections together. Choose which examples to reuse per type, compare real offline matches before saving and undo the settings and photo corrections together.
 - Adjust or clear saved exclusions in Detection. Preserve them in drafts and exported work HTML.
 

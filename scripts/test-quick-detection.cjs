@@ -538,3 +538,107 @@ test('only eligible unedited detections can be excluded, and failed validation h
     assert.deepEqual(plain(c.P),before);assert.equal(c.history.length,0);
   }
 });
+
+test('accuracy uses the active type, original coordinates and inclusive region centers',()=>{
+  const {c,category,images:[im]}=setup();
+  im.adjustments.rotation=90;im.detectionRegion={x:.2,y:0,w:.4,h:.4};
+  const point={shape:'point',categoryId:'a',x:.2,y:.4};
+  im.markers=[point,autoMarker('inside',.4),autoMarker('outside',.1),autoMarker('other',.3,{categoryId:'b'})];
+  assert.deepEqual(plain(c.accuracyTruth(im,category)),[point,im.markers[1]]);
+});
+test('accuracy pairs detections one to one, including a shared point requiring reassignment',()=>{
+  const {c}=setup(),row={truth:[.21,.12].map(x=>({shape:'point',x,y:.25}))};
+  const first=box(),second={...box(.2),score:.04},extra=box(.6);
+  row.pools=c.accuracyPools(row,[second,extra,first,{...first}],null,false);
+  assert.equal(row.pools.size,1);
+  const config={level:100,strength:-1};
+  assert.deepEqual(plain(c.accuracyScore(row,config)),{n:3,good:2,miss:0,bad:1,edits:1});
+  const marks=c.accuracyMarks(row,config);
+  assert.equal(marks[0].box,second);assert.equal(marks[1].box,first);assert.equal(marks[2].box,extra);
+  assert.equal(c.accuracyBest([row],{level:50,strength:-1}).level,57);
+});
+test('accuracy treats a displaced prediction as both a miss and a false positive at equal totals',()=>{
+  const {c}=setup(),row={truth:[box()]},config={level:50,strength:-1};
+  row.pools=c.accuracyPools(row,[box(.17)],null,false);
+  assert.deepEqual(plain(c.accuracyTotals([row],config)),{good:0,miss:1,bad:1,edits:2});
+  assert.deepEqual(plain(c.accuracyMarks(row,config).map(m=>m.kind)),['miss','bad']);
+  assert.deepEqual(plain(c.accuracyBest([row],config)),config);
+});
+test('all 404 scores respect normal detection order, region, duplicate and exclusion rules',()=>{
+  const {c}=setup(),row={truth:[box()],region:{x:0,y:0,w:.8,h:1}};
+  const pos=[.25,.05,.03,.01].map((score,i)=>({...box([.1,.12,.6,.84][i]),score}));
+  const neg=[{...box(.1),score:.15},{...box(.6),score:.04}];
+  row.pools=c.accuracyPools(row,pos,neg,false);
+  assert.equal(row.pools.size,4);
+  for(let level=0;level<=100;level++)for(let strength=-1;strength<=2;strength++){
+    const visible=pos.filter(b=>b.score>=c.sensitivityThreshold(level));
+    const filtered=strength<0?visible:c.filterExclusionMatches(visible,neg,strength);
+    const direct=c.autoFilter(filtered,[],row.region).accepted;
+    const count=c.accuracyScore(row,{level,strength});
+    assert.equal(count.n,direct.length);
+    assert.equal(count.good,direct.filter(b=>b.x<.5).length);
+    assert.equal(count.edits,row.truth.length+direct.length-2*count.good);
+  }
+});
+test('recommendations aggregate photos, break equal-fix ties by misses and keep the nearest setting',()=>{
+  const {c}=setup(),base={level:50,strength:-1},positive={truth:[box()]},empty={truth:[]};
+  const detection={...box(),score:.04};
+  for(const row of [positive,empty])row.pools=c.accuracyPools(row,[detection],[],false);
+  assert.deepEqual(plain(c.accuracyBest([positive,empty],base)),{level:57,strength:-1});
+  assert.deepEqual(plain(c.accuracyBest([positive,empty,empty],base)),base);
+  positive.pools=c.accuracyPools(positive,[box(),box(.6)],[box(.6)],false);
+  assert.deepEqual(plain(c.accuracyBest([positive],base)),{level:50,strength:1});
+});
+test('partial or invalid scans cannot drive accuracy recommendations',()=>{
+  const {c,images:[image]}=setup();
+  assert.throws(()=>c.accuracyCandidates({truncated:1,candidates:[]},image),/acLimit/);
+  for(const b of [null,{...box(),score:NaN},{...box(),score:.009},box(.95)]){
+    assert.throws(()=>c.accuracyCandidates({truncated:0,candidates:[b]},image),/autoInvalidOutput/);
+  }
+});
+function accuracyRun(){
+  const f=setup(),{c,run,category,images:[im,target]}=f;
+  c.imageHasPendingReview=image=>image.markers.some(m=>m.needsReview);
+  c.validateProject=()=>{};
+  run.exclusion=category.detectionExclusion={reference:{examples:[box()]},strength:1};
+  target.markers=[autoMarker('one')];
+  const row={image:target,markers:target.markers,truth:target.markers,rotation:0};
+  row.pools=c.accuracyPools(row,[box()],[],false);
+  run.preview={image:im,markers:im.markers,rotation:0,ac:{ready:true,rows:[row],selected:[row],
+    next:{level:81,strength:-1},base:{level:50,strength:1}}};
+  return f;
+}
+test('apply only changes the current type, keeps disabled examples and is one undo/redo',()=>{
+  const {c,run,category}=accuracyRun(),before=plain(c.P);
+  assert.equal(c.applyAccuracy(run),true);
+  const updated=c.P.categories[0];
+  assert.equal(updated.detectionExclusion.disabled,true);
+  assert.equal(updated.detectionExclusion.reference,category.detectionExclusion.reference);
+  assert.equal(updated.detectionSensitivity,81);
+  assert.equal(c.history.length,1);assert.deepEqual(plain(c.P.images),before.images);
+  c.undo();assert.deepEqual(plain(c.P.categories),before.categories);
+  c.redo();assert.deepEqual(plain(c.P.categories[0]),plain(updated));
+  assert.deepEqual(plain(c.withExclusionStrength(updated.detectionExclusion,1)),before.categories[0].detectionExclusion);
+});
+test('stale, unchanged, incomplete or invalid accuracy runs cannot update settings',()=>{
+  for(const change of [
+    (c,r,im)=>im.markers=[], (c,r,im)=>im.completed=false, (c,r,im)=>im.markers[0].needsReview=true,
+    (c,r,im)=>im.adjustments.rotation=90, (c,r,im)=>im.detectionRegion=box(),
+    (c,r)=>r.category.detectionSensitivity=51,(c,r)=>r.category.detectionExclusion={},
+    (c,r)=>r.preview.ac.ready=false,(c,r)=>r.preview.ac.next=r.preview.ac.base,
+    (c,r)=>r.preview.ac.next.level=101,(c,r)=>c.activeCategoryId='b'
+  ]){
+    const {c,run,images}=accuracyRun();change(c,run,images[1]);
+    assert.equal(c.applyAccuracy(run),false);assert.equal(c.history.length,0);
+  }
+  const {c,run}=accuracyRun();
+  c.validateProject=()=>{throw new Error('invalid')};
+  assert.throws(()=>c.applyAccuracy(run),/invalid/);assert.equal(c.history.length,0);
+});
+test('turning exclusion off preserves its reference and avoids the extra inference pass',async()=>{
+  const {c,run,images}=runner(),calls=[];
+  run.exclusion=run.category.detectionExclusion={strength:2,reference:{dataUrl:'old'},disabled:true};
+  c.inferPrompt=async(r,im,ref)=>{calls.push(ref);return {candidates:[box()],truncated:0}};
+  const result=await c.quickInferImage(run,images[0]);
+  assert.deepEqual(calls,[run.reference]);assert.equal(result.candidates.length,1);
+});

@@ -154,6 +154,15 @@ On short landscape phone screens, counting controls scroll independently to the 
 - Save the corrected source photo and checked example sets in one undoable edit. Never write comparison results to other photos. Leave data untouched on cancel, failure, invalid data or stale work. Preserve settings in drafts and work HTML. Support older projects without exclusions.
 - Test both release variants with real offline inference, mobile touch, keyboard input, interrupted comparison, subsequent scans, undo/redo and work export. Reject malformed imported strength values and example records.
 
+### Accuracy check and suggested settings
+
+- Show one entry in Detection when the active type has saved examples. Keep the counting canvas unchanged. Select complete photos without pending reviews, initially up to three with marks of this type, preferring the active photo. Allow negative photos alongside at least one in-area mark. Explain how to start if no photos qualify.
+- Wait for Check. Run the built-in model locally with the saved examples, each photo’s detection area and the current high accuracy mode. Treat selected marks as labels. Ignore existing marks during proposal suppression. Require complete, valid results for every selection. Cancel or close without changes.
+- Compare fresh predictions to in-area labels of the active type one-to-one. A point must lie inside a predicted rectangle. A rectangle requires intersection over union of at least 0.5. Maximize matches. Count unmatched labels as misses and unmatched predictions as false positives.
+- Minimize total misses plus false positives across sensitivity 0–100 and, only with exclusion examples, Off, Low, Medium and High. Prefer fewer misses, then closer sensitivity, then closer strength. Use the current quick threshold for comparison.
+- Show static errors by default. Support photo selection, zoom, overlay visibility, inspecting a location, before/after counts, manual tuning and restoring the suggestion without new inference. Explain the selection-specific estimate and preserve phone access to the photo and Apply.
+- Apply alone persists the active type’s settings as one undoable action. Preserve marks, review status, completion, examples and other types. Off bypasses exclusion while keeping examples in drafts and work HTML. Reject non-boolean disabled flags. Never save temporary results.
+
 ### Scoped detection (introduced in 1.1.0-dev.14)
 
 - **Detect list (N)** beside the photo filter captures the ordered `matchingPhotos()` snapshot at start. Status changes during detection must not shrink or extend that run. Disable it without matching photos or a pinned reference, and during processing/import. **Detect all photos** still covers every project photo. Both retain the same Worker, Stop, review semantics and single run-level Undo transaction as Detect this photo.

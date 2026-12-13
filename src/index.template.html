@@ -791,6 +791,162 @@ span.miss-mark{pointer-events:none}
  #sensitivityDlg[data-fb] .pv-actions{grid-template-columns:3fr 5fr}
  #sensitivityDlg[data-fb] .pv-actions .btn{font-size:12px}
 }
+/* Accuracy shares the zoomable preview. The picker is the only extra step
+   before inference, and the regular counting workspace gains just one link. */
+.ac-link{background:transparent;border:0;padding:4px 2px;color:var(--accent);font-size:13px;font-weight:650;min-height:38px;cursor:pointer}
+.ac-link:enabled:hover{text-decoration:underline}
+#acOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;justify-self:start;align-self:start}
+#sensitivityDlg:not([data-ac=pick],[data-ac=busy]) #acSetup,
+#sensitivityDlg:not([data-ac=review]) :is(#acViews,#acLegend,#acPhotos,#acPanel,#acExpand),
+#sensitivityDlg:is([data-ac=pick],[data-ac=busy]) .pv-layout,
+#sensitivityDlg[data-ac] :is(.pv-settings,.pv-footer,.pv-legend,.pv-note),
+#sensitivityDlg[data-large] .pv-panel{display:none}
+#sensitivityDlg:is([data-ac=pick],[data-ac=busy]){
+  width:min(480px,calc(100% - 20px));height:fit-content;max-height:calc(100dvh - 24px);margin:auto;background:white;border-radius:16px
+}
+#acSetup{display:flex;flex-direction:column;min-height:0;padding:16px 20px 20px;gap:12px;font-size:14px}
+#acSetup p,#acPanel p{margin:0;line-height:1.6}
+#acIntro,#acCount,#acNext{color:var(--muted)}
+#acProgress{font-size:13px;color:var(--warn)}
+[data-ac=busy] #acProgress{color:var(--accent)}
+#acProgress:empty,#acList:empty{display:none}
+#acList{overflow:auto;max-height:45dvh;min-height:0}
+#acList label{display:flex;align-items:center;gap:12px;padding:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+#acList label:hover{background:var(--surface3)}
+#acList span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acSetup input,#acLegend input{accent-color:var(--accent);width:17px;height:17px;margin:0;flex:none}
+#acList canvas,#acPhotos canvas{object-fit:cover;border-radius:5px;width:60px;height:43px;background:var(--surface2)}
+#acSelection,#acPanel .pv-row,#acInspect .pv-row{justify-content:space-between;gap:8px}
+#acActions:has(#acRun[hidden]){grid-template-columns:1fr}
+#sensitivityDlg[data-large] .pv-layout{grid-template-columns:1fr;grid-template-rows:1fr}
+#acViews{display:flex;padding:3px;background:var(--surface2);border-radius:10px;margin-right:auto}
+#acViews button{font-size:13px;padding:4px 14px;min-height:34px}
+#acViews button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:var(--shadow)}
+[data-ac] #pvVisibility{margin:0}
+#acExpand[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.ac-miss{border:2px dashed #ffbb42;box-shadow:0 0 0 1px #6c3804}
+.ac-miss:before{content:'+';background:#9c4a05}
+.ac-bad{border-color:#ff7964;box-shadow:0 0 0 1px #862819}
+.ac-bad:before{content:'×';background:#af3022}
+.ac-miss.pv-point{border-radius:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+#acLegend,#acLegend>span,#acLegend label,#acPhotos{display:flex;align-items:center}
+#acLegend{font-size:13px;gap:18px;padding:0 16px;min-height:46px}
+#acLegend>span,#acLegend label{gap:6px;white-space:nowrap}
+#acPerPhoto{color:var(--muted)}
+#acLegend label{margin-left:auto;cursor:pointer;min-height:40px}
+#acPhotos{gap:6px;overflow:auto;padding:8px 12px;border-top:1px solid var(--line);flex:none}
+#acPhotos button{position:relative;display:flex;padding:2px;background:white;border:2px solid transparent;border-radius:9px}
+#acPhotos button[aria-pressed=true]{border-color:var(--accent)}
+#acPhotos span{position:absolute;bottom:4px;right:4px;padding:0 4px;min-width:18px;background:#182d28de;color:white;font-size:11px;border-radius:4px}
+#acPanel{display:flex;flex-direction:column;min-height:0;flex:1;font-size:14px;font-variant-numeric:tabular-nums}
+#acBody{min-height:0;overflow:auto;padding:16px 20px 8px}
+#acPanel strong{font-size:16px}
+#acTable{width:100%;margin:4px 0 10px;border-collapse:collapse;text-align:right}
+#acTable :is(td,th){padding:7px 0;border:0;background:transparent;color:inherit;text-align:right;font-size:inherit;line-height:1.45}
+#acTable th{font-weight:500}
+#acTable thead th{font-size:12px;color:var(--muted)}
+#acTable tr>:first-child{text-align:left;width:41%}
+#acTable td:last-child{font-weight:700}
+#acTable tr{border-bottom:1px solid var(--surface2)}
+#acTable tbody tr:last-child{border:0}
+#acImpact{display:flex;align-items:center;gap:10px;background:var(--soft);color:var(--accent2);padding:12px;border-radius:10px;margin-bottom:18px}
+#acImpact b{font-size:21px}
+#acImpact strong{margin-left:auto;font-size:14px}
+#acImpact.ac-worse{background:var(--warn-soft);color:var(--warn)}
+#acSummary .pv-row{min-height:36px}
+#acTuning{padding-top:6px}
+#acRange{display:block;width:100%;height:38px;accent-color:var(--accent);margin:0}
+#acStrength{width:auto;min-height:38px;padding-block:4px}
+#acHow{display:flex;align-items:center;gap:6px;color:var(--text);padding:0;background:none;border:0;min-height:32px}
+#acBreakdown{display:none}
+#acHow svg{color:var(--muted)}
+#acHow:hover svg{color:var(--accent)}
+#acGuide{width:min(440px,calc(100% - 24px));font-size:14px;line-height:1.65;overflow:auto}
+#acGuide p{margin:0 0 10px}
+#acFoot{margin-top:auto;padding:12px 18px;border-top:1px solid var(--line)}
+#acApply{width:100%;min-height:44px;font-size:14px}
+#acPanel #acNext{font-size:12px;text-align:center;margin-top:7px}
+#acInspect{width:min(360px,calc(100% - 28px));overflow:auto}
+#acCrop{display:grid;place-items:center;background:var(--surface2);padding:14px}
+#acCrop canvas{width:min(160px,30dvh);border-radius:8px}
+#acStates{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:13px;padding-top:14px;color:var(--muted)}
+#acStates strong{display:block;font-size:16px;color:var(--text)}
+#acInspect .pv-row{padding:14px}
+@media(max-width:1050px){
+  [data-ac] #pvVisibility span,[data-ac] #acPerPhoto{display:none}
+  #acLegend{padding:0 10px;gap:10px}
+}
+@media(max-width:900px),(max-height:730px){
+  #acPanel{font-size:13px}
+  #acPanel strong{font-size:14px}
+  #acBody{padding:4px 12px}
+  #acTable{margin:0 0 4px}
+  #acTable :is(td,th){padding:3px 0}
+  #acImpact{padding:7px 10px;margin-bottom:5px}
+  #acImpact b{font-size:17px}
+  #acSummary .pv-row{min-height:24px}
+  #acFoot{padding:7px 10px}
+  #acPanel #acNext{margin-top:4px;font-size:11px;line-height:1.35}
+  #acPhotos{padding:3px 6px}
+  #acPhotos canvas{width:48px;height:32px}
+  #acLegend{font-size:12px;min-height:38px}
+  #acLegend label{min-height:38px}
+  #acLegend>span{gap:4px}
+  [data-ac] .pv-bar{padding:3px 5px;gap:1px}
+  #acViews button{font-size:12px;padding:3px 7px;min-height:30px}
+  [data-ac] #pvFit{min-width:45px;padding:0;font-size:12px}
+  [data-ac] .pv-bar button{min-width:33px}
+  [data-ac] #pvVisibility{padding:0}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:540px){
+  [data-ac] .pv-panel{max-height:51dvh}
+  #acPanel:has(#acTuning:not([hidden])) #acTable{display:none}
+}
+@media(max-width:370px),(max-height:760px){
+  #acLegend{gap:9px;font-size:11px;padding-inline:6px}
+  #acLegend input{width:15px;height:15px}
+  #acLegend label{gap:3px}
+  #acViews button{font-size:11px;padding:2px 4px}
+  [data-ac] .pv-bar button{min-width:30px;padding-inline:2px}
+  #acSetup{gap:6px;padding:10px;font-size:13px;overflow:auto}
+  [data-ac] .pv-panel{max-height:54dvh}
+  #acPanel #acNext{font-size:11px}
+  #acFoot{padding:5px 8px}
+  #acImpact{padding-block:4px;margin-bottom:2px}
+  #acTable{margin-bottom:2px}
+  #acPanel:has(#acTuning:not([hidden])) #acTable{display:none}
+  #acBody{padding-top:0}
+  #acPanel .ac-link{min-height:31px}
+  #acTable :is(td,th){padding:1px 0}
+}
+@media(min-width:541px) and (orientation:landscape){
+  [data-ac] .pv-panel{max-height:none}
+}
+@media(max-height:420px) and (orientation:landscape){
+  #acPanel #acNext{margin:2px 0 0}
+  #acPanel #acApply{min-height:38px;padding:4px 6px}
+  #acSummary .pv-row{min-height:21px}
+  #acTable :is(td,th){line-height:1.3}
+  #acSetup{gap:4px}
+}
+@media(min-width:541px) and (max-width:640px) and (orientation:landscape){
+  #sensitivityDlg[data-ac]:not([data-large]) .pv-layout{grid-template-columns:minmax(0,1fr) min(44%,252px)}
+  #acBody{padding-inline:8px}
+  #acPanel strong{font-size:13px}
+  #acPanel .ac-link{font-size:12px}
+  #acViews button{padding-inline:3px}
+  [data-ac] #pvFit{min-width:39px;font-size:11px}
+}
+@media(max-height:610px) and (max-width:540px),(max-height:374px){
+  #acBreakdown{display:flex;align-items:center;gap:6px}
+  #acBreakdown:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+  #acBreakdown[aria-expanded=true]:after{transform:rotate(225deg)}
+  #acPanel .ac-head{justify-content:flex-start}
+  #acChoose{margin-left:auto}
+  #acHow{justify-content:center;min-width:32px}
+  #acHow strong,#acBody:has(#acBreakdown[aria-expanded=false]) #acTable{display:none}
+  #acPanel:has(#acTuning:not([hidden])) #acBreakdown{display:none}
+}
 </style>
 </head>
 <body>
@@ -888,9 +1044,10 @@ span.miss-mark{pointer-events:none}
       <div id="fbSaved" hidden>
         <div class="pv-row"><strong id="fbSavedTitle"></strong><button id="fbReset" type="button" class="btn small" data-i18n="fbReset"></button></div>
         <div id="fbSavedTiles" class="miss-strip"></div>
-        <label><span data-i18n="fbStrength"></span><select id="fbSavedStrength" class="select"><option value="0" data-i18n="fbLight"></option><option value="1" data-i18n="fbNormal"></option><option value="2" data-i18n="fbStrong"></option></select></label>
+        <label><span data-i18n="fbStrength"></span><select id="fbSavedStrength" class="select"><option value="-1" data-i18n="acOff"></option><option value="0" data-i18n="fbLight"></option><option value="1" data-i18n="fbNormal"></option><option value="2" data-i18n="fbStrong"></option></select></label>
       </div>
       <p class="detection-review-note" data-i18n="quickReviewGuide">写真上で結果を確認・修正したら、「完了」にチェックできます。</p>
+      <button id="acOpen" type="button" class="ac-link" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V9"/></svg><span data-i18n="acTitle"></span></button>
       <details class="detect-options"><summary data-i18n="detectOptions">検出の詳細設定</summary><div class="detection-options"><label class="quick-mode"><span data-i18n="autoThreshold">検出の感度</span><select id="autoThreshold" class="select"><option value="0.01" data-i18n="autoExplore">多めに拾う</option><option value="0.05" selected data-i18n="autoBroad">標準</option><option value="0.25" data-i18n="autoBalanced">絞り込む</option></select></label><label class="quick-mode"><span data-i18n="quickModeLabel">再検出の扱い</span><select id="quickMode" class="select"><option value="append" data-i18n="quickModeAppend">追加検出</option><option value="replace" data-i18n="quickModeReplace">未編集の自動結果を置換</option></select></label><div class="detection-region-row"><button id="detectionRegionOpen" class="btn small" type="button" data-i18n="regionTitle">検出範囲</button><span id="detectionRegionSummary" class="quick-reference-hint"></span></div></div></details>
     </div></section><section id="inspectorProject" role="tabpanel" aria-labelledby="inspectorTabProject" hidden>  <div id="projectSide" class="side"><div id="photoReviewBar" class="photo-review" hidden><div class="photo-review-heading"><strong data-i18n="photoReviewTools">この写真の確認</strong><span id="inspectorPhotoName"></span></div><div class="photo-review-actions"><button id="reviewPhoto" class="btn small" type="button" data-i18n="reviewPhoto">要確認を解除</button></div></div>
     <div class="card overview-card"><div class="side-head"><div><h2 data-i18n="projectSummary">集計</h2><p id="summaryImagesText">全画像</p></div></div><div class="overview-primary"><div class="overview-block current"><span data-i18n="currentImageCount">この画像のカウント</span><strong id="bigCount">0</strong><div id="activeCatLabel" class="active-cat"><span class="dot"></span><span>—</span></div></div><div class="overview-block"><span data-i18n="totalCount">全体の合計</span><strong id="summaryTotal">0</strong></div></div><div class="overview-secondary"><div class="overview-mini"><span data-i18n="imagesDone">完了画像</span><strong id="summaryDone">0/0</strong></div><div class="overview-mini review"><span data-i18n="needsReview">要確認</span><strong id="summaryReview">0</strong></div></div><p id="photoOverview" class="photo-overview"></p><details class="summary-breakdown"><summary data-i18n="workspaceTypeTotals">種類別の内訳</summary><div id="summaryCats" class="summary-cats"></div></details></div>
@@ -912,9 +1069,17 @@ span.miss-mark{pointer-events:none}
     <span id="pvName" dir="auto"></span>
     <button type="button" class="dlg-close" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
   </div>
+  <section id="acSetup" aria-labelledby="pvTitle">
+    <p id="acIntro"></p>
+    <div id="acList"></div>
+    <div id="acSelection" class="pv-row"><button type="button" id="acAll" class="ac-link"></button><span id="acCount"></span></div>
+    <p id="acProgress" role="status"></p>
+    <div id="acActions" class="pv-actions"><button type="button" id="acCancel" class="btn" data-i18n="cancel"></button><button type="button" id="acRun" class="btn primary" data-i18n="acRun"></button></div>
+  </section>
   <div class="pv-layout">
     <section class="pv-photo" aria-labelledby="pvName">
       <div class="pv-bar">
+        <div id="acViews" role="group" data-i18n-aria-label="acResult"><button type="button" id="acCurrent" class="" data-i18n="acCurrent"></button><button type="button" id="acProposed" class="" data-i18n="acBest"></button></div>
         <button type="button" id="pvVisibility" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="pv-slash" d="M3 3l18 18"/></svg>
           <span></span>
@@ -923,6 +1088,7 @@ span.miss-mark{pointer-events:none}
         <button type="button" id="pvZoomOut" data-i18n-aria-label="pvZoomOut">−</button>
         <button type="button" id="pvFit" data-i18n-title="fit" data-i18n-aria-label="fit">100%</button>
         <button type="button" id="pvZoomIn" data-i18n-aria-label="pvZoomIn">＋</button>
+        <button type="button" id="acExpand" data-i18n-aria-label="acExpand" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
       </div>
       <div id="pvViewport" tabindex="0" role="group" aria-describedby="pvHint" data-i18n-aria-label="pvTitle">
         <div id="pvStage">
@@ -947,12 +1113,50 @@ span.miss-mark{pointer-events:none}
       <div id="fbViews" role="group" data-i18n-aria-label="fbDiff" hidden>
         <button type="button" data-view="before"></button><button type="button" data-view="after"></button><button type="button" data-view="diff" data-i18n="fbDiff"></button>
       </div>
+      <div id="acLegend">
+        <span id="acPerPhoto"></span>
+        <span><i class="pv-key ac-miss"></i><span data-i18n="acMiss"></span> <b id="acMiss"></b></span>
+        <span><i class="pv-key ac-bad"></i><span data-i18n="acBad"></span> <b id="acBad"></b></span>
+        <label><input type="checkbox" id="acOnly" checked><span data-i18n="acOnly"></span></label>
+      </div>
+      <nav id="acPhotos" data-i18n-aria-label="acTitle"></nav>
       <div class="pv-note">
         <p id="pvStatus" role="status"></p>
         <p id="pvHint" data-i18n="pvHint"></p>
       </div>
     </section>
     <section class="pv-panel">
+      <div id="acPanel">
+        <div id="acBody">
+          <div class="pv-row ac-head">
+            <button type="button" id="acBreakdown" class="ac-link" aria-expanded="false" aria-controls="acTable" data-i18n="acBreakdown"></button>
+            <button type="button" id="acHow" aria-haspopup="dialog" data-i18n-title="acHow" data-i18n-aria-label="acHow"><strong data-i18n="acResult"></strong><svg width="15" height="15" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v6M10 5v2"/></svg></button>
+            <button type="button" id="acChoose" class="ac-link"></button>
+          </div>
+          <table id="acTable" data-i18n-aria-label="acResult">
+            <thead><tr><th></th><th scope="col" data-i18n="acCurrent"></th><th scope="col" id="acNewTitle"></th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-i18n="acTotal"></th><td id="acOldTotal"></td><td id="acNewTotal"></td></tr>
+              <tr><th scope="row" data-i18n="acGood"></th><td id="acOldGood"></td><td id="acNewGood"></td></tr>
+              <tr><th scope="row" data-i18n="acMiss"></th><td id="acOldMiss"></td><td id="acNewMiss"></td></tr>
+              <tr><th scope="row" data-i18n="acBad"></th><td id="acOldBad"></td><td id="acNewBad"></td></tr>
+            </tbody>
+          </table>
+          <div id="acImpact" role="status"><span data-i18n="acFix"></span><b id="acOldFix"></b> → <b id="acNewFix"></b><strong id="acSaved"></strong></div>
+          <div class="pv-row"><strong id="acSuggest"></strong><button type="button" id="acAdjust" class="ac-link" data-i18n="acAdjust" aria-expanded="false" aria-controls="acTuning"></button></div>
+          <div id="acSummary">
+            <div class="pv-row"><span data-i18n="acSense"></span><b id="acLevels"></b></div>
+            <div class="pv-row" id="acExclusion"><span data-i18n="fbStrength"></span><b id="acStrengths"></b></div>
+          </div>
+          <div id="acTuning" hidden>
+            <div class="pv-row"><label for="acRange" data-i18n="acSense"></label><output id="acValue" for="acRange"></output></div>
+            <input type="range" min="0" max="100" step="1" id="acRange">
+            <label class="pv-row" id="acStrengthRow"><span data-i18n="fbStrength"></span><select id="acStrength" class="select"><option value="-1" data-i18n="acOff"></option><option value="0" data-i18n="fbLight"></option><option value="1" data-i18n="fbNormal"></option><option value="2" data-i18n="fbStrong"></option></select></label>
+            <button type="button" id="acRestore" class="ac-link" data-i18n="acRestore"></button>
+          </div>
+        </div>
+        <div id="acFoot"><button id="acApply" type="button" class="btn primary"></button><p id="acNext"></p></div>
+      </div>
       <div class="pv-settings">
         <strong id="pvType" data-i18n="pvType"></strong>
         <div id="pvTypes" role="group" aria-labelledby="pvType"></div>
@@ -1026,6 +1230,16 @@ span.miss-mark{pointer-events:none}
       </div>
     </section>
   </div>
+</dialog>
+<dialog id="acGuide" aria-labelledby="acGuideTitle">
+  <div class="dlg-head"><h2 id="acGuideTitle" data-i18n="acHow"></h2><button type="button" class="dlg-close" data-i18n-aria-label="close">×</button></div>
+  <div class="dlg-body"><p data-i18n="acHint"></p><p data-i18n="acMethod"></p></div>
+</dialog>
+<dialog id="acInspect" aria-labelledby="acInspectTitle">
+  <div class="dlg-head"><h2 id="acInspectTitle" data-i18n="acInspect"></h2><button type="button" class="dlg-close" data-i18n-aria-label="close">×</button></div>
+  <div id="acCrop"></div>
+  <div id="acStates" aria-live="polite"><div><span data-i18n="acCurrent"></span><strong id="acBefore"></strong></div><div><span id="acAfterTitle"></span><strong id="acAfter"></strong></div></div>
+  <div class="pv-row"><button type="button" id="acPrevious" class="btn" data-i18n="acPrevious"></button><span id="acIndex"></span><button type="button" id="acNextPart" class="btn" data-i18n="acNextPart"></button></div>
 </dialog>
 <dialog id="detectionRegionDlg" class="region-dialog" aria-labelledby="detectionRegionTitle"><div class="dlg-head"><h2 id="detectionRegionTitle" data-i18n="regionTitle"></h2><button id="detectionRegionClose" class="dlg-close" type="button" data-i18n-aria-label="close" aria-label="閉じる">×</button></div><div class="dlg-body"><p id="detectionRegionTarget"></p><p id="detectionRegionHelp" data-i18n="regionHelp"></p><div class="region-stage"><canvas id="detectionRegionCanvas" tabindex="0" aria-describedby="detectionRegionHelp"></canvas></div><div class="region-bounds"><label><span data-i18n="autoLeft"></span><input id="detectionRegionLeft" type="number" min="0" max="100" step="0.1"></label><label><span data-i18n="autoTop"></span><input id="detectionRegionTop" type="number" min="0" max="100" step="0.1"></label><label><span data-i18n="autoRight"></span><input id="detectionRegionRight" type="number" min="0" max="100" step="0.1"></label><label><span data-i18n="autoBottom"></span><input id="detectionRegionBottom" type="number" min="0" max="100" step="0.1"></label></div><p id="detectionRegionError" role="alert"></p></div><div class="region-footer"><button id="detectionRegionClear" class="btn" type="button" data-i18n="regionFull"></button><button id="detectionRegionCancel" class="btn" type="button" data-i18n="cancel"></button><button id="detectionRegionSave" class="btn primary" type="button" data-i18n="regionSave"></button></div></dialog>
 <dialog id="autoDlg" aria-labelledby="autoTitle">
@@ -1156,6 +1370,7 @@ span.miss-mark{pointer-events:none}
 <p data-i18n="helpReviewDetails">番号をタップすると、移動、種類の変更、要確認、削除ができます。「複数選択」でマーカーをタップするか、「範囲」で囲んで一括削除できます。</p>
 <p data-i18n="quickHelp">検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。</p>
 <p data-i18n="fbHelp"></p>
+<p data-i18n="acHelp"></p>
 <p data-i18n="missHelp"></p>
 <p data-i18n="pvHelp"></p>
 <p data-i18n="detailHelp">小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は対象範囲全体と4つの区画を順に調べ、重複する枠をまとめます。見落としや二重カウントがないか確認してください。</p>
@@ -1413,6 +1628,110 @@ Object.assign(I18N.en,{
   fbSaved:'Exclusion examples ({n})',fbReset:'Clear all',fbResetDone:'Exclusion examples cleared',fbDone:'Corrected · {n} total',
   fbCandidate:'Pending additions {n}',fbTryAgain:'Retry',fbBadImage:'Could not load photo.',fbNoChange:'Only this photo will change. Detection settings stay the same.',
   fbHelp:'Choose Correct results or Detection → Correct detections. Box missed items and tap false matches of the active type, up to three of each. Check the examples to reuse. Compare before, after and changes on the next photo or the same photo at the end. Save to apply the corrections and settings together. Preview leaves other photos unchanged. Exclusions need an additional scan and may hide valid matches. Change their strength or clear them in Detection. Your work stores a reduced copy of the entire photo for each example source.'
+});
+Object.assign(I18N.ja,{
+  acTitle:"検出精度チェック",
+  acHelp:"見本を登録したら、自動検出の「検出精度チェック」で修正済みの完了写真を選びます。今の種類の印と、検出範囲内で新たに検出した枠を1対1で照合します。正解枠との重なりが両方を合わせた面積の半分以上、または正解の点が枠の中にあれば一致です。見逃しと誤検出の合計が最少の設定をおすすめします。同数なら見逃しが少なく、今の設定に近い方を優先します。除外をオフにしても見本は残ります。適用後は別の写真でもお試しください。",
+  acPick:"照合に使う完了写真を選んでください。検出範囲内にある今の種類の印を正解として使います。",
+  acEmpty:"数え終えた写真の印を確認して「完了」にすると、ここで精度をチェックできます。",
+  acNeed:"この種類の印が検出範囲内にある写真を1枚以上選んでください。",
+  acAll:"すべて選択",
+  acNone:"選択を解除",
+  acRun:"チェックする",
+  acCount:"{n}枚を選択中",
+  acTarget:"対象写真 {n}枚",
+  acRunStatus:"照合中　{i} / {n}",
+  acLimit:"検出候補が上限を超えました。検出範囲を絞ってからお試しください。",
+  acResult:"チェック結果",
+  acTotal:"正解数",
+  acGood:"正しく検出",
+  acMiss:"見逃し",
+  acBad:"誤検出",
+  acFix:"要修正",
+  acCurrent:"現在",
+  acBest:"おすすめ",
+  acCustom:"調整後",
+  acSaved:"{n}件減",
+  acMore:"{n}件増",
+  acEqual:"増減なし",
+  acAlready:"選んだ写真では現在の設定が最適です。",
+  acSuggest:"おすすめ設定",
+  acManual:"設定を調整",
+  acSense:"検出感度",
+  acOff:"オフ",
+  acAdjust:"調整する",
+  acBack:"比較に戻る",
+  acRestore:"おすすめに戻す",
+  acApply:"おすすめ設定を適用",
+  acUse:"この設定を適用",
+  acNext:"次回から反映します。カウントは変わりません。",
+  acApplied:"次の検出に使う設定を保存しました",
+  acOnly:"要修正のみ",
+  acPerPhoto:"正解 {n}　検出 {m}",
+  acPhoto:"{name}　要修正 {n}",
+  acExpand:"写真を大きく表示",
+  acCollapse:"結果も表示",
+  acInspect:"検出位置の比較",
+  acPrevious:"前へ",
+  acNextPart:"次へ",
+  acAbsent:"検出なし",
+  acHint:"枠を選ぶと同じ位置の結果を比較できます。",
+  acHow:"判定方法",
+  acBreakdown:"内訳",
+  acSame:"現在の設定と同じです",
+  acMethod:"検出枠と正解枠の重なりが両方を合わせた面積の半分以上、または正解の点が検出枠の中にあれば、1対1で一致とします。選んだ写真で見逃しと誤検出の合計が最も少ない設定を探し、同数なら見逃しが少なく、現在の設定に近い方を優先します。別の写真でもお試しください。"
+});
+Object.assign(I18N.en,{
+  acTitle:"Accuracy check",
+  acHelp:"After saving examples, open Accuracy check under Detection and choose corrected, complete photos. Fresh detections in the detection area are matched one-to-one to this type’s marks. A match requires at least 50% intersection over union with a box, or a point inside the detected box. Suggestions minimize misses plus false positives, then prefer fewer misses and settings closer to the current ones. Turning exclusion off keeps its examples. Try another photo after applying.",
+  acPick:"Choose complete photos. Marks of this type in each detection area will count as correct answers.",
+  acEmpty:"Check the marks on a counted photo and mark it complete to use it here.",
+  acNeed:"Select at least one photo with marks of this type in the detection area.",
+  acAll:"Select all",
+  acNone:"Clear selection",
+  acRun:"Check",
+  acCount:"Selected photos · {n}",
+  acTarget:"Photos · {n}",
+  acRunStatus:"Checking {i} / {n}",
+  acLimit:"Too many candidates. Narrow the detection area and try again.",
+  acResult:"Results",
+  acTotal:"Reference",
+  acGood:"Matched",
+  acMiss:"Missed",
+  acBad:"False positives",
+  acFix:"Fixes",
+  acCurrent:"Current",
+  acBest:"Suggested",
+  acCustom:"Custom",
+  acSaved:"{n} fewer",
+  acMore:"{n} more",
+  acEqual:"No change",
+  acAlready:"Current settings already work best here.",
+  acSuggest:"Suggested settings",
+  acManual:"Custom settings",
+  acSense:"Sensitivity",
+  acOff:"Off",
+  acAdjust:"Adjust",
+  acBack:"Compare",
+  acRestore:"Reset to suggestion",
+  acApply:"Apply suggestion",
+  acUse:"Apply settings",
+  acNext:"Applies to future detections. Existing counts stay the same.",
+  acApplied:"Settings saved for future detections",
+  acOnly:"Fixes only",
+  acPerPhoto:"Reference {n} · Found {m}",
+  acPhoto:"{name} · Fixes {n}",
+  acExpand:"Expand photo",
+  acCollapse:"Show results",
+  acInspect:"Compare this location",
+  acPrevious:"Previous",
+  acNextPart:"Next",
+  acAbsent:"Absent",
+  acHint:"Choose a box to compare that location.",
+  acHow:"How it works",
+  acBreakdown:"Details",
+  acSame:"Same as current settings",
+  acMethod:"Each detection matches one mark at most, with 50% intersection over union or a point inside the box. Suggestions minimize misses plus false positives here, then misses, then distance from current settings. Try other photos too."
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
 Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'「元写真と比較」のスライダーで、元の写真とすべての番号を見比べられます。作業画面で隠したマーカーも比較画面に表示されます。'});
@@ -1802,7 +2121,7 @@ function validateProjectData(p,{viewer=false},rasterBytes){
     if(c.detectionExclusion!==undefined){
       const e=c.detectionExclusion;
       if(!obj(e)||!Number.isInteger(e.strength)||e.strength<0||e.strength>2)fail();
-      validateDetectionReference(e.reference);
+      bool(e.disabled);validateDetectionReference(e.reference);
     }
   }
   if(p.settings!==undefined){if(!obj(p.settings))fail();const q=p.settings;for(const key of ['markersVisible','numbersVisible','guideVisible'])bool(q[key]);num(q.markerSize,1,1000);num(q.opacity,0,1);num(q.guidePos,0,1);if(q.guideOrient!==undefined&&!['vertical','horizontal'].includes(q.guideOrient))fail();for(const key of ['draftCompression','viewerCompression'])if(q[key]!==undefined){if(!obj(q[key]))fail();bool(q[key].enabled);num(q[key].quality,0,1);num(q[key].maxEdge,1,65535)}}
@@ -3069,6 +3388,119 @@ function checkedPromptResult(result){
   if(!Number.isInteger(result.truncated)||result.truncated<0||result.candidates.some(b=>!Number.isFinite(b.score)||b.score<.01||b.score>1))throw new Error('autoInvalidOutput');
   return result;
 }
+// Accuracy checks score fresh detections against the completed photo. Existing
+// marks are labels here, so they must not suppress incoming candidates.
+function accuracyTruth(image,category){
+  return image.markers.filter(m=>m.categoryId===category.id&&detectionRegionContains(image.detectionRegion,m));
+}
+function accuracyCurrent(run){
+  const a=run.preview.ac;
+  return run.category.id===activeCategoryId&&run.category.detectionSensitivity===a.saved&&
+    a.rows.every(r=>r.image.completed&&r.image.markers===r.markers&&r.image.detectionRegion===r.region&&
+      r.image.adjustments.rotation===r.rotation&&!imageHasPendingReview(r.image));
+}
+function accuracyCandidates(result,image,highDetail){
+  if(!Array.isArray(result?.candidates)||result.candidates.length>1000||
+    result.candidates.some(b=>!autoValidDetection(b,image.detectionRegion,highDetail)))throw new Error('autoInvalidOutput');
+  if(checkedPromptResult(result).truncated)throw new Error('acLimit');
+  return result.candidates;
+}
+function accuracyEdges(b,truth){
+  const edges=[];
+  for(const [i,m] of truth.entries()){
+    const score=m.shape==='point'?Number(m.x>=b.x&&m.x<=b.x+b.w&&m.y>=b.y&&m.y<=b.y+b.h):autoOverlap(b,m).iou;
+    if(score>=.5)edges.push({i,score});
+  }
+  return edges.sort((a,b)=>b.score-a.score).map(e=>e.i);
+}
+// Augmenting paths let a later candidate claim a shared label if the earlier
+// candidate has another match. Each label and prediction can count only once.
+function accuracyMatch(pool,n,prefix){
+  const matched=new Map(),extras=[];
+  function visit(b,seen){
+    for(const i of pool.edges.get(b)){
+      if(seen.has(i))continue;
+      seen.add(i);
+      if(!matched.has(i)||visit(matched.get(i),seen)){matched.set(i,b);return true}
+    }
+    return false;
+  }
+  for(let i=0;i<n;i++){
+    const b=pool.boxes[i];
+    if(!visit(b,new Set()))extras.push(b);
+    if(prefix)prefix.push(matched.size);
+  }
+  return {matched,extras};
+}
+function accuracyPools(row,positive,negative,highDetail){
+  const sorted=[...positive].sort((a,b)=>b.score-a.score),edges=new Map(),pools=new Map();
+  for(const strength of negative?[-1,0,1,2]:[-1]){
+    const candidates=strength<0?sorted:filterExclusionMatches(sorted,negative,strength);
+    const boxes=autoFilter(candidates,[],row.region,highDetail).accepted;
+    for(const b of boxes)if(!edges.has(b))edges.set(b,accuracyEdges(b,row.truth));
+    // Both suppression and duplicate filtering keep higher scores first. All
+    // 101 sensitivity levels therefore use prefixes of the same sorted list.
+    const pool={boxes,edges,levels:[]},prefix=[0];
+    accuracyMatch(pool,boxes.length,prefix);
+    let n=0;
+    for(let level=0;level<=100;level++){
+      const threshold=sensitivityThreshold(level);
+      while(n<boxes.length&&boxes[n].score>=threshold)n++;
+      const good=prefix[n],miss=row.truth.length-good,bad=n-good;
+      pool.levels.push({n,good,miss,bad,edits:miss+bad});
+    }
+    pools.set(strength,pool);
+  }
+  return pools;
+}
+function accuracyScore(row,config){
+  return row.pools.get(config.strength).levels[config.level];
+}
+function accuracyMarks(row,config){
+  const pool=row.pools.get(config.strength);
+  const {matched,extras}=accuracyMatch(pool,accuracyScore(row,config).n);
+  const marks=row.truth.map((m,i)=>({key:m,box:matched.get(i)||m,kind:matched.has(i)?'good':'miss'}));
+  for(const b of extras)marks.push({key:b,box:b,kind:'bad'});
+  return marks;
+}
+function accuracyTotals(rows,config){
+  const total={good:0,miss:0,bad:0,edits:0};
+  for(const row of rows){
+    const score=accuracyScore(row,config);
+    for(const k of Object.keys(total))total[k]+=score[k];
+  }
+  return total;
+}
+function accuracyBest(rows,base){
+  let best,score;
+  for(const strength of rows[0].pools.keys())for(let level=0;level<=100;level++){
+    const config={level,strength},next=accuracyTotals(rows,config);
+    // Minimize manual fixes, then misses, then distance from the current settings.
+    next.distance=Math.abs(level-base.level)*4+Math.abs(strength-base.strength);
+    if(!score||next.edits<score.edits||next.edits===score.edits&&
+      (next.miss<score.miss||next.miss===score.miss&&next.distance<score.distance)){
+      score=next;best=config;
+    }
+  }
+  return best;
+}
+function sameAccuracy(a,b){return a.level===b.level&&a.strength===b.strength}
+function exclusionStrength(e){return !e||e.disabled?-1:e.strength}
+function withExclusionStrength(e,strength){
+  return strength===-1?{...e,disabled:true}:{reference:e.reference,strength};
+}
+function applyAccuracy(run){
+  if(!quickRunCurrent(run))return false;
+  const a=run.preview.ac,{level,strength}=a.next;
+  if(!a.ready||sameAccuracy(a.base,a.next)||!a.selected.some(r=>r.truth.length)||
+    !Number.isInteger(level)||level<0||level>100||!a.selected.every(r=>r.pools.has(strength)))return false;
+  const updated={...run.category,detectionSensitivity:level};
+  if(run.exclusion)updated.detectionExclusion=withExclusionStrength(run.exclusion,strength);
+  const categories=P.categories.map(c=>c===run.category?updated:c);
+  validateProject({...P,categories});
+  pushHistory();P.categories=categories;quickState.presetCategory=null;touch();
+  return true;
+}
 function feedbackDifference(before,after){
   // Match each rectangle once, preferring the closest overlap. An equal
   // total can still conceal both a new object and a lost one.
@@ -3172,6 +3604,7 @@ function previewSelection(pool,level,excluded){
 }
 function quickRunCurrent(run){
   const preview=run.preview,target=preview?.feedback?.target;
+  if(preview?.ac&&!accuracyCurrent(run))return false;
   if(target&&(target.image.detectionRegion!==target.region||target.image.adjustments.rotation!==target.rotation))return false;
   if('exclusion' in run&&run.category.detectionExclusion!==run.exclusion)return false;
   if(preview&&(activeImage()!==preview.image||preview.image.markers!==preview.markers||preview.image.detectionRegion!==preview.region||preview.image.adjustments.rotation!==preview.rotation))return false;
@@ -3225,7 +3658,7 @@ async function quickProcessImages(run){
 function quickInferImage(run,im){
   const ref=run.preview?.miss?null:run.reference,exclude=run.category.detectionExclusion;
   const main=inferPrompt(run,im,ref,run.threshold);
-  if(!exclude)return main;
+  if(!exclude||exclude.disabled)return main;
   const runtime=run.inferenceRuntime;
   return main.then(async result=>{
     if(!quickRunCurrent(run)||run.inferenceRuntime!==runtime)throw new Error('autoCancelled');
@@ -3541,6 +3974,7 @@ function renderQuickDetection(){
   const run=quickState.run,report=run||quickState.report,category=activeCategory(),ref=category?.detectionReference,busy=!!run,loading=quickImportsBusy(),matches=matchingPhotos();
   syncSensitivityPreset(category);
   $('#fbOpen').disabled=$('#fbPhoto').disabled=$('#missOpen').disabled=$('#missPhoto').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
+  $('#acOpen').hidden=!ref;$('#acOpen').disabled=busy||loading||!activeImage()||!!quickState.exampleDraft;
   $('#workspacePreview').hidden=!ref;
   $('#workspacePreview').disabled=$('#previewOpen').disabled=busy||loading||!activeImage()||!ref;
   $('#quickFiltered').textContent=t('quickFiltered',{count:matches.length});$('#quickFiltered').disabled=busy||loading||!matches.length||!ref;
@@ -3559,7 +3993,7 @@ function renderQuickDetection(){
   $('#workspaceDetectionHint').hidden=!currentReason;$('#workspaceDetectionHint').textContent=currentReason;
   $('#workspace').inert=busy;$('#mobileBar').inert=busy;$('#toast').inert=busy;
   const panel=$('#quickProgress');
-  if(run?.preview){panel.hidden=true;if(!run.preview.pool&&!run.preview.feedback)previewStatus(run);return}
+  if(run?.preview){panel.hidden=true;if(!run.preview.pool&&!run.preview.feedback&&!run.preview.ac)previewStatus(run);return}
   placeQuickProgress(panel,busy);panel.hidden=!report;if(!report)return;
   $('#quickCancel').hidden=!busy;$('#quickDismiss').hidden=busy;
   $('#quickProgressTitle').textContent=t(busy?'quickRunning':'quickLastResult',{type:report.category.name});
@@ -3600,6 +4034,7 @@ async function startQuickDetection(all=false,opener=null,preview=false){
   else if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')run.setupError='autoUnsupported';
   run.exclusion=run.category.detectionExclusion;
   quickState.run=run;
+  if(preview==='accuracy'){openAccuracy(run);return}
   if(preview){openPreview(run,preview==='miss'||preview==='feedback',preview==='feedback');return}
   quickState.report=null;
   if(run.setupError){finishQuickDetection(run,'error');return}
@@ -3620,6 +4055,7 @@ for(const opener of ['#missPhoto','#missOpen'])$(opener).onclick=()=>{
 for(const opener of ['#fbPhoto','#fbOpen'])$(opener).onclick=()=>{
   if(workspaceGuard()&&!$(opener).disabled)return startQuickDetection(false,opener,'feedback');
 };
+$('#acOpen').onclick=()=>{if(workspaceGuard()&&!$('#acOpen').disabled)return startQuickDetection(false,'#acOpen','accuracy')};
 // QUICK:UI:END
 // SENSITIVITY:UI:BEGIN
 const previewDialog=$('#sensitivityDlg'),previewViewport=$('#pvViewport');
@@ -3634,6 +4070,255 @@ function renderPreviewMarkers(state,markers){
     $('#pvMarks').append(el);
   }
 }
+// The picker, worker results and tuning controls belong to one preview run.
+// Rendering another photo never switches the workspace's active photo.
+function openAccuracy(run){
+  const image=activeImage(),saved=run.category.detectionSensitivity;
+  const level=run.threshold===.01?100:run.threshold===.25?0:run.threshold===.05?50:(saved??50);
+  const rows=P.images.filter(im=>photoStatus(im)==='complete').map(im=>({
+    image:im,markers:im.markers,region:im.detectionRegion,rotation:im.adjustments.rotation,truth:accuracyTruth(im,run.category)
+  }));
+  const ac={rows,saved,base:{level,strength:exclusionStrength(run.exclusion)}};
+  const s=run.preview={image,markers:image.markers,rotation:image.adjustments.rotation,region:image.detectionRegion,
+    token:0,zoom:1,x:0,y:0,pointers:new Map(),hidden:false,ac};
+  cancelWorkspaceGesture();Toast.hide();renderQuickDetection();configureMissedPreview(s);
+  $('#pvTitle').textContent=t('acTitle');$('#pvName').textContent=run.category.name;
+  previewViewport.setAttribute('aria-label',t('acTitle'));$('#pvHint').textContent=t('acHint');
+  $('.pv-panel').setAttribute('aria-label',t('acResult'));
+  const defaults=rows.filter(r=>r.truth.length).sort((a,b)=>(b.image===image)-(a.image===image)).slice(0,3);
+  for(const row of rows){
+    const item=document.createElement('label'),box=document.createElement('input');
+    const name=document.createElement('span'),count=document.createElement('b');
+    row.thumb=document.createElement('canvas');row.box=box;
+    box.type='checkbox';box.checked=defaults.includes(row);box.onchange=updateAccuracySelection;
+    name.dir='auto';name.textContent=row.image.name;count.textContent=row.truth.length;
+    item.append(box,row.thumb,name,count);$('#acList').append(item);
+  }
+  showAccuracyPicker(run);previewDialog.showModal();
+  (rows[0]?.box||$('#acCancel')).focus({preventScroll:true});
+  // Downsample sequentially so a large project does not decode every photo at once.
+  (async()=>{
+    for(const row of rows){
+      try{
+        const photo=imageCache.get(row.image.id)||await loadImage(row.image.dataUrl);
+        if(run.preview!==s)return;
+        drawImageAdjusted(row.thumb,row.image,photo,16000);
+      }catch{/* The check reports unreadable photos if selected. */}
+    }
+  })();
+}
+function clearAccuracy(s){
+  for(const id of ['#acGuide','#acInspect'])if($(id).open)$(id).close();
+  for(const id of ['#acList','#acPhotos','#acCrop'])$(id).replaceChildren();
+  $('#acPrevious').onclick=$('#acNextPart').onclick=null;
+  expandAccuracy(false);delete previewDialog.dataset.ac;
+  s.ac.rows.length=0;s.ac.selected=[];s.ac.visible=[];
+}
+function showAccuracyPicker(run,error=''){
+  const s=run.preview,a=s.ac;
+  s.token++;a.ready=false;run.cancelInference?.();
+  previewDialog.dataset.ac='pick';expandAccuracy(false);$('#pvName').textContent=run.category.name;
+  $('#acIntro').textContent=t(a.rows.length?'acPick':'acEmpty');
+  $('#acList').inert=false;$('#acSelection').hidden=!a.rows.length;
+  $('#acRun').hidden=!a.rows.length;
+  $('#acCancel').textContent=t(a.rows.length?'cancel':'close');
+  updateAccuracySelection();
+  if(error)$('#acProgress').textContent=t(error);
+  if(previewDialog.open)(a.rows[0]?.box||$('#acCancel')).focus();
+}
+function updateAccuracySelection(){
+  const a=quickState.run.preview.ac;
+  a.selected=a.rows.filter(r=>r.box.checked);
+  const n=a.selected.length;
+  $('#acAll').textContent=t(n===a.rows.length?'acNone':'acAll');
+  $('#acCount').textContent=t('acCount',{n});
+  $('#acRun').disabled=!a.selected.some(r=>r.truth.length);
+  $('#acProgress').textContent=a.rows.length&&$('#acRun').disabled?t('acNeed'):'';
+}
+$('#acAll').onclick=()=>{
+  const a=quickState.run.preview.ac;
+  for(const row of a.rows)row.box.checked=a.selected.length!==a.rows.length;
+  updateAccuracySelection();
+};
+$('#acCancel').onclick=()=>{
+  if(previewDialog.dataset.ac==='busy')showAccuracyPicker(quickState.run);
+  else cancelPreview();
+};
+$('#acChoose').onclick=()=>showAccuracyPicker(quickState.run);
+function accuracyLive(run,token){
+  if(!previewDialog.open||run.preview?.token!==token)return false;
+  if(quickRunCurrent(run))return true;
+  finishQuickDetection(run,'changed');return false;
+}
+$('#acRun').onclick=async()=>{
+  const run=quickState.run,s=run.preview,a=s.ac,token=++s.token;
+  if(!accuracyLive(run,token))return;
+  previewDialog.dataset.ac='busy';$('#acList').inert=true;
+  $('#acRun').hidden=$('#acSelection').hidden=true;$('#acCancel').focus();
+  try{
+    if(run.setupError)throw new Error(run.setupError);
+    for(const [i,row] of a.selected.entries()){
+      if(row.pools)continue;
+      $('#acProgress').textContent=t('acRunStatus',{i:i+1,n:a.selected.length});
+      const scan=async ref=>accuracyCandidates(await inferPrompt(run,row.image,ref,.01),row.image,run.highDetail);
+      const positive=await scan(run.reference);
+      if(!accuracyLive(run,token))return;
+      const negative=run.exclusion?await scan(run.exclusion.reference):null;
+      if(!accuracyLive(run,token))return;
+      row.pools=accuracyPools(row,positive,negative,run.highDetail);
+    }
+    run.cancelInference?.();
+    a.best=a.next=accuracyBest(a.selected,a.base);a.before=accuracyTotals(a.selected,a.base);
+    a.proposed=false;a.ready=true;
+    $('#acOnly').checked=true;toggleAccuracyTuning(false);
+    $('#acBreakdown').setAttribute('aria-expanded','false');
+    $('#acExclusion').hidden=$('#acStrengthRow').hidden=!run.exclusion;
+    $('#acChoose').textContent=t('acTarget',{n:a.selected.length});
+    const strip=$('#acPhotos');strip.replaceChildren();strip.hidden=a.selected.length===1;
+    for(const row of a.selected){
+      const btn=document.createElement('button'),thumb=document.createElement('canvas'),count=document.createElement('span');
+      btn.type='button';btn.onclick=()=>showAccuracyPhoto(run,row);btn.append(thumb,count);
+      strip.append(btn);row.button=btn;
+      thumb.width=row.thumb.width;thumb.height=row.thumb.height;thumb.getContext('2d').drawImage(row.thumb,0,0);
+    }
+    previewDialog.dataset.ac='review';$('#acBody').scrollTop=0;
+    const first=a.selected.find(r=>accuracyScore(r,a.base).edits)||a.selected[0];
+    showAccuracyPhoto(run,first);$('#acCurrent').focus({preventScroll:true});
+  }catch(error){
+    if(accuracyLive(run,token))showAccuracyPicker(run,Object.hasOwn(I18N.ja,error.message)?error.message:'autoModelError');
+  }
+};
+async function showAccuracyPhoto(run,row){
+  const s=run.preview,a=s.ac,token=++s.token;
+  a.row=row;s.displayImage=row.image;s.pointers.clear();a.drawn=false;a.shown=null;
+  $('#pvName').textContent=run.category.name+' · '+row.image.name;
+  row.button.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#pvChoices').replaceChildren();$('#pvImage').width=1;$('#pvRegion').hidden=true;
+  renderAccuracy(run);
+  try{
+    const photo=imageCache.get(row.image.id)||await loadImage(row.image.dataUrl);
+    if(!accuracyLive(run,token))return;
+    drawImageAdjusted($('#pvImage'),row.image,photo,6000000);
+    if(row.region)positionPreviewBox($('#pvRegion'),row.region,row.rotation);
+    a.drawn=true;setPreviewVisibility(true);previewZoom(0);renderAccuracyMarks(a);
+  }catch{
+    if(accuracyLive(run,token))showAccuracyPicker(run,'autoInvalidImage');
+  }
+}
+function accuracyKind(kind){return t(({good:'acGood',miss:'acMiss',bad:'acBad'})[kind]||'acAbsent')}
+function renderAccuracyMarks(a){
+  if(!a.drawn)return;
+  // Slider steps that retain the same prefix need no DOM or matching work.
+  const config=a.proposed?a.next:a.base,only=$('#acOnly').checked;
+  const shown=[config.strength,accuracyScore(a.row,config).n,only].join('/');
+  if(shown===a.shown)return;
+  a.shown=shown;
+  a.visible=accuracyMarks(a.row,config).filter(m=>!only||m.kind!=='good');
+  const group=document.createDocumentFragment();
+  for(const [i,mark] of a.visible.entries()){
+    const el=document.createElement('button'),box=mark.box,rotation=a.row.rotation;
+    el.type='button';el.className='pv-box ac-'+mark.kind;
+    el.setAttribute('aria-label',accuracyKind(mark.kind)+' '+(i+1));el.setAttribute('aria-haspopup','dialog');
+    el.onclick=()=>inspectAccuracy(a,i);
+    if(box.shape==='point'){
+      const p=toDisplayNorm(box.x,box.y,rotation);
+      el.classList.add('pv-point');el.style.left=p.u*100+'%';el.style.top=p.v*100+'%';
+    }else positionPreviewBox(el,box,rotation);
+    el.onfocus=()=>{if(el.matches(':focus-visible'))revealPreviewBox(quickState.run.preview,{w:0,h:0,...box})};
+    group.append(el);
+  }
+  $('#pvChoices').replaceChildren(group);
+}
+function inspectAccuracy(a,i){
+  const {key,box}=a.visible[i],n=a.visible.length;
+  const area=box.shape==='point'?{x:box.x-.06,y:box.y-.06,w:.12,h:.12}:box;
+  $('#acCrop').replaceChildren(missedTile(area,a.row.rotation));
+  const status=config=>accuracyKind(accuracyMarks(a.row,config).find(m=>m.key===key||m.box===key)?.kind);
+  $('#acBefore').textContent=status(a.base);$('#acAfter').textContent=status(a.next);
+  $('#acAfterTitle').textContent=$('#acNewTitle').textContent;
+  $('#acIndex').textContent=(i+1)+' / '+n;
+  $('#acPrevious').disabled=$('#acNextPart').disabled=n===1;
+  $('#acPrevious').onclick=()=>inspectAccuracy(a,(i+n-1)%n);
+  $('#acNextPart').onclick=()=>inspectAccuracy(a,(i+1)%n);
+  if(!$('#acInspect').open)$('#acInspect').showModal();
+}
+function renderAccuracy(run){
+  const a=run.preview.ac,{base,next,before}=a,after=accuracyTotals(a.selected,next);
+  const custom=!sameAccuracy(next,a.best),unchanged=sameAccuracy(base,next);
+  const config=a.proposed?next:base,stat=accuracyScore(a.row,config);
+  $('#acCurrent').setAttribute('aria-pressed',String(!a.proposed));
+  $('#acProposed').setAttribute('aria-pressed',String(a.proposed));
+  $('#acProposed').textContent=$('#acNewTitle').textContent=t(custom?'acCustom':'acBest');
+  for(const row of a.selected){
+    const n=accuracyScore(row,config).edits,btn=row.button;
+    btn.title=t('acPhoto',{name:row.image.name,n});btn.setAttribute('aria-label',btn.title);
+    btn.setAttribute('aria-pressed',String(row===a.row));btn.lastChild.textContent=n;
+  }
+  $('#acPerPhoto').textContent=t('acPerPhoto',{n:a.row.truth.length,m:stat.n});
+  $('#acMiss').textContent=stat.miss;$('#acBad').textContent=stat.bad;
+  for(const [id,counts] of [['Old',before],['New',after]]){
+    for(const [name,n] of Object.entries({Total:counts.good+counts.miss,Good:counts.good,Miss:counts.miss,Bad:counts.bad,Fix:counts.edits})){
+      $('#ac'+id+name).textContent=n;
+    }
+  }
+  const saved=before.edits-after.edits;
+  $('#acImpact').classList.toggle('ac-worse',saved<0);
+  $('#acSaved').textContent=t(saved>0?'acSaved':saved<0?'acMore':'acEqual',{n:Math.abs(saved)});
+  $('#acSuggest').textContent=t(custom?'acManual':'acSuggest');
+  const change=(from,to)=>from===to?from:from+' → '+to;
+  const strength=c=>t(['acOff','fbLight','fbNormal','fbStrong'][c.strength+1]);
+  $('#acLevels').textContent=change(base.level,next.level);
+  $('#acStrengths').textContent=change(strength(base),strength(next));
+  $('#acStrength').value=String(next.strength);$('#acValue').value=$('#acRange').value=String(next.level);
+  $('#acRestore').disabled=!custom;
+  $('#acApply').textContent=t(unchanged?'acSame':custom?'acUse':'acApply');$('#acApply').disabled=unchanged;
+  $('#acNext').textContent=t(!custom&&unchanged?'acAlready':'acNext');
+  renderAccuracyMarks(a);
+}
+function toggleAccuracyTuning(show){
+  $('#acAdjust').setAttribute('aria-expanded',String(show));$('#acAdjust').textContent=t(show?'acBack':'acAdjust');
+  $('#acTuning').hidden=!show;$('#acSummary').hidden=show;
+}
+$('#acBreakdown').onclick=e=>{
+  const button=e.currentTarget;
+  button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+};
+$('#acHow').onclick=()=>$('#acGuide').showModal();
+$('#acAdjust').onclick=()=>{
+  const show=$('#acTuning').hidden;
+  toggleAccuracyTuning(show);
+  if(show){
+    selectAccuracyView(true);$('#acRange').focus({preventScroll:true});
+    $('#acBody').scrollTop=$('#acBody').scrollHeight;
+  }else $('#acBody').scrollTop=0;
+};
+function selectAccuracyView(proposed){
+  const run=quickState.run;
+  run.preview.ac.proposed=proposed;setPreviewVisibility(true);renderAccuracy(run);
+}
+$('#acCurrent').onclick=()=>selectAccuracyView(false);
+$('#acProposed').onclick=()=>selectAccuracyView(true);
+$('#acOnly').onchange=()=>{setPreviewVisibility(true);renderAccuracyMarks(quickState.run.preview.ac)};
+$('#acRange').oninput=$('#acStrength').onchange=()=>{
+  quickState.run.preview.ac.next={level:Number($('#acRange').value),strength:Number($('#acStrength').value)};
+  selectAccuracyView(true);
+};
+$('#acRestore').onclick=()=>{
+  const a=quickState.run.preview.ac;a.next=a.best;selectAccuracyView(true);
+};
+function expandAccuracy(on){
+  previewDialog.toggleAttribute('data-large',on);
+  $('#acExpand').setAttribute('aria-pressed',String(on));
+  $('#acExpand').title=t(on?'acCollapse':'acExpand');$('#acExpand').setAttribute('aria-label',$('#acExpand').title);
+}
+$('#acExpand').onclick=()=>expandAccuracy(!previewDialog.hasAttribute('data-large'));
+$('#acApply').onclick=()=>{
+  const run=quickState.run;
+  try{
+    if(!applyAccuracy(run)){finishQuickDetection(run,'changed');return}
+  }catch(error){$('#acNext').textContent=t(referenceErrorKey(error));return}
+  finishQuickDetection(run,'applied');Toast.show(t('acApplied'),t('undo'),undo);
+};
 function openPreview(run,missed=false,feedback=false){
   const image=run.targets[0];
   const state=run.preview={image,markers:image.markers,rotation:image.adjustments.rotation,region:image.detectionRegion,
@@ -3672,6 +4357,7 @@ function openPreview(run,missed=false,feedback=false){
 }
 function closePreview(run){
   const state=run.preview;state.token++;
+  if(state.ac)clearAccuracy(state);
   if(previewDialog.open)previewDialog.close();
   state.pointers.clear();
   $('#pvTypes').replaceChildren();$('#pvChoices').replaceChildren();$('#pvMarks').replaceChildren();
@@ -3865,7 +4551,7 @@ function layoutPreview(){
   $('#pvZoomOut').disabled=s.zoom===1;$('#pvZoomIn').disabled=s.zoom===8;
 }
 function revealPreviewBox(s,box){
-  const b=autoDisplayBox(box,s.rotation);
+  const b=autoDisplayBox(box,(s.displayImage||s.image).adjustments.rotation);
   const x=(b.x+b.w/2-.5)*s.w,y=(b.y+b.h/2-.5)*s.h;
   if(Math.abs(x+s.x)>previewViewport.clientWidth/2-8||Math.abs(y+s.y)>previewViewport.clientHeight/2-8){
     s.x=-x;s.y=-y;layoutPreview();
@@ -4132,7 +4818,7 @@ function renderSavedExclusions(cat){
   root.hidden=!e;
   if(e){
     $('#fbSavedTitle').textContent=t('fbSaved',{n:e.reference.examples.length});
-    $('#fbSavedStrength').value=String(e.strength);
+    $('#fbSavedStrength').value=String(exclusionStrength(e));
   }
   if(e===displayedExclusion)return;
   displayedExclusion=e;
@@ -4144,11 +4830,11 @@ function renderSavedExclusions(cat){
 }
 function setSavedExclusion(strength){
   const cat=activeCategory(),e=cat?.detectionExclusion;
-  if(!workspaceGuard()||!e||e!==displayedExclusion||strength===e.strength)return;
-  if(strength!==null&&![0,1,2].includes(strength))return;
+  if(!workspaceGuard()||!e||e!==displayedExclusion||strength===exclusionStrength(e))return;
+  if(strength!==null&&![-1,0,1,2].includes(strength))return;
   pushHistory();
   if(strength===null)delete cat.detectionExclusion;
-  else cat.detectionExclusion={...e,strength};
+  else cat.detectionExclusion=withExclusionStrength(e,strength);
   touch();renderAll();
   Toast.show(t(strength===null?'fbResetDone':'fbStrength'),t('undo'),undo);
 }
@@ -4322,7 +5008,7 @@ function renderFeedback(){
 function feedbackResult(f,ref,exclusion){
   if(!ref)return [];
   const positive=f.cache.get(ref).candidates;
-  const matches=exclusion?filterExclusionMatches(positive,f.cache.get(exclusion.reference).candidates,exclusion.strength):positive;
+  const matches=exclusion&&!exclusion.disabled?filterExclusionMatches(positive,f.cache.get(exclusion.reference).candidates,exclusion.strength):positive;
   // Apply the same candidate deduplication as a count on an unmarked photo.
   return autoFilter(matches,[],f.target.region,f.highDetail).accepted;
 }
@@ -4335,8 +5021,8 @@ function selectedFeedback(run){
 function drawFeedbackComparison(run){
   const s=run.preview,f=s.feedback,{reference,exclusion}=selectedFeedback(run);
   // Switching views must not rerun matching on dense photos.
-  if(!f.delta||f.ref!==reference||f.excluded!==exclusion?.reference||f.level!==exclusion?.strength){
-    f.ref=reference;f.excluded=exclusion?.reference;f.level=exclusion?.strength;
+  if(!f.delta||f.ref!==reference||f.excluded!==exclusion?.reference||f.level!==exclusionStrength(exclusion)){
+    f.ref=reference;f.excluded=exclusion?.reference;f.level=exclusionStrength(exclusion);
     f.delta=feedbackDifference(f.before,feedbackResult(f,reference,exclusion));
   }
   const delta=f.delta,{before,after}=delta,marks=document.createDocumentFragment();
@@ -4365,7 +5051,7 @@ function drawFeedbackComparison(run){
   $('.pv-total strong').textContent=t(old?'fbOldCount':'fbProposed');
   $('#pvAmount').textContent=t('pvAmount',{n:old?before.length:after.length});
   const cap=[...f.cache.values()].reduce((n,r)=>n+r.truncated,0);
-  const allRemoved=exclusion&&reference&&f.cache.get(reference).candidates.length>0&&!after.length;
+  const allRemoved=exclusion&&!exclusion.disabled&&reference&&f.cache.get(reference).candidates.length>0&&!after.length;
   const status=$('#pvStatus');
   status.toggleAttribute('data-warning',!!allRemoved);
   status.textContent=allRemoved?t('fbAllRemoved'):cap?t('autoTruncated',{count:cap}):run.reference?'':t('fbNoBase');
