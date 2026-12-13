@@ -149,6 +149,14 @@ def draw_partial_example(page):
     page.mouse.up()
 
 
+def check_nine_nuts(markers):
+    assert len(markers) == 9
+    for x in (.207, .5, .79):
+        for y in (.19, .49, .796):
+            assert sum(m["x"] <= x <= m["x"] + m["w"] and
+                       m["y"] <= y <= m["y"] + m["h"] for m in markers) == 1
+
+
 def refined_example(browser, path, label):
     context, page, errors, requests = session(browser, path, label)
     try:
@@ -161,18 +169,48 @@ def refined_example(browser, path, label):
         page.locator("#workspaceDetect").click()
         expect(page.locator("#photoDetectionUndo")).to_be_visible(timeout=180000)
         project = export_project(page, OUT / (label + "-refined.html"))
-        markers = project["images"][0]["markers"]
-        assert len(markers) == 9
-        for x in (.207, .5, .79):
-            for y in (.19, .49, .796):
-                assert sum(m["x"] <= x <= m["x"] + m["w"] and
-                           m["y"] <= y <= m["y"] + m["h"] for m in markers) == 1
+        check_nine_nuts(project["images"][0]["markers"])
         saved, = project["categories"][0]["detectionReference"]["examples"]
         assert abs(saved["x"] - .728) < .005
         assert abs(saved["y"] - (.346 * 2/3 + 106/640)) < .005
         assert abs(saved["w"] - .136) < .005 and abs(saved["h"] - .275 * 2/3) < .005
         verify_browser(page, errors, requests)
         print(f"[{label}] loose example 9/9, original box preserved", flush=True)
+    finally:
+        context.close()
+
+
+def four_loose_examples(browser, path, label):
+    """Four loose corners on the practice photo used to produce seven detections."""
+    context, page, errors, requests = session(browser, path, label)
+    try:
+        page.locator("#sampleBtn").click()
+        page.locator("#workspaceDetect").click()
+        corners = [(x, y) for x in (.207, .79) for y in (.19, .79)]
+        for x, y in corners:
+            page.mouse.move(*sample_photo_point(page, x - .11, y - .16))
+            page.mouse.down()
+            page.mouse.move(*sample_photo_point(page, x + .11, y + .16), steps=4)
+            page.mouse.up()
+        page.locator("#workspaceDetect").click()
+        expect(page.locator("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        project = export_project(page, OUT / (label + "-four-loose.html"))
+        check_nine_nuts(project["images"][0]["markers"])
+        reference = project["categories"][0]["detectionReference"]
+        assert len(reference["examples"]) == 4
+        for saved, (x, y) in zip(reference["examples"], corners):
+            assert abs(saved["x"] - (x - .11)) < .005
+            assert abs(saved["y"] - ((y - .16) * 2/3 + 106/640)) < .005
+            assert abs(saved["w"] - .22) < .005 and abs(saved["h"] - .32 * 2/3) < .005
+        expect(page.locator("#saveState")).to_have_text("Saved in this browser", timeout=90000)
+        verify_browser(page, errors, requests)
+        page.reload(timeout=90000)
+        page.locator("#restoreDraft").click()
+        expect(page.locator("#summaryTotal")).to_have_text("9")
+        restored = export_project(page, OUT / (label + "-four-restored.html"))
+        assert restored["categories"][0]["detectionReference"] == reference
+        verify_browser(page, errors, requests)
+        print(f"[{label}] four loose examples, 9/9, original boxes preserved after restore", flush=True)
     finally:
         context.close()
 
@@ -1120,6 +1158,7 @@ if __name__ == "__main__":
                 label = path.stem
                 append_example(browser, path, label)
                 refined_example(browser, path, label)
+                four_loose_examples(browser, path, label)
                 sensitivity_preview(browser, path, label)
                 missed_items(browser, path, label)
                 detection_feedback(browser, path, label)

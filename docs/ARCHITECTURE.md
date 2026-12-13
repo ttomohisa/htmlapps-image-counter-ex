@@ -259,6 +259,10 @@ The reference pass predicts 8,400 rectangles independently of the class prompt. 
 
 Support sums the excess IoU above 0.8 with neighboring proposals. Keep the original box if a competing peak has at least 90% of the best support and IoU below 0.7 with that peak. Take median edges among neighbors with IoU ≥ 0.81 to the peak, requiring four votes and at least a quarter of the candidates. Ignore adjustments whose IoU with the original exceeds 0.88. These thresholds are heuristics.
 
+For exactly four positive examples, a second geometric search uses the same proposals. It considers only boxes left unchanged by the first search and at least 48 model pixels wide and tall. Four proposals at IoU ≥ 0.79 with the drawn box prevent a smaller part such as the hole in a nut from taking its place. Inner candidates must be at least 24 pixels on both axes, 42–93% of the drawn dimensions and at most 74% of its area. Require at least 98% containment and a center offset of at most 11% per axis.
+
+Use 5–200 candidates and the same median method with a support threshold of 0.78. Reject a rival with at least 80% of peak support at IoU below 0.65. Require at least five votes and one third of the candidates at IoU ≥ 0.80 to the peak. Clip the median rectangle to the example and frame. At least two boxes must have inner rectangles covering at least 27% of the original area and at most 83% of each original dimension. Adjust those boxes alone unless all four have supported inner rectangles, in which case use all four. Otherwise preserve ordinary alignment.
+
 Run the normal mask rasterizer on the result. A different 80 × 80 mask triggers one extra reference pass on the same pixels. Cache only the final embedding after success. Exclusions and temporary missed-item prompts bypass alignment. No derived geometry enters the editor or saved work. See [accuracy measurements](DETECTION_ACCURACY.md) for the trade-offs.
 
 ### Main-screen sequential detection

@@ -93,7 +93,7 @@ After examples are saved, **Detect this photo**, **Detect all photos**, and the 
 2. Select a project photo or choose one or more photos from your device. Device files selected here serve as examples only. They do not increase the number of photos to count.
 3. Switch photos with the thumbnails. Adjust each box around one object. With the canvas focused, arrow keys move the selected box and Shift + arrows resize it. Save up to 20 boxes per type. Closing before saving discards the batch.
 
-Draw each box around one object. Detection can temporarily adjust a loose or off-center box when several nearby predictions agree. The boxes you edit and export stay as drawn. Examples from the same snapshot keep their original layout. When combining different photos, the app also keeps some of the surroundings. The first scan can take a little longer. Check for missed objects and extra matches.
+Draw each box around one object. Detection can temporarily adjust a loose or off-center box when several nearby predictions agree. With four examples, the app also looks for smaller objects inside the boxes if at least two have wide margins. The boxes you edit and export stay as drawn. Examples from the same snapshot keep their original layout. When combining different photos, the app also keeps some of the surroundings. The first scan can take a little longer. Check for missed objects and extra matches.
 
 Deleting the last example keeps the counting type and existing markers. Undo and Redo are available after closing the list. To rename or delete a type, choose **Manage types**.
 

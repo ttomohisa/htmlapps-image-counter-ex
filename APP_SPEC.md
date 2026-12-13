@@ -4,6 +4,8 @@ Users can append examples from the current photo to a selected type directly bes
 
 For positive detection, keep up to 75% of the drawn width and height as surrounding context on each side of a two-column sheet (2–4 examples). Keep half on denser sheets. Use local agreement between predicted rectangles on the reference image to refine the temporary mask. Skip tiny boxes, ambiguous matches and minor changes. Repeat reference encoding at most once, only for a changed grid mask, and reuse the resulting embedding across tiles and photos. The same rule applies to previews, accuracy checks and proposed positive examples. Do not modify saved boxes, thumbnails, example sets, history, exclusion prompts or temporary missed-item boxes. Add no new settings or detection effects.
 
+With exactly four positive examples, also check for excess margin inside boxes left unchanged by ordinary alignment. Require a single supported inner object in at least two boxes with clear evidence of excess space. Keep a box with a well-supported original outline. When all four have inner candidates, the two clear matches can support adjusting the other two as well. Keep the existing pass budget and all other example counts unchanged.
+
 In phone portrait, counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input.
 
 The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.

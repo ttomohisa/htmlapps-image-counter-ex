@@ -1554,7 +1554,7 @@ span.miss-mark{pointer-events:none}
 <li data-i18n="helpQuickPhoto">写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。</li>
 <li data-i18n="helpQuickCount">手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。</li>
 <li data-i18n="landscapeHelp">スマホを横にすると左の写真を見ながら右側で操作できます。</li>
-<li data-i18n="galleryHelp">「一覧を見る」で見本を追加・編集・削除できます。検出時に見本の枠を自動調整しても、保存した枠は変わりません。</li>
+<li data-i18n="galleryHelp">「一覧を見る」で見本を追加・編集・削除できます。見本が4個あり、複数の枠に広い余白があるときは、検出時だけ余白を狭めることがあります。保存した枠は変わりません。</li>
 <li data-i18n="setHelp"></li>
 <li data-i18n="compareHelp">作業画面でマーカーを隠していても、「元写真と比較」ではすべての番号を確認できます。</li>
 <li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
@@ -2008,7 +2008,7 @@ Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',c
 Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'Choose Compare with original and move the slider to check all numbered markers, including those hidden in the workspace.'});
 Object.assign(I18N.ja,{
   examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',
-  galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。検出時に見本の枠を自動調整しても、保存した枠は変わりません。作業用HTMLには枠の外も含む縮小写真が保存されます。',
+  galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。見本が4個あり、複数の枠に広い余白があるときは、検出時だけ余白を狭めることがあります。保存した枠は変わりません。作業用HTMLには枠の外も含む縮小写真が保存されます。',
   autoSelectHint:'枠をドラッグして移動、四隅で大きさを調整。矢印キーで移動、Shift＋矢印キーでサイズ変更。',
   clearPhotoBoxes:'この写真の枠を消す',refAdd:'見本を追加',refAddTo:'「{type}」に見本を追加',refTotals:'{types}種類・見本{count}個',refEmpty:'見本を登録すると、ここで写真と範囲を確認できます。',
   refPrev:'前の見本',refNext:'次の見本',refOriginal:'元の写真',refCrop:'切り抜き',refExpand:'見本を拡大',refShrink:'一覧に戻る',refEdit:'範囲を編集',
@@ -2018,7 +2018,7 @@ Object.assign(I18N.ja,{
 });
 Object.assign(I18N.en,{
   examplesTitle:'Examples for {type} ({count})',examplesEmpty:'No examples saved for {type}',viewExamples:'View all',exampleNumber:'Example {n}',
-  galleryHelp:'Choose View all to compare source photos with crops by type, edit boxes or delete examples. Add examples from project photos or multiple device files. Save up to 20 boxes per type. Detection can adjust example boxes temporarily without changing the saved boxes. Work HTML includes reduced photos, including areas outside the boxes.',
+  galleryHelp:'Choose View all to compare source photos with crops by type, edit boxes or delete examples. Add examples from project photos or multiple device files. Save up to 20 boxes per type. With four examples, detection may trim wide margins if several boxes are loose. Saved boxes stay as drawn. Work HTML includes reduced photos, including areas outside the boxes.',
   autoSelectHint:'Drag the box to move it or a corner to resize. Use arrow keys to move, Shift + arrows to resize.',
   clearPhotoBoxes:'Clear boxes on this photo',refAdd:'Add examples',refAddTo:'Add examples to {type}',refTotals:'Types: {types} · Examples: {count}',refEmpty:'Add an example to see the source photo and its box here.',
   refPrev:'Previous example',refNext:'Next example',refOriginal:'Source photo',refCrop:'Crop',refExpand:'Enlarge example',refShrink:'Return to list',refEdit:'Edit box',
@@ -2187,7 +2187,26 @@ function autoOverlap(a,b){
 }
 function autoRefineExamples(examples,boxes,frame={x:0,y:0,w:1,h:1}){
   // The reference pass already predicts class-independent xyxy boxes in the 640px input.
-  // Ignore scores (the prompt is still empty). Only consider proposals close to all four edges.
+  // Both searches use those boxes, never scores from the empty prompt.
+  function consensus(candidates,rule){
+    if(candidates.length<rule.votes)return null;
+    let best=null,maximum=0;
+    for(const c of candidates){
+      c.support=0;
+      for(const p of candidates)c.support+=Math.max(0,autoOverlap(c,p).iou-rule.support);
+      if(c.support>maximum){maximum=c.support;best=c}
+    }
+    // A competing cluster may be an adjacent object.
+    if(candidates.some(c=>c.support>=maximum*rule.rival&&autoOverlap(best,c).iou<rule.separation))return null;
+    const cluster=candidates.filter(c=>autoOverlap(best,c).iou>=rule.neighbor);
+    if(cluster.length<rule.votes||cluster.length*rule.divisor<candidates.length)return null;
+    function median(key){
+      const values=cluster.map(c=>c[key]).sort((a,b)=>a-b),mid=values.length>>1;
+      return (values[mid]+values[values.length-1-mid])/2;
+    }
+    return {x:median('x'),y:median('y'),right:median('right'),bottom:median('bottom')};
+  }
+  // Preserve ordinary edge alignment, including the existing limits on pairwise work.
   function align(b){
     if(!autoValidRect(b,0)||Math.min(b.w,b.h)*640<24)return b;
     const candidates=[];
@@ -2203,26 +2222,49 @@ function autoRefineExamples(examples,boxes,frame={x:0,y:0,w:1,h:1}){
         if(candidates.length>256)return b;
       }
     }
-    // Bound the pairwise search, then take the median edges of one supported cluster.
-    if(candidates.length<4)return b;
-    let best=null,maximum=0;
-    for(const c of candidates){
-      c.support=0;
-      for(const p of candidates)c.support+=Math.max(0,autoOverlap(c,p).iou-.8);
-      if(c.support>maximum){maximum=c.support;best=c}
-    }
-    // A competing cluster may be an adjacent object. Leave the user's choice alone.
-    if(candidates.some(c=>c.support>=maximum*.9&&autoOverlap(best,c).iou<.7))return b;
-    const cluster=candidates.filter(c=>autoOverlap(best,c).iou>=.81);
-    if(cluster.length<4||cluster.length*4<candidates.length)return b;
-    function median(key){
-      const values=cluster.map(c=>c[key]).sort((a,b)=>a-b),mid=values.length>>1;
-      return (values[mid]+values[values.length-1-mid])/2;
-    }
-    const x=median('x'),y=median('y'),p={x,y,w:median('right')-x,h:median('bottom')-y};
+    const edges=consensus(candidates,{votes:4,support:.8,rival:.9,separation:.7,neighbor:.81,divisor:4});
+    if(!edges)return b;
+    const {x,y,right,bottom}=edges,p={x,y,w:right-x,h:bottom-y};
     return autoValidRect(p,0)&&autoOverlap(p,b).iou<=.88?p:b;
   }
-  return examples.map(align);
+  const aligned=examples.map(align);
+  if(examples.length!==4)return aligned;
+
+  // A loose drawing can put every edge too far away for ordinary alignment.
+  // Look for one centered object inside it. Never shrink an already aligned box.
+  function innerBox(b){
+    if(!autoValidRect(b,0)||Math.min(b.w,b.h)*640<48)return null;
+    const candidates=[];
+    let originalVotes=0;
+    for(let j=0;j<boxes.length;j+=4){
+      const x=boxes[j]/640,y=boxes[j+1]/640,right=boxes[j+2]/640,bottom=boxes[j+3]/640;
+      const w=right-x,h=bottom-y;
+      if(w<=0||h<=0)continue;
+      const c={x,y,w,h,right,bottom};
+      // Protect a well-supported outer contour, e.g. a nut surrounding a hole.
+      if(autoOverlap(b,c).iou>=.79&&++originalVotes>=4)return null;
+      if(w<.42*b.w||h<.42*b.h||w>.93*b.w||h>.93*b.h||Math.min(w,h)*640<24)continue;
+      if(Math.abs(x+w/2-b.x-b.w/2)>.11*b.w||Math.abs(y+h/2-b.y-b.h/2)>.11*b.h)continue;
+      if(!autoValidRect(c,0)||w*h>.74*b.w*b.h||autoOverlap(b,c).contained<.98)continue;
+      candidates.push(c);
+      if(candidates.length>200)return null;
+    }
+    const edges=consensus(candidates,{votes:5,support:.78,rival:.8,separation:.65,neighbor:.8,divisor:3});
+    if(!edges)return null;
+    const x=Math.max(b.x,frame.x,edges.x),y=Math.max(b.y,frame.y,edges.y);
+    const right=Math.min(b.x+b.w,frame.x+frame.w,edges.right),bottom=Math.min(b.y+b.h,frame.y+frame.h,edges.bottom);
+    const p={x,y,w:right-x,h:bottom-y};
+    return autoValidRect(p,0)?p:null;
+  }
+  const inner=aligned.map((b,i)=>b===examples[i]?innerBox(b):null);
+  const strong=inner.map((p,i)=>{
+    const b=examples[i];
+    return p&&p.w*p.h>=.27*b.w*b.h&&p.w<=.83*b.w&&p.h<=.83*b.h;
+  });
+  if(strong.filter(Boolean).length<2)return aligned;
+  // When all four agree on inner objects, avoid mixing tight and very loose masks.
+  if(inner.every(Boolean))return inner;
+  return aligned.map((b,i)=>strong[i]?inner[i]:b);
 }
 function autoDetectionWindows(bitmap,region,highDetail){
   const {width,height}=bitmap;

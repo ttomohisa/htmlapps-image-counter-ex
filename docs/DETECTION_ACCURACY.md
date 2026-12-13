@@ -1,5 +1,21 @@
 # Detection accuracy
 
+## Four examples with wide margins
+
+The offline Chromium test draws four boxes on the brass-nut practice photo, one at each corner of the grid. Each covers 22% of the photo width and 32% of its height. The previous build returned seven boxes. Both updated releases found all nine nuts at their expected positions. Export and draft restore retained the four drawn boxes.
+
+We compared ordinary alignment with the additional four-example rule on 16 Open Images categories. Each used two examples from each of two reference photos. The 64 distinct target photos supplied 96 category–photo pairs, including 32 annotation-negative controls. Three simulated drawings per pair gave 288 trials per row. These repeated trials share photos. Real drawing habits, missing annotations and possible pretraining overlap limit generalization.
+
+| Drawing pattern | Exact count before → after | Mean absolute count error | Misses | False positives |
+|---|---:|---:|---:|---:|
+| Ordinary variation | 129 → 129 | 1.399 → 1.399 | 366 → 366 | 219 → 219 |
+| Four wide boxes | 98 → 128 | 1.823 → 1.542 | 580 → 432 | 279 → 236 |
+| Two wide and two closer boxes | 116 → 128 | 1.549 → 1.420 | 447 → 403 | 211 → 216 |
+
+The table uses High accuracy, sensitivity 50, no exclusion examples and one-to-one matching at IoU ≥ 0.5. Ordinary draws scaled width and height independently by 0.9–1.2. Wide draws used a scale of 1.35–1.75, with independent changes of up to 0.08 on each axis. Mixed draws alternated scales of 1.4–1.7 and 1.0–1.15 with the same changes. All three shifted centers by up to 10% per axis and clipped boxes to image bounds. On wide draws the absolute count error fell in 80 trials, stayed equal in 166 and rose in 42. Standard scanning also improved exact counts on wide draws from 110 to 123.
+
+We used the existing 26n model with Chromium input preparation and native ONNX Runtime CPU for the comparison. The production code gave the same 80 × 80 masks as the experiment on 1,041 four-example inputs and 1,041 single-example controls across the test collections. This compares input masks. The full browser checks use the practice photos. No change applies to other example counts or exclusion prompts.
+
 ## Temporary box alignment and surrounding context
 
 The offline Chromium smoke test draws a loose box around the middle-right brass nut. The previous version found eight nuts. The new check requires all nine positions and verifies that the exported example retains its drawn coordinates. A second, more offset box still misses the bottom-left nut and exercises manual correction, sensitivity and feedback.
