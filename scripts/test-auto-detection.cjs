@@ -1127,3 +1127,15 @@ test('multi-photo inference adjusts context while preserving source boxes and th
   pages[1].source.dataUrl=pages[0].source.dataUrl;
   assert.equal(c.examplePrompt(pages.slice(0,2),true).image,pages[0].image);
 });
+
+test('color sampling maps tile results to the whole area and ignores tiny candidates',()=>{
+  const c=engine(),rgba=new Uint8ClampedArray(640*640*4),m=c.autoLetterbox(400,200);
+  for(let y=160;y<480;y++)for(let x=320;x<640;x++)rgba[(y*640+x)*4]=200;
+  const area={x:400,y:200},image={width:1000,height:500};
+  const sample=b=>c.autoColorProfile({m,rgba},b,image,area,true);
+  // Red right half in the cropped area. Reading full-image fractions directly
+  // would also see red in the left-hand box.
+  assert.equal(sample(box(.62,.5,.10,.10))[0],100);
+  assert.equal(sample(box(.51,.5,.08,.10))[0],0);
+  assert.equal(sample(box(.62,.5,.005,.10)),null);
+});

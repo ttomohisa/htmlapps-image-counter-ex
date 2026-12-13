@@ -1574,6 +1574,7 @@ span.miss-mark{pointer-events:none}
 <p data-i18n="helpReviewDetails">番号をタップすると、移動、種類の変更、要確認、削除ができます。「複数選択」でマーカーをタップするか、「範囲」で囲んで一括削除できます。</p>
 <p data-i18n="quickHelp">検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。</p>
 <p data-i18n="fbHelp"></p>
+<p data-i18n="fbStrongHelp"></p>
 <p data-i18n="acHelp"></p>
 <p data-i18n="missHelp"></p>
 <p data-i18n="pvHelp"></p>
@@ -1810,6 +1811,7 @@ Object.assign(I18N.ja,{
   fbMinusItem:'検出枠 {n} を除外・復元',fbRevert:'{name}の選択を取り消す',fbRunning:'比較用の検出中（{i} / {n}）',
   fbSaved:'除外の見本 {n}個',fbReset:'すべて解除',fbResetDone:'除外の見本を解除しました',fbDone:'修正済み・合計{n}個',
   fbCandidate:'追加予定 {n}個',fbTryAgain:'再試行',fbBadImage:'写真を読み込めませんでした。',fbNoChange:'設定を変更せず、今回の修正だけ反映します。',
+  fbStrongHelp:'「強め」は、形の似たものが並ぶ写真で、見本の色と写真内の大きさも比べます。色や大きさの違うものを一緒に数えるときは、「差分」で残したいものが消えていないか確認してください。',
   fbHelp:'「結果を修正」または自動検出の「検出結果を修正」で、見逃しを囲み、今の種類の誤検出枠をタップします。各3個まで。チェックした見本は次の検出にも使います。次の写真（最後の写真なら同じ写真）で変更前・変更後・差分を確認し、保存します。比較先の印は変わりません。除外にも追加の検出を行うため時間がかかり、正しい対象も除外されることがあります。自動検出パネルから除外の強さを変更・解除できます。見本は写真全体の縮小画像と一緒に作業に保存されます。'
 });
 Object.assign(I18N.en,{
@@ -1831,6 +1833,7 @@ Object.assign(I18N.en,{
   fbMinusItem:'Exclude or restore match {n}',fbRevert:'Undo {name}',fbRunning:'Detecting for comparison ({i} / {n})',
   fbSaved:'Exclusion examples ({n})',fbReset:'Clear all',fbResetDone:'Exclusion examples cleared',fbDone:'Corrected · {n} total',
   fbCandidate:'Pending additions {n}',fbTryAgain:'Retry',fbBadImage:'Could not load photo.',fbNoChange:'Only this photo will change. Detection settings stay the same.',
+  fbStrongHelp:'High also compares example colors and relative sizes when several similar objects appear together. If the items you want vary in color or size, check Changes for missing items.',
   fbHelp:'Choose Correct results or Detection → Correct detections. Box missed items and tap false matches of the active type, up to three of each. Check the examples to reuse. Compare before, after and changes on the next photo or the same photo at the end. Save to apply the corrections and settings together. Preview leaves other photos unchanged. Exclusions need an additional scan and may hide valid matches. Change their strength or clear them in Detection. Your work stores a reduced copy of the entire photo for each example source.'
 });
 Object.assign(I18N.ja,{
@@ -2350,6 +2353,28 @@ function applyAutoCandidates(owner,candidates,categoryId){
 }
 // AUTO:CORE:END
 // AUTO:ENGINE:BEGIN
+// Sample the same 640px raster as inference. Candidate boxes from tiles are
+// already in original image coordinates, so undo only the whole-area crop.
+function autoColorProfile(input,box,bitmap,crop={x:0,y:0},candidate=false){
+  const {m,rgba}=input;
+  const w=box.w*bitmap.width*m.scale,h=box.h*bitmap.height*m.scale;
+  const x=(box.x*bitmap.width-crop.x)*m.scale+m.padX,y=(box.y*bitmap.height-crop.y)*m.scale+m.padY;
+  if(candidate&&Math.min(w,h)<16)return null;
+  const channels=[[],[],[]];
+  // Interior quantiles reduce the influence of borders and isolated reflections.
+  for(let j=0;j<12;j++)for(let i=0;i<12;i++){
+    const u=Math.min(639,Math.max(0,Math.floor(x+w*(.1+(i+.5)/15))));
+    const v=Math.min(639,Math.max(0,Math.floor(y+h*(.1+(j+.5)/15))));
+    const k=4*(v*640+u),r=rgba[k],g=rgba[k+1],b=rgba[k+2];
+    channels[0].push((r-g)/2);
+    channels[1].push(((r+g)/2-b)/2);
+    channels[2].push(.35*(.299*r+.587*g+.114*b));
+  }
+  return channels.flatMap(values=>{
+    values.sort((a,b)=>a-b);
+    return [14,43,72,100,129].map(i=>values[i]);
+  });
+}
 function autoCheckTensor(tensor,dims){
   if(!tensor||tensor.type!=='float32'||tensor.dims.join(',')!==dims.join(',')||tensor.data.length!==dims.reduce((a,b)=>a*b,1))throw new Error('autoInvalidOutput');
 }
@@ -2368,6 +2393,7 @@ async function autoRunModel(ort,session,pixels,mask,referencePixels=pixels,promp
           autoCheckTensor(out.boxes,[1,8400,4]);
           if(!out.boxes.data.every(Number.isFinite))throw new Error('autoInvalidOutput');
           const aligned=autoRefineExamples(refinement.examples,out.boxes.data,refinement.frame);
+          refinement.aligned=aligned;
           const next=autoPromptMask(aligned,autoLetterbox(640,640));
           if(next.some((v,i)=>v!==maskData[i]))return {vpe,next};
         }
@@ -2423,7 +2449,7 @@ async function autoDetectWorker(){
         ctx.drawImage(bitmap,crop.x,crop.y,crop.w,crop.h,m.padX,m.padY,m.w,m.h);
         const rgba=ctx.getImageData(0,0,640,640).data,pixels=new Float32Array(3*640*640),plane=640*640;
         for(let p=0;p<plane;p++){pixels[p]=rgba[p*4]/255;pixels[plane+p]=rgba[p*4+1]/255;pixels[2*plane+p]=rgba[p*4+2]/255}
-        return{m,pixels};
+        return{m,pixels,rgba};
       }
       // One session, independent embeddings for each positive and exclusion prompt.
       const key=data.promptId??0,promptCache=prompts.get(key)||{};
@@ -2431,10 +2457,11 @@ async function autoDetectWorker(){
       const reference=promptCache.vpe?null:prepare(data.referenceBitmap||data.bitmap);
       const mask=reference?autoPromptMask(data.examples,reference.m):null;
       const refinement=reference&&data.refineExamples?{examples:data.examples,frame:data.exampleFrame}:null;
-      const candidates=[];let truncated=0;
+      const candidates=[];let truncated=0,areaInput;
       for(const [index,crop] of windows.entries()){
         post({phase:'processing',pass:index+1,passes:windows.length});
         const target=prepare(data.bitmap,crop);
+        if(!index&&data.appearance==='positive')areaInput=target;
         const out=await autoRunModel(ort,session,target.pixels,mask,reference?.pixels,promptCache,refinement);
         const pass=autoCandidates(out.boxes,out.scores,target.m,data.threshold,1000,b=>{
           const mapped=autoMapCandidate(b,crop,windows[0],data.bitmap);
@@ -2445,6 +2472,14 @@ async function autoDetectWorker(){
       // Publish only after every pass succeeded. A capped pass also blocks replacement.
       const result=windows.length===1?{candidates,truncated}:autoSuppress(candidates,1000,true);
       if(windows.length>1)result.truncated+=truncated;
+      if(data.appearance){
+        if(reference){
+          const examples=refinement?.aligned||data.examples;
+          promptCache.profiles=examples.map(b=>autoColorProfile(reference,b,data.referenceBitmap||data.bitmap));
+        }
+        result.profiles=promptCache.profiles;
+        if(areaInput)result.colors=result.candidates.map(b=>autoColorProfile(areaInput,b,data.bitmap,windows[0],true));
+      }
       post({phase:'result',...result,initMs:initialized-started,inferenceMs:performance.now()-initialized});
     }catch(error){failed=true;post({phase:'error',code:/^auto[A-Z]/.test(error.message)?error.message:'autoModelError',detail:String(error.message).slice(0,400)})}
     finally{
@@ -3739,7 +3774,7 @@ function autoMovePinch(){
   const z=Math.max(1,Math.min(8,autoPinch.view.zoom*Math.hypot(b.x-a.x,b.y-a.y)/autoPinch.distance));
   autoSetView(z,(a.screenU+b.screenU)/2-.5-(autoPinch.anchorU-.5)*z,(a.screenV+b.screenV)/2-.5-(autoPinch.anchorV-.5)*z);renderAutoViewTools();renderAutoPreview();
 }
-function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoRefineExamples,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoCandidates,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
+function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoRefineExamples,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoCandidates,autoColorProfile,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
 function autoPreviewRotation(){return autoState.referenceEdit?0:(activeImage()?.adjustments.rotation||0)}
 function referenceEditCurrent(edit){
   return autoOwnerCurrent(edit.owner)&&(edit.create?!P.categories.includes(edit.category):P.categories.includes(edit.category))
@@ -4089,14 +4124,67 @@ addEventListener('pagehide',cancelDetectionRegion);
 // QUICK:CORE:BEGIN
 // Both sets of boxes use normalized coordinates on the same photo, after
 // region remapping and tile suppression. A nearby object alone is not a veto.
-function filterExclusionMatches(positive,negative,strength){
-  if(!negative.length)return positive;
+// Keep profiles separate from boxes. A box can become a saved marker.
+function exclusionAppearance(positive,negative){
+  if(!positive.profiles?.length||!negative?.profiles?.length||positive.colors?.length!==positive.candidates.length)return null;
+  return {examples:positive.profiles,excluded:negative.profiles,colors:new Map(positive.candidates.map((b,i)=>[b,positive.colors[i]]))};
+}
+function colorDistance(a,b,channels=10){
+  // First ten values measure chroma. Use all fifteen to also compare brightness.
+  let sum=0;
+  for(let i=0;i<channels;i++)sum+=(a[i]-b[i])**2;
+  return Math.sqrt(sum/channels);
+}
+function exclusionGroup(anchors){
+  const median=list=>list.sort((a,b)=>a-b)[Math.floor(list.length/2)];
+  const size=median(anchors.map(a=>a.size));
+  if(anchors.filter(a=>Math.abs(Math.log(a.size/size))<Math.log(1.08)).length<Math.max(3,.7*anchors.length))return null;
+  const shift=anchors[0].color.map((_,i)=>median(anchors.map(a=>a.color[i]-a.example[i])));
+  return {size,shift};
+}
+function filterDistinctExclusions(matches,strict,{examples,excluded,colors}){
+  if(matches.length<3||excluded.some(e=>examples.some(p=>colorDistance(p,e)<18)))return strict;
+  const rows=[];
+  for(const box of matches){
+    const color=colors.get(box);
+    if(!color)continue;
+    let example,distance=Infinity;
+    for(const p of examples){
+      const d=colorDistance(p,color);
+      if(d<distance){example=p;distance=d}
+    }
+    const negative=Math.min(...excluded.map(e=>colorDistance(e,color)));
+    rows.push({box,color,example,distance,size:Math.sqrt(box.w*box.h),negative,similar:distance<=14&&negative>=distance+4});
+  }
+  // Even the lowest sensitivity includes scores >= .25. Use that stable
+  // prefix so filtering the preview never changes earlier decisions.
+  const anchors=rows.filter(r=>r.box.score>=.25&&r.similar).slice(0,7);
+  const group=anchors.length>=3?exclusionGroup(anchors):null;
+  if(!group)return strict;
+  const kept=new Set(strict);
+  for(const {box,color,size,distance,negative,similar} of rows){
+    const sameSize=Math.abs(Math.log(size/group.size))<Math.log(1.10);
+    if(similar&&sameSize)kept.add(box);
+    if(sameSize||box.score>.5||box.score>.75*anchors[0].box.score||distance<14||negative>=distance)continue;
+    const close=c=>excluded.some(e=>colorDistance(c,e)<=6&&colorDistance(c,e,15)<=9)&&examples.every(p=>colorDistance(p,c)>=14);
+    if(close(color)||close(color.map((v,i)=>v-group.shift[i])))kept.delete(box);
+  }
+  return matches.filter(b=>kept.has(b));
+}
+function filterExclusionMatches(positive,negative,strength,appearance=null){
+  const checkColors=strength===2&&appearance;
+  if(!negative.length&&!checkColors)return positive;
   if(!Number.isInteger(strength)||strength<0||strength>2)throw new Error('autoInvalidOutput');
   const ratio=[1.5,1,.5][strength],floor=[.05,.025,.01][strength];
-  return positive.filter(p=>{
+  const matches=positive.filter(p=>{
     const limit=Math.max(floor,p.score*ratio);
     return !negative.some(n=>n.score>=limit&&autoOverlap(p,n).iou>=.5);
   });
+  if(!checkColors)return matches;
+  // High can protect lookalikes only within the Medium result. It must
+  // never restore an object already excluded by the weaker setting.
+  const medium=filterExclusionMatches(positive,negative,1);
+  return filterDistinctExclusions(medium,matches,appearance);
 }
 function checkedPromptResult(result){
   if(!Number.isInteger(result.truncated)||result.truncated<0||result.candidates.some(b=>!Number.isFinite(b.score)||b.score<.01||b.score>1))throw new Error('autoInvalidOutput');
@@ -4146,10 +4234,10 @@ function accuracyMatch(pool,n,prefix){
   }
   return {matched,extras};
 }
-function accuracyPools(row,positive,negative,highDetail){
+function accuracyPools(row,positive,negative,highDetail,appearance=null){
   const sorted=[...positive].sort((a,b)=>b.score-a.score),edges=new Map(),pools=new Map();
   for(const strength of negative?[-1,0,1,2]:[-1]){
-    const candidates=strength<0?sorted:filterExclusionMatches(sorted,negative,strength);
+    const candidates=strength<0?sorted:filterExclusionMatches(sorted,negative,strength,appearance);
     const boxes=autoFilter(candidates,[],row.region,highDetail).accepted;
     for(const b of boxes)if(!edges.has(b))edges.set(b,accuracyEdges(b,row.truth));
     // Both suppression and duplicate filtering keep higher scores first. All
@@ -4379,7 +4467,7 @@ function quickInferImage(run,im){
     checkedPromptResult(result);
     if(!result.candidates.length)return result;
     const negative=checkedPromptResult(await inferPrompt(run,im,exclude.reference,.01));
-    return {candidates:filterExclusionMatches(result.candidates,negative.candidates,exclude.strength),truncated:result.truncated+negative.truncated};
+    return {candidates:filterExclusionMatches(result.candidates,negative.candidates,exclude.strength,exclusionAppearance(result,negative)),truncated:result.truncated+negative.truncated};
   });
 }
 function inferPrompt(run,im,ref,threshold,positive=ref===run.reference){
@@ -4450,12 +4538,17 @@ function inferPrompt(run,im,ref,threshold,positive=ref===run.reference){
           }
           if(data.phase==='error'){active.finish(new Error(data.code in I18N.ja?data.code:'autoModelError'),null,true);return}
           if(data.phase!=='result'||!Array.isArray(data.candidates)||data.candidates.length>1000||data.candidates.some(b=>!autoValidDetection(b,active.region,run.highDetail))||(data.truncated!==undefined&&(!Number.isInteger(data.truncated)||data.truncated<0))){active.finish(new Error('autoInvalidOutput'),null,true);return}
-          active.finish(null,{candidates:data.candidates,truncated:data.truncated||0});
+          active.finish(null,{candidates:data.candidates,truncated:data.truncated||0,profiles:data.profiles,colors:data.colors});
         };
         Object.assign(initial,{module:moduleBytes.buffer,wasm:wasm.buffer,model:modelBuffer,backend:run.backend,precision:run.precision});transfers.push(moduleBytes.buffer,wasm.buffer,modelBuffer);
       }
       if(!quickRunCurrent(run)){run.cancelInference?.();return}
       runtime.prompts.set(ref,promptId);
+      // Feedback and accuracy can switch to High without another model pass.
+      const e=run.category.detectionExclusion;
+      if(run.preview?.feedback||(e&&(run.preview?.ac||(!e.disabled&&e.strength===2)))){
+        initial.appearance=positive||!ref?'positive':'negative';
+      }
       runtime.worker.postMessage({...initial,promptId,batch:true,requestId:pending.id,bitmap,threshold,region:im.detectionRegion,highDetail:run.highDetail},transfers);pending.bitmap=null;pending.referenceBitmap=null;
     })().catch(error=>finish(error,null,error.message!=='autoInvalidImage'));
   });
@@ -4876,12 +4969,16 @@ $('#acRun').onclick=async()=>{
     for(const [i,row] of a.selected.entries()){
       if(row.pools)continue;
       $('#acProgress').textContent=t('acRunStatus',{i:i+1,n:a.selected.length});
-      const scan=async ref=>accuracyCandidates(await inferPrompt(run,row.image,ref,.01),row.image,run.highDetail);
+      const scan=async ref=>{
+        const result=await inferPrompt(run,row.image,ref,.01);
+        accuracyCandidates(result,row.image,run.highDetail);
+        return result;
+      };
       const positive=await scan(run.reference);
       if(!accuracyLive(run,token))return;
       const negative=run.exclusion?await scan(run.exclusion.reference):null;
       if(!accuracyLive(run,token))return;
-      row.pools=accuracyPools(row,positive,negative,run.highDetail);
+      row.pools=accuracyPools(row,positive.candidates,negative?.candidates,run.highDetail,exclusionAppearance(positive,negative));
     }
     run.cancelInference?.();
     a.best=a.next=accuracyBest(a.selected,a.base);a.before=accuracyTotals(a.selected,a.base);
@@ -5723,8 +5820,8 @@ function renderFeedback(){
 }
 function feedbackResult(f,ref,exclusion){
   if(!ref)return [];
-  const positive=f.cache.get(ref).candidates;
-  const matches=exclusion&&!exclusion.disabled?filterExclusionMatches(positive,f.cache.get(exclusion.reference).candidates,exclusion.strength):positive;
+  const positive=f.cache.get(ref),negative=exclusion&&!exclusion.disabled?f.cache.get(exclusion.reference):null;
+  const matches=negative?filterExclusionMatches(positive.candidates,negative.candidates,exclusion.strength,exclusionAppearance(positive,negative)):positive.candidates;
   // Apply the same candidate deduplication as a count on an unmarked photo.
   return autoFilter(matches,[],f.target.region,f.highDetail).accepted;
 }

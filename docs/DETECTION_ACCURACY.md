@@ -1,5 +1,20 @@
 # Detection accuracy
 
+## High exclusion strength for repeated parts
+
+Compare the same High setting before and after the color and size check, at sensitivity 50. The two target photos contain 16 and 14 nuts mixed with washers. Take one or four examples from a separate nine-nut photo. For each of nine starting points and three variations of the example boxes, use a detected washer on one target as the exclusion on the other. Count a nut once when a detection center lands inside its label. Exact count compares totals only, so misses and false positives are listed separately.
+
+| High accuracy enabled | Trials | Exact count before → after | False positives | Misses |
+|---|---:|---:|---:|---:|
+| Original inputs | 108 | 65 → 98 | 36 → 6 | 95 → 10 |
+| Six simulated lighting changes | 648 | 279 → 523 | 307 → 170 | 856 → 91 |
+| Some nuts desaturated | 432 | 9 → 15 | 174 → 9 | 1397 → 1224 |
+| Same desaturation and 20% enlargement | 432 | 6 → 9 | 228 → 17 | 1553 → 1374 |
+
+Lighting gains applied only to target pixels were 0.70, 1.20, (1.05, 1, 0.95), (0.95, 1, 1.05), (1.12, 1, 0.84) and (0.84, 1, 1.13). The material tests change the warm pixels of one quarter of the labelled nuts at a time. These are sensitivity tests on repeated inputs, not independent photos. High can miss many valid objects when sizes and colors vary. Medium remains the default.
+
+A separate regression check used 164 Open Images validation photos with different subjects (80), flower colors (36), and cars with truck exclusions (48). Across 1,932 combinations of examples, exclusion targets, photos and accuracy modes, the two High versions produced the same totals, 634 false positives and 3,712 misses, using one-to-one matching at IoU ≥ 0.5. Annotations may be incomplete. This check shows no broader improvement. No outside photos, new weights or extra inference passes are included in the app.
+
 ## Four examples with wide margins
 
 The offline Chromium test draws four boxes on the brass-nut practice photo, one at each corner of the grid. Each covers 22% of the photo width and 32% of its height. The previous build returned seven boxes. Both updated releases found all nine nuts at their expected positions. Export and draft restore retained the four drawn boxes.
