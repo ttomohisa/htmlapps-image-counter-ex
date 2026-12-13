@@ -425,6 +425,22 @@ if ($appConfig.build.PSObject.Properties.Name -contains "sizeBudget" -and $appCo
   }
 }
 
+# Cloudflare serves one self-contained editor. Keep both download variants in dist/.
+# Count the full uncompressed deployment in decimal bytes, including embedded assets.
+if (-not $OutputPathWasSpecified) {
+  $site = Join-Path $Root 'cloudflare-dist'
+  if ($readableBytes -gt 25000000) { throw "Cloudflare site exceeds 25,000,000 bytes: $readableBytes" }
+  if (-not (Test-Path -LiteralPath $site)) { New-Item -ItemType Directory -Path $site | Out-Null }
+  if ((Get-Item -LiteralPath $site -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Unsafe Cloudflare directory." }
+  foreach ($entry in Get-ChildItem -LiteralPath $site -Force) {
+    if ($entry.Name -cne 'index.html' -or $entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+      throw "Cloudflare directory must contain only index.html: $($entry.Name)"
+    }
+  }
+  Copy-Item -LiteralPath $OutputPath -Destination (Join-Path $site 'index.html') -Force
+  Write-Step "Cloudflare site: $site ($readableBytes / 25000000 bytes)"
+}
+
 $outputHash = Get-Sha256FileHex $OutputPath
 if ($CheckReleaseAlias) {
   # Compare the committed alias before any write can hide stale release bytes.

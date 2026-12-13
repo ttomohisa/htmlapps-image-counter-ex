@@ -12,7 +12,7 @@ Each run lazily decodes the built-in compact model and CPU/WASM runtime, then re
 
 For file-origin compatibility, the detection runner starts a classic Blob Worker, transfers a fresh copy of the embedded runtime module bytes, and creates/imports its module URL inside the Worker. The module URL is revoked after session initialization (including failure); the main thread revokes the bootstrap URL on termination. No additional network permission, data-URL script or JavaScript eval is required. Stop, finish, stale ownership and page navigation terminate the Worker and revoke remaining Blob URLs. Each photo commits additions/removals/checks/completion atomically after duplicate filtering against retained markers and accepted candidates. Positive imported rectangles smaller than the new `.003` drawing minimum still participate in duplicate checks. One lazy history transaction covers a run; valid zero results still record the detection timestamp.
 
-ORT Web remains embedded through `dependencies.json`: WASM 1.29.0 bundle + threaded WASM with `numThreads=1`, plus the retained WebGPU 1.27.0 assets. The UI offers no model, backend or precision controls and always selects the built-in model with WASM / FP32. `wasmBinary` avoids fetch under `connect-src 'none'`; `wasm-unsafe-eval` permits WASM compilation without JavaScript eval. The model is a pinned `source: local` dependency with repository-confined paths and SHA-256 checks. `bytesAsync` supplies fresh transferable copies from its lazily decoded cache. Tiles and cross-run prompt caching remain deferred. See `docs/YOLOE_VALIDATION.md` for actual test coverage.
+ORT Web remains embedded through `dependencies.json`: WASM 1.29.0 bundle + threaded WASM with `numThreads=1`. The default build stages only the readable HTML in `cloudflare-dist/` and rejects other entries and sizes over 25,000,000 bytes. Both standalone downloads remain available under `dist/`. The UI offers no model, backend or precision controls and always selects the built-in model with WASM / FP32. `wasmBinary` avoids fetch under `connect-src 'none'`; `wasm-unsafe-eval` permits WASM compilation without JavaScript eval. The model is a pinned `source: local` dependency with repository-confined paths and SHA-256 checks. `bytesAsync` supplies fresh transferable copies from its lazily decoded cache. Tiles and cross-run prompt caching remain deferred. See `docs/YOLOE_VALIDATION.md` for actual test coverage.
 
 The repository separates editable source from the release artifact:
 
@@ -68,6 +68,14 @@ For a positive score `p`, require an exclusion box with intersection over union 
 | 2 · High | `max(0.01, 0.5 × p)` |
 
 Comparison evaluates each distinct saved and proposed prompt once and releases the worker. Filter the cached scores and deduplicate as on an empty photo. Match each new box to at most one previous box using the best remaining IoU of at least 0.5. Unpaired boxes show gains and losses even when totals are equal. Limit thumbnails to eight per direction while retaining all boxes in the overlay. The comparison itself never updates counts or review status.
+
+## Example sets
+
+The Saved examples dialog owns the library session. Browser records share the IndexedDB state store with the draft under independent keys. One transaction writes or deletes both the lightweight `example-info:` summary and the `example-set:` payload. Listing loads only summaries. Browser storage failure leaves the file path usable.
+
+Version 1 of `image-counter-examples` stores a set name, integer sensitivity and positive sources. Optional exclusions have their own sources, strength and disabled flag. Each side supports 20 boxes across at most 20 sources. Reject oversized files before reading (120,000,000 bytes, enough for 40 base64 PNGs at the 2 MiB source limit). Project and deployment budgets are separate. Copy only validated fields, decode the 640 × 640 PNGs, and reconstruct any composite using the ordinary editor path. Never serialize embeddings or derived composite sheets.
+
+Only the final confirmed apply changes the destination category. Validate the proposed project before pushing history. Source changes, dialog closure and page exit invalidate pending reads. Previously applied settings and library records have independent lifetimes.
 
 ## Accuracy check
 

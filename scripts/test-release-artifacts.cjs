@@ -22,6 +22,18 @@ test('release embeds the validated model and offline license, without the source
   assert.match(html,/<a href="https:\/\/github.com\/ttomohisa\/htmlapps-image-counter-ex"[^>]+data-i18n="appSource"/);
 });
 
+test('Cloudflare serves only the offline CPU build within 25 decimal MB',()=>{
+  const site=path.join(root,'cloudflare-dist');
+  assert.deepEqual(fs.readdirSync(site),['index.html']);
+  const html=fs.readFileSync(path.join(site,'index.html'));
+  assert.ok(html.length<=25000000);
+  assert.ok(html.equals(fs.readFileSync(path.join(root,'dist/index.html'))));
+  const manifest=JSON.parse(read('dist/dependency-manifest.json'));
+  assert.deepEqual(manifest.dependencies.map(d=>d.id),['ort-wasm','yoloe-26n']);
+  assert.match(read('.github/workflows/preview.yml'),/path: cloudflare-dist\//);
+  assert.equal(JSON.parse(read('wrangler.preview.jsonc')).assets.directory,'./cloudflare-dist');
+});
+
 test('checked-in root release matches the fresh readable build', () => {
   assert.ok(canonicalReleaseHtml(read('image-counter.html')) === canonicalReleaseHtml(read('dist/index.html')),
     'image-counter.html is stale; run ./build-standalone.ps1 and commit the regenerated alias');

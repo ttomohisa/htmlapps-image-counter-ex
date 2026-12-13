@@ -24,28 +24,6 @@
       ]
     },
     {
-      "id": "ort-webgpu",
-      "package": "onnxruntime-web",
-      "version": "1.27.0",
-      "license": "MIT",
-      "homepage": "https://onnxruntime.ai/",
-      "assets": [
-        {
-          "key": "main",
-          "path": "dist/ort.webgpu.bundle.min.mjs",
-          "mime": "text/javascript",
-          "compression": "gzip",
-          "stripSourceMapComment": true
-        },
-        {
-          "key": "wasm",
-          "path": "dist/ort-wasm-simd-threaded.asyncify.wasm",
-          "mime": "application/wasm",
-          "compression": "gzip"
-        }
-      ]
-    },
-    {
       "id": "yoloe-26n",
       "source": "local",
       "package": "browser-yoloe-26n-compact",
