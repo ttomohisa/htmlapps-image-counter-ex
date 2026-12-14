@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve High accuracy when a section boundary cuts through an object. Use a matching full box from an overlapping section and keep the original score.
+
 - Improve High exclusion strength for batches of similar parts. Use color and size to protect likely matches and reject distinct false positives. Keep Medium, Low and Off unchanged.
 
 - Reduce excess space around objects during detection when at least two of four examples have wide margins. Keep the original boxes in saved work.
