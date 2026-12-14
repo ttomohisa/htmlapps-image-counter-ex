@@ -292,8 +292,11 @@ def desktop(browser, path, label):
         print(f"[{label}] detection: {status} | {rows}", flush=True)
         assert "Finished" in status, f"Detection failed: {status}; rows: {rows}"
         expect(page.locator("#countingMethod")).to_have_value("point")
+        before = page.locator("#canvas").bounding_box()
         page.mouse.click(*sample_photo_point(page, .206, .795))
         expect(page.locator("#mobileCount")).to_have_text("9")
+        expect(page.locator("#comparePhoto")).to_be_visible()
+        assert page.locator("#canvas").bounding_box() == before
         expect(page.locator("#photoDetectionResult")).to_be_hidden()
         work = OUT / (label + "-work.html")
         project = export_project(page, work, check_results=True)
@@ -344,6 +347,101 @@ def desktop(browser, path, label):
     finally:
         context.close()
     return project
+
+
+def review_in_place(browser, path, label, width, height):
+    """A fresh touch viewport, real detection, then the missed lower-left nut."""
+    label = f"{label}-{width}x{height}-review"
+    ctx, page, errors, requests = session(browser, path, label, width=width, height=height, mobile=True)
+    el = page.locator
+    try:
+        if width not in (320, 640):
+            el("#langBtn").click()
+        el("#sampleBtn").tap()
+        el("#workspaceDetect").tap()
+        expect(el("#photoExampleLayer")).to_be_visible()
+        draw_partial_example(page)
+        el("#workspaceDetect").tap()
+        expect(el("#photoDetectionUndo")).to_be_visible(timeout=180000)
+        expect(el("#mobileCount")).to_have_text("8")
+        no_horizontal_overflow(page)
+        assert el("#nextImage").evaluate("""btn => {
+          const r=btn.getBoundingClientRect();
+          return btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }"""), "Next photo is obscured"
+        # Check hit ownership, not just visual boxes: an overlay can intercept taps.
+        for u in (.207, .5, .79):
+            for v in (.19, .49, .796):
+                point = sample_photo_point(page, u, v)
+                assert page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.id", point) == "canvas", point
+
+        def comparison():
+            el("#comparePhoto").tap()
+            expect(el("#compareDlg")).to_be_visible()
+            el("#compareRange").press("ArrowRight")
+            expect(el("#compareRange")).to_have_value("51")
+            # Verify both the exact photo framing and that the live overlay changed.
+            pixels = page.evaluate("""async () => Promise.all(['compareBase','compareMarked'].map(async id => {
+              const c=document.getElementById(id),data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+              return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)));
+            }))""")
+            el("#compareDlg .dlg-close").tap()
+            return pixels
+
+        frame = el("#canvas").bounding_box()
+        before = comparison()
+        point = sample_photo_point(page, .206, .795)
+        page.touchscreen.tap(*point)
+        expect(el("#mobileCount")).to_have_text("9")
+        expect(el("#photoDetectionUndo")).to_be_hidden()
+        assert el("#canvas").bounding_box() == frame
+        after = comparison()
+        assert after[0] == before[0] and after[1] != before[1]
+        # On small canvases a new popover can appear underneath the same finger.
+        # A tap must select, never click Delete / Flag / Select more in that popover.
+        for u, v in ((.79, .49), (.5, .796)):
+            page.touchscreen.tap(*sample_photo_point(page, u, v))
+            expect(el("#markerPop")).to_be_visible()
+            expect(el("#reviewMarker")).to_have_attribute("aria-pressed", "false")
+            expect(el("#mobileCount")).to_have_text("9")
+            expect(el("#reviewToolbar")).to_be_hidden()
+            el("#canvasWrap").press("Escape")
+            expect(el("#markerPop")).to_be_hidden()
+        page.touchscreen.tap(*point)
+        el("#deleteMarker").tap()
+        expect(el("#mobileCount")).to_have_text("8")
+        assert el("#canvas").bounding_box() == frame
+        assert comparison() == before
+        el("#mobUndo").tap()
+        assert comparison() == after
+        el("#mobRedo").tap()
+        expect(el("#mobileCount")).to_have_text("8")
+        # Zoom off-center and confirm that a correction does not refit or recenter it.
+        page.mouse.move(*point)
+        page.mouse.wheel(0, -120)
+        zoomed = comparison()
+        assert zoomed[0] != before[0]
+        page.touchscreen.tap(*point)
+        expect(el("#mobileCount")).to_have_text("9")
+        assert comparison()[0] == zoomed[0]
+        el("#reviewMore").tap()
+        expect(el("#fbPhoto")).to_be_visible()
+        el("#reviewMore").tap()
+        assert el("#canvas").bounding_box() == frame
+        el("#reviewNext").tap()
+        expect(el("#currentImageName")).to_have_text("sample-2.jpg")
+        expect(el("#comparePhoto")).to_be_hidden()
+        el("#prevImage").tap()
+        expect(el("#completeBtn")).to_have_attribute("aria-pressed", "true")
+        expect(el("#mobileCount")).to_have_text("9")
+        expect(el("#comparePhoto")).to_be_visible()
+        verify_browser(page, errors, requests)
+        print(f"[{label}] nine targets, 8→9, delete, history, zoom, compare and advance", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-failure.png")))
+        raise
+    finally:
+        ctx.close()
 
 
 def narrow(browser, path, label, project, width):
@@ -744,6 +842,8 @@ def missed_items(browser, path, label):
         expect(el("#summaryTotal")).to_have_text("8")
         before = export_project(page, OUT / (label + "-before-recheck.html"))
         page.set_viewport_size({"width": 390, "height": 844})
+        el("#mobReturnPhoto").tap()
+        el("#reviewMore").tap()
         el("#missPhoto").tap()
         page.touchscreen.tap(*point(.207, .19))
         expect(el("#missPicked")).to_have_text("0 / 3")
@@ -782,6 +882,8 @@ def detection_feedback(browser, path, label):
     el = page.locator
 
     def propose():
+        if not el("#fbPhoto").is_visible():
+            el("#reviewMore").tap()
         el("#fbPhoto").tap()
         expect(el("#pvChoices .fb-mark")).to_have_count(8)
         r = el("#pvStage").bounding_box()
@@ -805,6 +907,7 @@ def detection_feedback(browser, path, label):
         assert len(before["images"][0]["markers"]) == 8
 
         page.set_viewport_size({"width": 390, "height": 844})
+        el("#mobReturnPhoto").tap()
         propose()
         el("#pvAdd").tap()
         expect(el("#pvName")).to_have_text("b.jpg")
@@ -1156,6 +1259,8 @@ if __name__ == "__main__":
             for filename in ("index.html", "index.self-extract.html"):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                for w, h in ((320, 568), (360, 720), (390, 844), (568, 320), (640, 360), (844, 390)):
+                    review_in_place(browser, path, label, w, h)
                 append_example(browser, path, label)
                 refined_example(browser, path, label)
                 four_loose_examples(browser, path, label)

@@ -144,3 +144,48 @@ test('filter is labelled, keyboard accessible and wraps above the strip with bil
   const f=fixture();for(const lang of ['en','ja']){f.c.lang=lang;for(const key of ['photoFilterLabel','photoFilterAll','photoFilterReset','photoFilterOutside','photoFilterEmpty','photoFilterHint','photoFilterHelp'])assert.notEqual(f.c.t(key),key)}
   assert.ok(section('<!-- APP:HELP:BEGIN -->','<!-- APP:HELP:END -->').includes('data-i18n="photoFilterHelp"'));
 });
+
+function reviewFixture(){
+  const detectionChecks=[{categoryId:'a',detectedAt:123,reviewed:true}];
+  const f=fixture([photo('one',{detectionChecks,markers:[{...marker('auto'),autoReplaceable:true}]}),
+    photo('skip'),photo('three',{detectionChecks,markers:[marker('other')]})]);
+  vm.runInContext(section('function cancelWorkspaceGesture()','function repairWorkspaceFocus('),f.c);
+  f.set('working');return f;
+}
+test('Done & next protects the completed photo, follows the filter and never wraps',async()=>{
+  const f=reviewFixture(),{c,$}=f;c.imageCache.set('three',{});
+  await $('#reviewNext').onclick();assert.equal(c.activeImageId,'three');assert.equal(c.history.length,1);
+  assert.equal(c.P.images[0].completed,true);assert.equal(c.P.images[0].markers[0].autoReplaceable,undefined);
+  assert.equal(c.P.images[1].completed,false);assert.equal(c.P.images[2].completed,false);
+  c.undo();assert.equal(c.P.images[0].completed,false);assert.equal(c.P.images[0].markers[0].autoReplaceable,true);
+  c.redo();await $('#reviewNext').onclick();assert.equal(c.activeImageId,'three');assert.equal(c.P.images[2].completed,true);
+  assert.equal(c.history.length,2);assert.equal(f.decodes.length,0);
+});
+test('Done & next never acknowledges flags or bypasses a modal, loading, or inert state',async()=>{
+  for(const guard of ['flag','check','modal','import','inert','busy','hidden']){
+    const f=reviewFixture(),{c,$}=f;
+    if(guard==='flag')c.activeImage().markers[0].needsReview=true;
+    if(guard==='check')c.activeImage().detectionChecks[0].reviewed=false;
+    if(guard==='modal')c.document.querySelector=()=>({});
+    if(guard==='import')c.quickImportsBusy=()=>true;
+    if(guard==='inert')$('#workspace').inert=true;
+    if(guard==='busy')c.quickDetectionBusy=()=>true;
+    if(guard==='hidden')$('#photoReviewStrip').hidden=true;
+    const before=JSON.stringify(c.P);await $('#reviewNext').onclick();
+    assert.equal(JSON.stringify(c.P),before,guard);assert.equal(c.history.length,0);
+    assert.equal(f.saves(),0);assert.equal(f.decodes.length,0);
+  }
+});
+test('undoing completion or changing the filter can cancel a pending Done & next decode',async()=>{
+  for(const change of ['undo','filter','modal','project']){
+    const f=reviewFixture(),{c,$}=f;
+    const pending=$('#reviewNext').onclick();await Promise.resolve();
+    assert.equal(f.decodes[0].dataUrl,'three');
+    if(change==='undo')c.undo();
+    if(change==='filter')f.set('all');
+    if(change==='modal')c.document.querySelector=()=>({});
+    if(change==='project')c.P=structuredClone(c.P);
+    f.decodes[0].resolve({});await pending;assert.equal(c.activeImageId,'one',change);
+    assert.equal(c.imageCache.has('three'),false,change);
+  }
+});
