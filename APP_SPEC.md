@@ -21,7 +21,7 @@ On short landscape phone screens, counting controls scroll independently to the 
 ## 1. Product identity
 
 - **Name:** Image Counter EX / 画像カウンター EX
-- **Version:** 2.1.0
+- **Version:** 2.2.0
 - **Repository:** `ttomohisa/htmlapps-image-counter-ex`
 - **Distribution:** `dist/index.html`, `dist/index.self-extract.html`, and the tracked readable alias `image-counter.html`
 - **Purpose:** Count objects in photos manually or with local automatic detection, without uploads.

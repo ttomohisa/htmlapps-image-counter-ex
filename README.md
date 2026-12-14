@@ -7,7 +7,7 @@ Open a photo and tap each object to leave a numbered marker. Choose **Try sample
 
 [日本語版 README](README.ja.md)
 
-> **Embedded-model build — 2.1.0.** The single HTML includes the 6.44 MiB YOLOE-26n model. No separate model selection is needed. The user reported successful Android Chrome operation with 1.1.0-dev.3; the newer photo workspace, detection, review, photo-filtering, bulk-delete, example-editing and pinch workflows still need physical-device confirmation.
+> **Embedded-model build — 2.2.0.** The single HTML includes the 6.44 MiB YOLOE-26n model. No separate model selection is needed. The user reported successful Android Chrome operation with 1.1.0-dev.3; the newer photo workspace, detection, review, photo-filtering, bulk-delete, example-editing and pinch workflows still need physical-device confirmation.
 
 
 A privacy-focused, single-HTML app for **counting objects in photos manually or with local automatic detection**. Place point or rectangle markers yourself, keep track of what has already been counted, flag uncertain items for review, and export the result without uploading your images to a server.
@@ -424,7 +424,7 @@ CSV text that resembles a formula is prefixed with an apostrophe in both editor 
 
 Tap an example box to edit it. Tap the zoom percentage to return to 100%. Finished detection details are available in the Detection panel.
 
-Download the latest published version from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). See the [v2.1.0 release notes](docs/RELEASE_V2_1_0.md) and the [physical Android checks](docs/ANDROID_FILE_TEST.md).
+Download the latest published version from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). See the [v2.2.0 release notes](docs/RELEASE_V2_2_0.md) and the [physical Android checks](docs/ANDROID_FILE_TEST.md).
 
 
 ### Work-file safety (v2.0.1)
