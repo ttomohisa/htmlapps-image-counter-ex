@@ -1578,7 +1578,7 @@ span.miss-mark{pointer-events:none}
 <p data-i18n="acHelp"></p>
 <p data-i18n="missHelp"></p>
 <p data-i18n="pvHelp"></p>
-<p data-i18n="detailHelp">小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は対象範囲全体と4つの区画を順に調べ、重複する枠をまとめます。見落としや二重カウントがないか確認してください。</p>
+<p data-i18n="detailHelp">小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は全体と4つの区画を調べ、重複する枠をまとめます。境目で枠が切れたときは、隣の区画で対象全体を囲めた枠を使います。見落としや二重カウントがないか確認してください。</p>
 <p data-i18n="photoFilterHelp">「写真一覧」は表示と前後移動を絞り込みます。「一覧の○枚を検出」は開始時の一覧が対象。集計・書き出し・「全写真を検出」は全写真が対象です。</p>
 <p data-i18n="typeKeyboardNote">PCでは1〜9で種類、←/→で写真を切り替えます。「種類」の名前はTab / Shift+Tabで確定して移動できます。</p>
 <p data-i18n="mobileReviewHelp">写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。</p>
@@ -1691,7 +1691,7 @@ Object.assign(I18N.ja, {
   "highDetail": "高精度検出",
   "detailNote": "小さな対象向け。4分割して追加で探すため、時間がかかります。",
   "detailPass": "高精度検出 {pass} / {total}",
-  "detailHelp": "小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は対象範囲全体と4つの区画を順に調べ、重複する枠をまとめます。見落としや二重カウントがないか確認してください。",
+  "detailHelp": "小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は全体と4つの区画を調べ、重複する枠をまとめます。境目で枠が切れたときは、隣の区画で対象全体を囲めた枠を使います。見落としや二重カウントがないか確認してください。",
   "detectOptions": "検出の詳細設定",
   "guidePoint": "対象をタップして1個追加。番号をタップすると編集できます。",
   "guideRect": "ドラッグして対象を1個囲みます。番号をタップすると編集できます。",
@@ -1710,7 +1710,7 @@ Object.assign(I18N.en, {
   "highDetail": "High accuracy",
   "detailNote": "For small objects. Four extra scans take longer.",
   "detailPass": "High accuracy {pass} / {total}",
-  "detailHelp": "For small objects, choose a smaller area in Detection settings to scan it at a larger scale. High accuracy scans the whole area and four overlapping sections, then combines matching boxes. Check for missed objects and double counts.",
+  "detailHelp": "For small objects, choose a smaller area in Detection settings to scan it at a larger scale. High accuracy scans the whole area and four overlapping sections. It combines duplicates and uses a matching box from a neighboring section when a box is cut short. Check for missed objects and double counts.",
   "detectOptions": "Detection settings",
   "guidePoint": "Tap an object to add one. Tap a number to edit it.",
   "guideRect": "Drag a box around one object. Tap a number to edit it.",
@@ -2310,6 +2310,40 @@ function autoSuppress(candidates,limit,mergeTiles=false){
   }
   return{candidates:kept.slice(0,limit),truncated:Math.max(0,kept.length-limit)};
 }
+function autoMergeTiles(passes,windows,bitmap,threshold,supportScore){
+  // The whole-area pass never supplies or borrows geometry. Each quadrant has
+  // one internal edge on each axis. The first model pixel was rejected on map.
+  const area=windows[0],candidates=passes[0].slice(),supports=[],fragments=[];
+  for(let i=1;i<windows.length;i++){
+    const crop=windows[i],margin=4*Math.max(crop.w,crop.h)/640;
+    for(const b of passes[i]){
+      const nearX=crop.x>area.x?b.x*bitmap.width-crop.x<=margin:crop.x+crop.w-(b.x+b.w)*bitmap.width<=margin;
+      const nearY=crop.y>area.y?b.y*bitmap.height-crop.y<=margin:crop.y+crop.h-(b.y+b.h)*bitmap.height<=margin;
+      if(!nearX&&!nearY&&b.score>=supportScore)supports.push({box:b,crop});
+      if(b.score<threshold)continue;
+      if(nearX||nearY)fragments.push({index:candidates.length,crop,nearX,nearY});
+      candidates.push(b);
+    }
+  }
+  // Compare the uncut edge and the center across the cut. Require the smaller
+  // box to be almost entirely inside the proposed replacement.
+  function fits(b,f,leading,pos,length,cross,span){
+    return b[length]>=.2*f[length]&&b[length]<=.8*f[length]&&
+      b[span]>=.76*f[span]&&b[span]<=1.15*f[span]&&
+      Math.abs(b[pos]-f[pos]+(leading?b[length]-f[length]:0))<.12*f[length]&&
+      Math.abs(b[cross]+b[span]/2-f[cross]-f[span]/2)<.12*f[span]&&
+      autoOverlap(b,f).contained>=.93;
+  }
+  supports.sort((a,b)=>b.box.score-a.box.score);
+  for(const {index,crop,nearX,nearY} of fragments){
+    const b=candidates[index];
+    const match=supports.find(({box:f,crop:other})=>
+      (nearX&&crop.x!==other.x&&fits(b,f,crop.x>area.x,'x','w','y','h'))||
+      (nearY&&crop.y!==other.y&&fits(b,f,crop.y>area.y,'y','h','x','w')));
+    if(match)candidates[index]={...match.box,score:b.score};
+  }
+  return autoSuppress(candidates,1000,true);
+}
 function autoCandidates(boxes,scores,m,threshold,limit=1000,project=null){
   if(!boxes||!scores||boxes.length!==scores.length*4||scores.length>8400||!Number.isFinite(threshold)||threshold<.01||threshold>1)throw new Error('autoInvalidOutput');
   const candidates=[];
@@ -2457,21 +2491,26 @@ async function autoDetectWorker(){
       const reference=promptCache.vpe?null:prepare(data.referenceBitmap||data.bitmap);
       const mask=reference?autoPromptMask(data.examples,reference.m):null;
       const refinement=reference&&data.refineExamples?{examples:data.examples,frame:data.exampleFrame}:null;
-      const candidates=[];let truncated=0,areaInput;
+      const passes=[],supportScore=.05;
+      let truncated=0,areaInput;
       for(const [index,crop] of windows.entries()){
         post({phase:'processing',pass:index+1,passes:windows.length});
         const target=prepare(data.bitmap,crop);
         if(!index&&data.appearance==='positive')areaInput=target;
         const out=await autoRunModel(ort,session,target.pixels,mask,reference?.pixels,promptCache,refinement);
-        const pass=autoCandidates(out.boxes,out.scores,target.m,data.threshold,1000,b=>{
+        // Keep the same supporting boxes at every sensitivity, including in
+        // the live preview. Below-threshold boxes can only supply geometry.
+        const threshold=index===0?data.threshold:Math.min(data.threshold,supportScore);
+        const pass=autoCandidates(out.boxes,out.scores,target.m,threshold,1000,b=>{
           const mapped=autoMapCandidate(b,crop,windows[0],data.bitmap);
           return mapped&&detectionRegionContains(data.region,mapped)?mapped:null;
         });
-        candidates.push(...pass.candidates);truncated+=pass.truncated;
+        passes.push(pass.candidates);truncated+=pass.truncated;
       }
       // Publish only after every pass succeeded. A capped pass also blocks replacement.
-      const result=windows.length===1?{candidates,truncated}:autoSuppress(candidates,1000,true);
-      if(windows.length>1)result.truncated+=truncated;
+      const result=windows.length===1?{candidates:passes[0],truncated:0}
+        :autoMergeTiles(passes,windows,data.bitmap,data.threshold,supportScore);
+      result.truncated+=truncated;
       if(data.appearance){
         if(reference){
           const examples=refinement?.aligned||data.examples;
@@ -3774,7 +3813,7 @@ function autoMovePinch(){
   const z=Math.max(1,Math.min(8,autoPinch.view.zoom*Math.hypot(b.x-a.x,b.y-a.y)/autoPinch.distance));
   autoSetView(z,(a.screenU+b.screenU)/2-.5-(autoPinch.anchorU-.5)*z,(a.screenV+b.screenV)/2-.5-(autoPinch.anchorV-.5)*z);renderAutoViewTools();renderAutoPreview();
 }
-function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoRefineExamples,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoCandidates,autoColorProfile,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
+function autoWorkerSource(){return [autoRoundEven,autoLetterbox,autoValidRect,autoPromptMask,autoOverlap,autoRefineExamples,validDetectionRegion,detectionRegionContains,autoDetectionWindows,autoMapCandidate,autoSuppress,autoMergeTiles,autoCandidates,autoColorProfile,autoCheckTensor,autoRunModel].map(fn=>fn.toString()).join('\n')+'\n('+autoDetectWorker.toString()+')();'}
 function autoPreviewRotation(){return autoState.referenceEdit?0:(activeImage()?.adjustments.rotation||0)}
 function referenceEditCurrent(edit){
   return autoOwnerCurrent(edit.owner)&&(edit.create?!P.categories.includes(edit.category):P.categories.includes(edit.category))

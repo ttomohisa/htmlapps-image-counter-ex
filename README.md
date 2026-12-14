@@ -167,7 +167,7 @@ The check treats your marks as correct. Each detection can match one mark with a
 For small objects, try these options in **Detection**. Both use the original pixels before display corrections.
 
 - To zoom in on part of a photo, open **Detection settings → Detection area**, outline the area and save. Leave some space around objects near the edges.
-- For a more thorough scan, check **High accuracy** before starting detection. It scans the photo or selected area once, then scans four overlapping sections and combines matching boxes. This takes longer and is off by default. Check for misses and double counts.
+- For a more thorough scan, check **High accuracy** before starting detection. It scans the photo or selected area once, then scans four overlapping sections. When a section cuts an object short, the app looks for a matching full box in a neighboring section before combining duplicates. This takes longer and is off by default. Check for misses and double counts.
 
 High accuracy applies to the current photo, filtered list and all-photo runs. This choice stays out of saved work.
 

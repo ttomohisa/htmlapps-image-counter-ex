@@ -974,6 +974,51 @@ test('overlap removes clipped inner edges, keeps the photo edge and merges befor
   assert.deepEqual(plain(r),{candidates:[better],truncated:1});
 });
 
+test('a partial tile box borrows the best matching geometry across the cut at every sensitivity',()=>{
+  const c=core(),bitmap={width:1000,height:1000},windows=c.autoDetectionWindows(bitmap,undefined,true);
+  const piece=box(.5,.47,.048,.06,.8),full=box(.5,.47,.1,.06,.1);
+  const other={...full,w:.11,score:.05},unrelated=box(.8,.8,.05,.05,.06);
+  // Both the adjacent and diagonal sections see this object. Only the piece
+  // clears the strict threshold. Neither support can add another detection.
+  const passes=[[],[piece],[other],[],[full,unrelated]];
+  const preview=c.autoMergeTiles(passes,windows,bitmap,.01,.05);
+  assert.deepEqual(plain(preview),{candidates:[{...full,score:.8},unrelated],truncated:0});
+  for(const threshold of [.05,.1,.25]){
+    const result=c.autoMergeTiles(passes,windows,bitmap,threshold,.05);
+    assert.deepEqual(plain(result.candidates),plain(preview.candidates.filter(b=>b.score>=threshold)));
+  }
+  assert.equal(piece.w,.048);assert.equal(full.score,.1);
+});
+
+test('repair respects the leading edge of a lower tile in a portrait detection area',()=>{
+  const c=core(),bitmap={width:400,height:800},region={x:.25,y:.5,w:.5,h:.5};
+  const windows=c.autoDetectionWindows(bitmap,region,true);
+  // The lower tile starts at pixel 580. Both boxes end at pixel 597.
+  const piece=box(.3,581/800,.1,16/800,.75),full=box(.3,557/800,.1,40/800,.05);
+  const result=c.autoMergeTiles([[],[full],[],[piece],[]],windows,bitmap,.25,.05);
+  assert.deepEqual(plain(result.candidates),[{...full,score:.75}]);
+});
+
+test('a cut alone, an outer edge or an unreliable match cannot change a box',()=>{
+  const c=core(),bitmap={width:1000,height:1000},windows=c.autoDetectionWindows(bitmap,undefined,true);
+  const piece=box(.5,.47,.048,.06,.8),full=box(.5,.47,.1,.06,.1);
+  function unchanged(b,support,index=2){
+    const passes=[[],[b],[],[],[]];
+    if(support)passes[index].push(support);
+    const result=c.autoMergeTiles(passes,windows,bitmap,.01,.05);
+    assert.deepEqual(plain(result.candidates[0]),b);
+  }
+  unchanged(piece);
+  unchanged(piece,full,0); // whole-area pass
+  unchanged(piece,full,3); // same side of the vertical cut
+  unchanged(piece,{...full,score:.049});
+  unchanged(piece,{...full,x:.508}); // too little containment
+  unchanged(piece,{...full,h:.08}); // wrong height
+  unchanged(piece,{...full,y:.452},4); // also at a cut
+  unchanged({...piece,w:.04},full); // too far from the internal edge
+  unchanged({...piece,x:0},{...full,x:0},3);
+});
+
 for(const fail of [false,true])test('high accuracy runs all five passes with one prompt, final pass failure = '+fail,async()=>{
   const c=core(),f=runtimeFixture(),messages=[],draws=[];
   Object.assign(f.ort,{env:{wasm:{}},InferenceSession:{create:async()=>f.session}});
@@ -982,6 +1027,10 @@ for(const fail of [false,true])test('high accuracy runs all five passes with one
   f.session.run=async feeds=>{
     const out=await run(feeds);
     out.boxes.data.set([160,160,320,320]);out.scores.data[0]=fail&&f.calls()===6?NaN:.9;
+    // The left tile stops two model pixels short of the seam. Only the
+    // right tile sees the complete box, with a score below the run threshold.
+    if(f.calls()===3){out.boxes.data.set([556,20,638,100],4);out.scores.data[1]=.75}
+    if(f.calls()===4){out.boxes.data.set([32,20,212,100],4);out.scores.data[1]=.1}
     return out;
   };
   Object.assign(c,{self:{postMessage:data=>messages.push(data)},performance:{now:()=>0},Blob,
@@ -992,16 +1041,20 @@ for(const fail of [false,true])test('high accuracy runs all five passes with one
   await c.autoDetectWorker();
   const bitmap={width:1280,height:1280,close(){this.closed=true}},referenceBitmap={...bitmap,width:640,height:640};
   await c.self.onmessage({data:{batch:true,requestId:1,bitmap,referenceBitmap,examples:[box(0,0,1,1)],
-    backend:'wasm',precision:'fp32',threshold:.05,highDetail:true,region:{x:.5,y:.5,w:.5,h:.5}}});
+    backend:'wasm',precision:'fp32',threshold:.25,highDetail:true,region:{x:.5,y:.5,w:.5,h:.5}}});
   assert.equal(f.calls(),6);assert.ok(bitmap.closed&&referenceBitmap.closed);
   assert.ok(f.tensors.every(t=>t.disposed));
   assert.deepEqual(draws,[[0,0,640,640],[640,640,640,640],[640,640,352,352],[928,640,352,352],[640,928,352,352],[928,928,352,352]]);
   assert.deepEqual(messages.slice(0,-1).map(m=>[m.phase,m.pass,m.passes]),[1,2,3,4,5].map(n=>['processing',n,5]));
   const last=messages.at(-1);
   if(fail){assert.equal(last.phase,'error');assert.equal(last.code,'autoInvalidOutput');return}
-  assert.equal(last.phase,'result');assert.equal(last.candidates.length,5);
+  assert.equal(last.phase,'result');assert.equal(last.candidates.length,6);
   assert.equal(last.candidates[0].x,.625);assert.equal(last.candidates[0].w,.125);
   assert.equal(last.candidates[4].x,(928+352/4)/1280);
+  const repaired=last.candidates[5];
+  assert.equal(repaired.score,.75);
+  assert.ok(Math.abs(repaired.x-(928+32*.55)/1280)<1e-10);
+  assert.ok(Math.abs(repaired.w-180*.55/1280)<1e-10);
 });
 test('reference adjustment requires several nearby proposals and takes median edges without editing the source',()=>{
   const c=core(),original=Object.freeze(box(.25,.25,.25,.25));

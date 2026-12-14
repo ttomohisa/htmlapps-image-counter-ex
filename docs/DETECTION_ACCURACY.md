@@ -1,5 +1,18 @@
 # Detection accuracy
 
+## High accuracy at section boundaries
+
+The comparison below isolates the change to boxes cut short at internal section boundaries. Both runs use High accuracy, High exclusion strength with the existing color and size check, and sensitivity 50. They use the two nut-and-washer photos, example variations and lighting conditions described below. A trial passes only when it has **zero false positives and zero misses**. Equal counts can hide a miss paired with a false positive.
+
+| Inputs | Trials | Passed before → after | False positives | Misses |
+|---|---:|---:|---:|---:|
+| Original photos | 108 | 98 → 108 | 6 → 0 | 10 → 0 |
+| Six simulated lighting changes | 648 | 520 → 618 | 170 → 51 | 91 → 54 |
+
+The same photos recur across trials. Matching across sections cannot help when no section sees the full object. With partial desaturation, only 15 of 432 trials passed both before and after.
+
+At sensitivity 50 the false positive and miss counts stayed unchanged on 1,932 trials with 164 Open Images photos and 1,280 additional vehicle trials with 80 photos. Without exclusions, five of 2,912 trials across 208 photos changed their match counts, all on one photo. These checks provide little evidence of gains on unrelated subjects.
+
 ## High exclusion strength for repeated parts
 
 Compare the same High setting before and after the color and size check, at sensitivity 50. The two target photos contain 16 and 14 nuts mixed with washers. Take one or four examples from a separate nine-nut photo. For each of nine starting points and three variations of the example boxes, use a detected washer on one target as the exclusion on the other. Count a nut once when a detection center lands inside its label. Exact count compares totals only, so misses and false positives are listed separately.
