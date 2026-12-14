@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
 
 - Keep the entire photo tappable after detection. Type and note buttons sit below the photo, and phone controls scroll independently. Tapping a marker no longer triggers a newly opened action under the finger. Keep the same framing and comparison through manual corrections and history. The comparison slider fits on short landscape screens. **Done & next** completes the photo and advances within the current filter without clearing review flags.
 

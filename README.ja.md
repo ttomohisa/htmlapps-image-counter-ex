@@ -8,7 +8,7 @@
 
 [English README](README.md)
 
-> **モデル内蔵版 — 2.1.0。** 6.44 MiBのYOLOE-26nを単一HTMLに内蔵しています。追加のモデル選択は不要です。1.1.0-dev.3はユーザーからAndroid Chromeで動作良好との報告があります。その後に追加した写真中心の作業画面・検出・写真確認・写真の絞り込み・一括削除・見本編集・ピンチ操作は実機確認待ちです。
+> **モデル内蔵版 — 2.2.0。** 6.44 MiBのYOLOE-26nを単一HTMLに内蔵しています。追加のモデル選択は不要です。1.1.0-dev.3はユーザーからAndroid Chromeで動作良好との報告があります。その後に追加した写真中心の作業画面・検出・写真確認・写真の絞り込み・一括削除・見本編集・ピンチ操作は実機確認待ちです。
 
 写真の中のものを、**手動または自動検出で数える**ための単一HTMLアプリです。点・矩形のマーカーで「どこまで数えたか」を残し、迷った対象は要確認にして後から見直せます。選択した画像はアプリからサーバーへアップロードされません。
 
@@ -422,7 +422,7 @@ Copyright © 2026 ttomohisa
 
 見本の枠をタップすると編集できます。倍率を押すと100%に戻ります。終了した検出の詳細は「検出」パネルで確認できます。
 
-最新の公開版は[GitHub Release](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest)から取得できます。変更点は[v2.1.0のリリースノート](docs/RELEASE_V2_1_0.md)、Android実機での確認項目は[実機テスト手順](docs/ANDROID_FILE_TEST.md)を参照してください。
+最新の公開版は[GitHub Release](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest)から取得できます。変更点は[v2.2.0のリリースノート](docs/RELEASE_V2_2_0.md)、Android実機での確認項目は[実機テスト手順](docs/ANDROID_FILE_TEST.md)を参照してください。
 
 
 ### 作業ファイルの保護（v2.0.1）
