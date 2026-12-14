@@ -20,7 +20,13 @@ The photo position indicator opens thumbnails. In portrait the list and tools op
 
 To add another view of the same object, select the same type on another photo and choose **Add examples from this photo**. Box the object and choose **Save & detect** to use all saved examples.
 
-Tap Point, Rectangle or Pan in the counting controls. After detection, choose **Compare with original** and slide the divider to inspect markers against the same photo.
+**Review and correct a count**
+
+1. Open **Compare with original** and drag the divider to check every number, even if some markers are hidden in the workspace.
+2. Return to the photo. In **Point** mode, tap a missed object to add it. Tap an extra number to delete it. You can compare again at the same position and zoom after adding, deleting, undoing or redoing.
+3. **Done & next** completes this photo and opens the next one matching the current filter. If there is no next match, choose **Complete**. Resolve any review flags first. To just browse photos, use the arrows above the photo.
+
+On a phone, open **Detection** after counting to rerun, adjust sensitivity, manage examples or correct results. You can scroll the controls independently on small screens.
 
 Choose **View all** beside the counting controls to manage examples across types. Check the green box on the source photo, switch to **Crop** or edit an individual example.
 
@@ -46,7 +52,7 @@ Undo / Redo results also auto-save. Resetting image corrections returns the imag
 - **Count manually, without losing your place** — Tap to place point markers or drag rectangles around objects. Each marker is one count.
 - **Correct mistakes after counting** — Move point markers, move or resize rectangles, change the marker type, delete a marker, and use Undo / Redo. Interrupted pointer actions discard pending counts and restore moved/resized geometry without clearing redo. Starting a pinch also discards an unfinished marker edit.
 - **Correct several markers at once** — Select a number, extend the selection by tapping or drawing a range, and remove the selected markers in one undoable step.
-- **Switch counting types directly on the image** — Use the translucent type dock on the canvas, or number keys `1`–`9` on desktop. The dock can be minimized when it covers an object.
+- **Switch counting types** — The type and note buttons sit below the photo, away from the objects being counted. On desktop, you can also use keys `1`–`9`.
 - **Flag uncertain items for later review** — Add an independent **Needs review** flag without changing the marker type or count. Images with unresolved review markers cannot be marked complete.
 - **Work through multiple photos** — Move between photos with the arrows or open the thumbnail list. Set completion separately when a photo is finished.
 - **Adjust hard-to-see photos without changing the original** — Brightness, contrast, grayscale, and 90° rotation are non-destructive and are preserved in exports.
@@ -142,7 +148,7 @@ Sets contain complete reduced source photos, including areas outside the boxes, 
 
 ### Use corrections on future photos
 
-Choose **Correct results** after counting, or **Detection → Correct detections**. After finding missed items you can also choose **Use these examples next time** to carry over the items and selected matches.
+Choose **Correct results** after counting (**Detection → Correct results** on a phone), or **Detection → Correct detections** from the tools panel. After finding missed items you can also choose **Use these examples next time** to carry over the items and selected matches.
 
 1. Box or tap missed items. Tap unwanted white boxes to exclude them. Choose up to three of each per correction. Manual, edited and flagged marks and other types stay intact.
 2. Choose separately whether to reuse missed items and exclusions. Uncheck both to correct this photo only.

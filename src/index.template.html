@@ -197,9 +197,9 @@ html:has(#autoDlg:modal),body:has(#autoDlg:modal){overflow:hidden}
 @media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.main:has(#workspace:not([hidden])){padding:6px 6px calc(78px + env(safe-area-inset-bottom))}.workspace{display:grid;grid-template-columns:minmax(0,1fr);height:calc(100dvh - 144px - env(safe-area-inset-bottom));min-height:420px;gap:0}.workspace .viewer{grid-area:1/1}.workspace-inspector{grid-area:1/1;z-index:10}.workspace .history-bar{padding:5px;gap:4px}.workspace .history-btn{display:none}.workspace .mode-group{display:flex;flex:1 0 100%;gap:3px}.workspace .mode-group .btn{flex:1;min-width:0;min-height:40px;padding:5px 4px;gap:4px;font-size:12px}.workspace .mode-group .btn svg{width:16px}.workspace .history-spacer{display:none}.workspace .history-bar>button{min-height:32px;height:32px}.workspace-tools{padding:5px;gap:4px}.workspace-tools .btn{font-size:11px;padding:5px 7px;min-height:36px}.workspace-tool-spacer{display:none}.workspace-tools #exportBtn{margin-left:auto}.workspace-tools #exportBtn svg{display:none}.workspace .viewer-head{padding:5px 7px}.workspace .image-title span{display:block;font-size:10px}.workspace .review-toolbar{padding:4px 5px;gap:4px}.workspace .review-toolbar .btn{font-size:10px;padding:4px 6px;min-height:32px}.workspace .review-selection-count{font-size:10px}.workspace .photo-review{padding:4px 6px;gap:4px;flex-wrap:wrap;font-size:11px}.workspace .photo-review .btn{font-size:10px;padding:3px 6px;min-height:30px}.workspace .canvas-wrap{min-height:180px}.workspace .image-memo-bar{position:absolute;inset:0;max-height:100%;width:100%;overflow:auto}.mobile-bar{grid-template-columns:repeat(5,1fr)}.mobile-bar .mob-action{min-height:48px}.header-in{min-height:54px;padding:6px 10px}.brand-name{font-size:14px}.workspace-tools p{font-size:10px}.inspector-body{padding:14px}.inspector-head .icon-btn{width:auto;min-width:44px;height:40px;font-size:12px}.workspace .canvas-complete .long{display:none}.workspace .canvas-complete .short{display:inline}}
 @media(max-width:360px){.workspace-tools #workspaceSetup{display:inline-flex}.workspace .history-bar>button{flex:1}.workspace .photo-review-actions{flex:1}.workspace .review-toolbar{flex-wrap:wrap}.workspace .review-selection-actions{margin-left:auto}}
 /* Compact photo context: metadata stays with its photo; review actions stay beside selection. */
-.workspace-toolbar{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:5px 8px;gap:4px}.workspace-toolbar .history-bar{padding:0;border:0;flex:1;gap:4px}.workspace-toolbar .workspace-tools{padding:0;border:0;flex:0 1 auto;margin-left:auto;justify-content:flex-end;flex-wrap:nowrap}.workspace-toolbar .workspace-tools p{display:none}.workspace-toolbar .workspace-tool-spacer{display:none}.workspace-context{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 8px;gap:4px}.workspace-context .photo-review,.workspace-context .review-toolbar{padding:0;border:0;background:transparent}.workspace-context .photo-review{margin-left:auto;order:2}.workspace-context .review-toolbar{flex:1}.workspace-context .review-selection-actions button:disabled{display:none}.workspace-context .review-toolbar .review-hint{display:none}.image-title #photoReviewCount{display:inline;color:var(--accent);font-size:11px}.image-title #currentImageMeta{display:inline;font-size:10px;margin-right:8px}.workspace-context .photo-review .btn{min-height:32px}.workspace-toolbar .btn{white-space:nowrap}.workspace-toolbar .mode-group .btn{min-width:52px;padding-inline:7px}.workspace-toolbar .history-spacer{display:none}.workspace-toolbar #exportBtn{padding-inline:8px}.workspace-toolbar #workspaceSetup{padding-inline:7px}.workspace-tools #mobileReviewNotice:not(:empty){display:block;position:absolute;left:12px;bottom:72px;z-index:8;max-width:calc(100% - 24px);padding:5px 8px;border-radius:8px;background:var(--surface);pointer-events:none}.viewer{position:relative}
+.workspace-toolbar{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:5px 8px;gap:4px}.workspace-toolbar .history-bar{padding:0;border:0;flex:1;gap:4px}.workspace-toolbar .workspace-tools{padding:0;border:0;flex:0 1 auto;margin-left:auto;justify-content:flex-end;flex-wrap:nowrap}.workspace-toolbar .workspace-tools p{display:none}.workspace-toolbar .workspace-tool-spacer{display:none}.workspace-context{display:flex;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 8px;gap:4px}.workspace-context .photo-review,.workspace-context .review-toolbar{padding:0;border:0;background:transparent}.workspace-context .photo-review{margin-left:auto;order:2}.workspace-context .review-toolbar{flex:1}.workspace-context .review-selection-actions button:disabled{display:none}.workspace-context .review-toolbar .review-hint{display:none}.image-title #photoReviewCount{display:inline;color:var(--accent);font-size:11px}.image-title #currentImageMeta{display:inline;font-size:10px;margin-right:8px}.workspace-context .photo-review .btn{min-height:32px}.workspace-toolbar .btn{white-space:nowrap}.workspace-toolbar .mode-group .btn{min-width:52px;padding-inline:7px}.workspace-toolbar .history-spacer{display:none}.workspace-toolbar #exportBtn{padding-inline:8px}.workspace-toolbar #workspaceSetup{padding-inline:7px}.viewer{position:relative}
 @media(max-width:1100px) and (min-width:901px){.workspace-toolbar .workspace-tools{flex-basis:100%}}
-@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.workspace-toolbar{display:block;padding:0}.workspace-toolbar .history-bar{padding:5px}.workspace-toolbar .workspace-tools{display:flex;padding:4px 5px;flex-wrap:wrap;border-top:1px solid var(--line)}.workspace-toolbar #exportBtn{display:none}.workspace-toolbar .workspace-tools #mobileReviewToggle{margin-right:auto}.workspace-toolbar .mode-group .btn{min-width:0;padding:5px 4px}.workspace-context{padding:4px 5px;gap:4px}.workspace-context .review-toolbar{flex-wrap:wrap;gap:3px}.workspace-context .photo-review .btn{min-height:30px;padding:3px 6px;font-size:10px}.workspace-context .photo-review-actions{gap:3px}.workspace-context .review-toolbar .btn{min-height:30px}.workspace-context .review-selection-count{display:none}.workspace-context:has(.review-selection-actions button:not(:disabled)) .review-selection-count{display:inline}.workspace-context .photo-review{flex:none}.workspace-context .review-kind{gap:2px}.workspace-context #reviewPhoto{max-width:110px}.workspace .viewer-head{min-height:43px}.workspace .image-title strong{font-size:12px}.workspace .viewer-head-actions .icon-btn{width:30px;height:34px}.workspace-tools #mobileReviewNotice:not(:empty){bottom:65px;font-size:10px}.workspace .history-bar .mode-group{flex-basis:100%}}
+@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.workspace-toolbar{display:block;padding:0}.workspace-toolbar .history-bar{padding:5px}.workspace-toolbar .workspace-tools{display:flex;padding:4px 5px;flex-wrap:wrap;border-top:1px solid var(--line)}.workspace-toolbar #exportBtn{display:none}.workspace-toolbar .workspace-tools #mobileReviewToggle{margin-right:auto}.workspace-toolbar .mode-group .btn{min-width:0;padding:5px 4px}.workspace-context{padding:4px 5px;gap:4px}.workspace-context .review-toolbar{flex-wrap:wrap;gap:3px}.workspace-context .photo-review .btn{min-height:30px;padding:3px 6px;font-size:10px}.workspace-context .photo-review-actions{gap:3px}.workspace-context .review-toolbar .btn{min-height:30px}.workspace-context .review-selection-count{display:none}.workspace-context:has(.review-selection-actions button:not(:disabled)) .review-selection-count{display:inline}.workspace-context .photo-review{flex:none}.workspace-context .review-kind{gap:2px}.workspace-context #reviewPhoto{max-width:110px}.workspace .viewer-head{min-height:43px}.workspace .image-title strong{font-size:12px}.workspace .viewer-head-actions .icon-btn{width:30px;height:34px}.workspace .history-bar .mode-group{flex-basis:100%}}
 .quick-progress{position:fixed;top:72px;right:24px;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 96px);overflow:auto;margin:0;z-index:80;overscroll-behavior:contain;box-shadow:0 12px 48px #102c2530}.quick-progress-head{position:sticky;top:-12px;background:var(--surface);z-index:1;padding-block:6px}.quick-progress-head .btn{flex-shrink:0}@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.quick-progress{top:62px;right:8px;width:calc(100vw - 16px);max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))}.quick-progress-head{top:-10px}}
 .workspace-detection-hint{flex:none;margin:0;padding:5px 10px;border-bottom:1px solid var(--line);background:var(--warn-soft);color:var(--warn);font-size:12px;overflow-wrap:anywhere}.inspector-body .quick-reference-hint[data-blocked="true"]{padding:8px;border-radius:8px;background:var(--warn-soft);color:var(--warn)}
 @media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){body:has(#workspace:not([hidden])) .header-in{padding-inline:10px}.workspace-detection-hint{padding:4px 7px;font-size:11px}.inspector-body .auto-launch>*,.inspector-body .auto-launch #autoOpen{order:0}.workspace-toolbar .workspace-tools{margin-left:0}}
@@ -315,11 +315,11 @@ body:has(#startScreen:not([hidden]))>footer{width:min(760px,100%);padding-inline
 .workspace-tools #workspaceDetect:disabled{opacity:.55}
 #photoExampleLayer{position:absolute;inset:0;z-index:22;touch-action:none;cursor:crosshair}
 .viewer:has(#photoExampleLayer:not([hidden])) :is(.mode-guide,.canvas-cat-dock,.canvas-top-actions,.marker-pop,.image-memo-bar){display:none}
-.photo-example-tools,.photo-detection-result{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;border-top:1px solid var(--line);background:var(--surface);font-size:.83rem}
-.photo-example-tools p{margin:0;flex:1 1 16em}.photo-example-tools .btn,.photo-detection-result .btn{min-height:40px}
-.photo-detection-result{color:var(--text);background:var(--soft)}#photoDetectionSummary{font-weight:650;flex:1 1 10em}
-@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.photo-example-tools,.photo-detection-result{padding:4px 8px}.photo-example-tools p{flex-basis:100%}.photo-example-tools .btn,.photo-detection-result .btn{min-height:44px}}
-.workspace-tools #mobileReviewNotice:not(:empty){bottom:100px}
+.photo-example-tools{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 12px;border-top:1px solid var(--line);background:var(--surface);font-size:.83rem}
+.photo-example-tools p{margin:0;flex:1 1 16em}.photo-example-tools .btn{min-height:40px}
+@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){.photo-example-tools{padding:4px 8px}.photo-example-tools p{flex-basis:100%}.photo-example-tools .btn{min-height:44px}}
+#mobileReviewNotice{flex:none;margin:0;padding:3px 8px;background:var(--warn-soft);color:var(--warn);font-size:12px}
+#mobileReviewNotice:empty{display:none}
 .workspace .inspector-head{padding:9px 6px}
 .workspace .inspector-tab{min-height:40px;font-size:.85rem}
 .workspace .inspector-body{padding:14px}
@@ -452,6 +452,15 @@ html:has(#referenceDlg[open]){overflow:hidden}
 #compareBase{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0);background:#dae1dc}
 .compare-stage i{position:absolute;inset:0 auto 0 var(--split);border-left:2px solid white;box-shadow:0 0 2px black;pointer-events:none}
 .compare-controls{padding:10px 16px}.compare-controls div{display:flex;justify-content:space-between;font-weight:650}.compare-controls input{width:100%;height:44px;accent-color:var(--accent)}
+/* Leave the full touch slider and the original/count labels in view. */
+@media(max-height:500px) and (orientation:landscape){
+  #compareDlg .dlg-head{padding:2px 12px;min-height:0}
+  #compareDlg .dlg-head h2{font-size:1rem;margin:0}
+  #compareDlg .dlg-close{height:44px;min-height:44px}
+  #compareDlg .compare-controls{padding:3px 12px 0;font-size:.8rem}
+  #compareDlg .compare-controls input{display:block;margin:0}
+  .compare-stage canvas{max-height:min(60dvh,calc(100dvh - 160px))}
+}
 @media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){
   .workspace:not(.inspector-open) .viewer>.canvas-stage{order:-1}
   .workspace:not(.inspector-open) .workspace-controls>.viewer-head{order:-2}
@@ -517,10 +526,83 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
 .result-actions{display:flex;justify-content:space-between;gap:10px}
 @media(max-width:480px){.head-actions #saveState{max-width:7em;font-size:10px!important}}
 
+/* The dock is part of layout, not a floating hit target on top of the photo. */
+.workspace .canvas-stage>.canvas-cat-dock{
+  position:static;flex:none;align-self:stretch;max-width:none;width:auto;min-height:46px;
+  padding:3px 6px;gap:5px;border:0;border-radius:0;background:var(--surface);
+  backdrop-filter:none;box-shadow:none;transition:none;touch-action:auto;pointer-events:auto
+}
+.workspace .canvas-stage .canvas-cat-row{flex:1;max-width:none;position:relative}
+.canvas-cat-dock .canvas-top-actions{position:static;flex:none}
+.canvas-cat-dock .canvas-memo-btn{box-shadow:none;backdrop-filter:none}
+.workspace .canvas-cat-dock.collapsed{justify-content:flex-end;min-height:38px}
+.workspace .canvas-cat-dock.collapsed .canvas-memo-btn{height:34px;min-height:34px}
+.photo-workflow{display:contents}
+#photoExtraTools{display:grid;grid-template-columns:auto minmax(0,1fr);flex:none}
+#photoExtraTools .reference-summary{grid-column:2;min-width:0}
+#photoExtraTools .workspace-tools{grid-column:1/-1}
+.workspace .workspace-toolbar{padding-block:6px}
+.workspace-toolbar .mode-guide{flex:1 1 9em;padding:0}
+/* Keep brief notifications and their Undo action away from the photo and controls. */
+body:has(#workspace:not([hidden])) .toast{
+  inset:3px 0 auto;margin-inline:auto;width:fit-content;max-height:54px;
+  padding-block:4px;overflow-y:auto;overscroll-behavior:contain
+}
+body:has(#workspace:not([hidden])) .toast button{min-height:36px}
+.photo-review-strip,.review-brief,.review-actions,.photo-corrections{display:flex;align-items:center;gap:6px;min-width:0}
+.photo-review-strip,.photo-corrections{flex:none;padding:4px 10px;border-top:1px solid var(--line)}
+.photo-review-strip{justify-content:space-between;background:var(--soft);font-size:.82rem;font-weight:650;line-height:1.35}
+.review-brief{min-height:42px;flex:1;justify-content:space-between;overflow-wrap:anywhere}
+#photoDetectionResult{max-height:42px;overflow-y:auto;overscroll-behavior:contain}
+.review-actions{flex:none}
+.photo-review-strip .btn,.photo-corrections .btn{min-height:42px}
+#photoDetectionUndo{min-width:0;max-width:55%;flex:none;white-space:normal;padding:4px;background:transparent;border-color:transparent;color:var(--accent)}
+#photoDetectionUndo:hover{background:var(--surface)}
+#reviewMore{display:none}
+@media(max-width:900px), (max-width:1024px) and (max-height:500px) and (orientation:landscape){
+  #photoExtraTools{display:contents}
+  body:has(#workspace:not([hidden])) .toast{max-height:48px}
+  .workspace.inspector-open .photo-workflow,.workspace.inspector-open #mobileReviewNotice{display:none}
+  .workspace:not(.inspector-open) .photo-workflow{
+    display:block;flex:none;max-height:min(42dvh,max(165px,calc(100dvh - 445px - env(safe-area-inset-bottom))));
+    overflow-y:auto;overscroll-behavior:contain
+  }
+  .workspace:not(.inspector-open) .photo-workflow:has(.photo-review-strip:not([hidden])){
+    height:176px;max-height:40dvh
+  }
+  .workspace .workspace-toolbar{padding:5px 6px 0}
+  .workspace:not(.inspector-open) .canvas-wrap{min-height:0}
+  .workspace .canvas-cat-row .fast-cat{gap:5px;padding-inline:6px;min-height:38px}
+  .photo-review-strip{display:block;padding:0 7px 6px}
+  .review-actions .btn,.photo-corrections .btn{flex:1 1 0;min-width:0;font-size:12px;padding:3px;min-height:44px}
+  #reviewMore{display:inline-flex;gap:5px}
+  #reviewMore::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 0 0 2px;flex:none}
+  #reviewMore[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+  #reviewMore[aria-expanded=true]::after{transform:rotate(225deg);margin-top:3px}
+  .photo-review-strip:not([hidden]):has(#reviewMore[aria-expanded=false])+#photoExtraTools{display:none}
+  .workspace .mode-guide{padding:3px 5px 5px;font-size:12px}
+  .review-brief{padding-inline:3px}
+  .photo-corrections{padding:6px 7px}
+}
+@media(max-width:390px) and (max-height:650px){
+  .workspace:not(.inspector-open) .photo-workflow:has(.photo-review-strip:not([hidden])){height:150px}
+  .workspace:not(.inspector-open) .mode-guide{position:absolute;clip-path:inset(50%);height:1px;width:1px;padding:0;overflow:hidden}
+  .workspace .viewer-head{padding-block:3px}
+  .workspace .workspace-toolbar{padding:3px}
+  .workspace .canvas-cat-row .fast-cat{padding-inline:4px;gap:4px}
+  .workspace .canvas-cat-row .fast-name{max-width:68px}
+}
+@media(max-width:559px) and (max-height:540px){
+  .workspace:not(.inspector-open){min-height:320px}
+  .workspace:not(.inspector-open) .photo-workflow{max-height:clamp(96px,calc(100dvh - 410px),130px)}
+  .workspace:not(.inspector-open) .photo-workflow:has(.photo-review-strip:not([hidden])){display:flex;flex-direction:column;height:99px}
+  .workspace .photo-review-strip{order:-1}
+  .workspace .photo-workflow:has(.photo-review-strip:not([hidden]))>.workspace-toolbar{order:1}
+}
 /* On regular screens, the photo follows its header and desktop tools. */
 .workspace-controls{display:contents}
 @media(min-width:901px){
-  .workspace-controls>:is(.viewer-head,.workspace-toolbar,.mode-guide,.workspace-context){order:-1}
+  .workspace-controls :is(.viewer-head,.workspace-toolbar,.workspace-context,#mobileReviewNotice){order:-1}
 }
 .workspace.inspector-open .workspace-controls>.viewer-head{order:-2}
 @media(min-width:560px) and (max-width:1024px) and (max-height:500px) and (orientation:landscape){
@@ -533,24 +615,25 @@ body:not(:has(#workspace:not([hidden]))) #saveState{display:none}
   .workspace .viewer{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) var(--rail);grid-template-rows:minmax(0,1fr)}
   .workspace .canvas-stage{grid-area:1/1;min-width:0;min-height:0}
   .workspace .canvas-wrap{min-height:0}
-  .workspace .canvas-stage>.canvas-cat-dock{
-    position:static;transform:none;align-self:stretch;flex:none;max-width:100%;width:auto;
-    padding:3px 6px;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--surface)
-  }
-  .workspace .canvas-stage .canvas-cat-row{flex:1}
-  .workspace .canvas-stage .canvas-cat-dock.collapsed{align-self:flex-start}
-
+  .workspace:not(.inspector-open) .photo-workflow{display:contents}
   .workspace-controls{grid-area:1/2;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;min-width:0;border-left:1px solid var(--line)}
-  .workspace-controls>*{flex-shrink:0;order:0}
+  .workspace-controls>*,.workspace-controls .photo-workflow>*,.workspace-controls #photoExtraTools>*{flex-shrink:0;order:0}
+  body:has(#workspace:not([hidden])) .toast{max-height:38px;padding-block:0}
   .workspace-controls .viewer-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:5px 8px}
   .workspace-controls .photo-total{display:flex;align-items:center;gap:5px;border:0;padding:0}
   .workspace-controls .image-title{grid-area:2/1}
   .workspace-controls .image-title :is(#currentImageMeta,#photoReviewCount){display:none}
   .workspace-controls .viewer-head-actions{grid-area:1/2/3/3}
   .workspace-controls .photo-stepper{grid-area:3/1;justify-self:start}
-  .workspace-controls .photo-completion{grid-area:3/2;justify-self:end}
+  .workspace-controls .photo-completion{grid-area:3/2;justify-self:end;gap:3px;padding-inline:5px;font-size:12px}
+  .workspace-controls .photo-stepper .nav-arrow{width:32px}
+  .workspace-controls .photo-stepper .photo-position{padding-inline:2px;font-size:12px}
+  .workspace-controls #reviewMore{gap:2px;font-size:11px}
   .workspace-controls .workspace-tools{flex-wrap:wrap}.workspace-controls .workspace-tools .btn{min-width:0}
   .workspace-controls .reference-summary{flex-wrap:wrap;gap:2px 5px}
+  .workspace-controls .photo-workflow>.photo-review-strip,.workspace-controls #mobileReviewNotice{order:-1}
+  .workspace-controls>.viewer-head{order:-2}
+  .workspace-controls .photo-workflow:has(.photo-review-strip:not([hidden]))>.workspace-toolbar{order:1}
   .workspace.inspector-open{grid-template-columns:minmax(0,1fr) var(--rail)}
   .workspace.inspector-open .viewer{display:flex;flex-direction:column}
   .workspace.inspector-open .workspace-controls{display:contents}
@@ -746,9 +829,6 @@ span.miss-mark{pointer-events:none}
   #sensitivityDlg[data-miss] .pv-actions .btn{font-size:13px}
   #sensitivityDlg[data-miss] .pv-actions{grid-template-columns:3fr 5fr}
   #sensitivityDlg[data-miss] #pvVisibility{padding:2px;font-size:12px}
-  .photo-detection-result .btn{font-size:12px;padding-inline:6px}
-  .photo-detection-result #photoDetectionSummary{flex-basis:100%;line-height:1.25}
-  .photo-detection-result .btn{flex:1;padding:3px}
 }
 @media(max-width:360px),(max-height:650px){
   #missExamples>*{flex-basis:46px}
@@ -1114,7 +1194,7 @@ span.miss-mark{pointer-events:none}
 <section id="quickProgress" class="quick-progress" hidden tabindex="-1" aria-labelledby="quickProgressTitle"><div class="quick-progress-head"><strong id="quickProgressTitle"></strong><button id="quickCancel" class="btn small" type="button" data-i18n="quickStop">停止</button><button id="quickDismiss" class="btn small" type="button" data-i18n="close" hidden>閉じる</button></div><p id="quickProgressText" role="status" aria-live="polite"></p><progress id="quickProgressBar" max="1" value="0" data-i18n-aria-label="quickProgressLabel" aria-label="検出の進捗"></progress><details><summary data-i18n="quickResults">写真ごとの結果</summary><ol id="quickResults"></ol></details></section>
 <section id="workspace" class="workspace" hidden>
   <div class="viewer">
-    <div class="canvas-stage"><div id="canvasWrap" aria-describedby="modeGuide" class="canvas-wrap" data-mode="point" tabindex="0" aria-label="写真とマーカー" data-i18n-aria-label="reviewCanvas"><canvas id="canvas" class="canvas"></canvas><div id="photoExampleLayer" role="group" aria-labelledby="photoExampleHint" tabindex="-1" hidden></div><div class="canvas-top-actions"><button id="canvasMemoBtn" class="btn small memo-toggle canvas-memo-btn" type="button" aria-expanded="false" aria-label="画像メモ" title="画像メモ"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v13H9l-4 3V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="memo-dot" aria-hidden="true"></span></button></div><div id="markerPop" class="marker-pop" hidden><button id="moveMarker" class="btn small" type="button" data-i18n="moveMarker">移動</button><select id="markerCat" aria-label="マーカーの種類" data-i18n-aria-label="markerType"></select><button id="reviewMarker" class="icon-btn review-icon" type="button" aria-label="要確認にする" data-i18n-aria-label="reviewMarker" aria-pressed="false" title="要確認にする" data-i18n-title="reviewMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4m0 1h10l-2 4 2 4H6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5h10" stroke="currentColor" stroke-width="1.9"/></svg></button><button id="deleteMarker" class="icon-btn danger-icon" type="button" aria-label="マーカーを削除" data-i18n-aria-label="deleteMarker" title="マーカーを削除" data-i18n-title="deleteMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="selectMoreMarkers" class="btn small" type="button" data-i18n="selectMoreMarkers">複数選択</button></div></div><div id="imageMemoBar" class="image-memo-bar" hidden><div id="memoDragHandle" class="memo-bar-head"><div class="memo-bar-copy"><span class="memo-drag-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="7" r="1.4"/><circle cx="16" cy="7" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg></span><strong data-i18n="imageMemo">画像メモ</strong><span data-i18n="memoAutoSave">入力内容は自動保存されます</span></div><button id="memoClose" class="icon-btn" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><textarea id="imageNote" class="textarea" maxlength="2000" data-i18n-placeholder="memoPlaceholder" placeholder="棚番号、確認事項など"></textarea></div><div id="canvasCatDock" class="canvas-cat-dock"><div id="canvasCategoryRow" class="canvas-cat-row" aria-label="カウントの種類"></div><button id="canvasManageCats" class="canvas-cat-add" type="button" aria-label="種類を追加・管理" title="種類を追加・管理">＋</button><button id="canvasDockToggle" class="canvas-cat-toggle" type="button" aria-expanded="true" aria-label="種類ドックを小さくする" title="種類ドックを小さくする"><svg viewBox="0 0 24 24" fill="none"><path d="m7 9 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+    <div class="canvas-stage"><div id="canvasWrap" aria-describedby="modeGuide" class="canvas-wrap" data-mode="point" tabindex="0" aria-label="写真とマーカー" data-i18n-aria-label="reviewCanvas"><canvas id="canvas" class="canvas"></canvas><div id="photoExampleLayer" role="group" aria-labelledby="photoExampleHint" tabindex="-1" hidden></div><div id="markerPop" class="marker-pop" hidden><button id="moveMarker" class="btn small" type="button" data-i18n="moveMarker">移動</button><select id="markerCat" aria-label="マーカーの種類" data-i18n-aria-label="markerType"></select><button id="reviewMarker" class="icon-btn review-icon" type="button" aria-label="要確認にする" data-i18n-aria-label="reviewMarker" aria-pressed="false" title="要確認にする" data-i18n-title="reviewMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M6 21V4m0 1h10l-2 4 2 4H6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5h10" stroke="currentColor" stroke-width="1.9"/></svg></button><button id="deleteMarker" class="icon-btn danger-icon" type="button" aria-label="マーカーを削除" data-i18n-aria-label="deleteMarker" title="マーカーを削除" data-i18n-title="deleteMarker"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M9 7V4h6v3M8 10v7M12 10v7M16 10v7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="selectMoreMarkers" class="btn small" type="button" data-i18n="selectMoreMarkers">複数選択</button></div></div><div id="imageMemoBar" class="image-memo-bar" hidden><div id="memoDragHandle" class="memo-bar-head"><div class="memo-bar-copy"><span class="memo-drag-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="7" r="1.4"/><circle cx="16" cy="7" r="1.4"/><circle cx="8" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/><circle cx="8" cy="17" r="1.4"/><circle cx="16" cy="17" r="1.4"/></svg></span><strong data-i18n="imageMemo">画像メモ</strong><span data-i18n="memoAutoSave">入力内容は自動保存されます</span></div><button id="memoClose" class="icon-btn" type="button" aria-label="閉じる" data-i18n-aria-label="close"><svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><textarea id="imageNote" class="textarea" maxlength="2000" data-i18n-placeholder="memoPlaceholder" placeholder="棚番号、確認事項など"></textarea></div><div id="canvasCatDock" class="canvas-cat-dock"><div id="canvasCategoryRow" class="canvas-cat-row" aria-label="カウントの種類"></div><button id="canvasManageCats" class="canvas-cat-add" type="button" aria-label="種類を追加・管理" title="種類を追加・管理">＋</button><button id="canvasDockToggle" class="canvas-cat-toggle" type="button" aria-expanded="true" aria-label="種類ドックを小さくする" title="種類ドックを小さくする"><svg viewBox="0 0 24 24" fill="none"><path d="m7 9 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="canvas-top-actions"><button id="canvasMemoBtn" class="btn small memo-toggle canvas-memo-btn" type="button" aria-expanded="false" aria-label="画像メモ" title="画像メモ"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v13H9l-4 3V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="memo-dot" aria-hidden="true"></span></button></div></div></div>
     <div class="workspace-controls">
     <div class="viewer-head">
       <div class="photo-total" role="status" aria-atomic="true"><span data-i18n="photoTotal">この写真の合計</span><strong id="mobileCount">0</strong></div>
@@ -1124,12 +1204,16 @@ span.miss-mark{pointer-events:none}
         <button id="nextImage" class="icon-btn nav-arrow" type="button" aria-label="次の画像" data-i18n-aria-label="nextImage"><svg viewBox="0 0 24 24" fill="none"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <button id="completeBtn" class="btn photo-completion" type="button" aria-pressed="false" data-i18n-aria-label="photoCompletion"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="m6 10 3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="completeShort">完了</span></button>
       <div class="viewer-head-actions"><button id="fitBtn" class="icon-btn" type="button" aria-label="全体表示" data-i18n-aria-label="fit"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="mobileReviewToggle" class="btn small panel-toggle" type="button" aria-expanded="true" aria-controls="workspaceInspector"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M15 4v16" stroke="currentColor" stroke-width="1.8"/></svg><span id="workspacePanelLabel">ツールを閉じる</span></button></div></div>
+    <p id="mobileReviewNotice" role="status"></p>
+    <div id="photoWorkflow" class="photo-workflow">
     <div class="workspace-toolbar"><div id="countTools" class="count-tools">
       <div class="count-method"><label id="countMethodLabel" for="countingMethod" data-i18n="countMethodLabel">数え方</label><select id="countingMethod"><option value="point" data-i18n="pointMode">点を打つ</option><option value="rect" data-i18n="rectMode">枠で囲む</option></select></div>
       <div class="touch-methods"><button class="btn" data-touch-mode="point" data-i18n="pointMode" type="button">点を打つ</button><button class="btn" data-touch-mode="rect" data-i18n="rectMode" type="button">枠で囲む</button></div>
       <button id="panMode" class="btn small pan-toggle" type="button" aria-pressed="false" data-i18n="panPhoto">写真を移動</button>
-    </div><button id="cancelMarkerMove" class="btn small" type="button" data-i18n="cancel" hidden>キャンセル</button><div class="history-bar"><button id="undoBtn" aria-label="戻す" data-i18n-aria-label="undo" title="戻す" data-i18n-title="undo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M9 8 5 12l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h7.5a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="undo">戻す</span></button><button id="redoBtn" aria-label="やり直す" data-i18n-aria-label="redo" title="やり直す" data-i18n-title="redo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="m15 8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 12h-7.5a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="redo">やり直す</span></button></div>
-    </div><p id="modeGuide" class="mode-guide" aria-live="polite"></p>
+    </div><button id="cancelMarkerMove" class="btn small" type="button" data-i18n="cancel" hidden>キャンセル</button>
+      <p id="modeGuide" class="mode-guide" aria-live="polite"></p>
+      <div class="history-bar"><button id="undoBtn" aria-label="戻す" data-i18n-aria-label="undo" title="戻す" data-i18n-title="undo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M9 8 5 12l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h7.5a5 5 0 0 1 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="undo">戻す</span></button><button id="redoBtn" aria-label="やり直す" data-i18n-aria-label="redo" title="やり直す" data-i18n-title="redo" class="btn history-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="m15 8 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 12h-7.5a5 5 0 0 0-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-i18n="redo">やり直す</span></button></div>
+    </div>
     <div class="workspace-context">
 
 
@@ -1141,19 +1225,31 @@ span.miss-mark{pointer-events:none}
       <button id="photoExampleCancel" class="btn small" type="button" data-i18n="cancel">キャンセル</button>
     </div>
     <p id="workspaceDetectionHint" class="workspace-detection-hint" role="status" hidden></p>
-    <div id="photoDetectionResult" class="photo-detection-result" hidden>
-      <span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span>
-      <button id="fbPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="fbShort"></button>
-      <button id="missPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="missPick"></button>
-      <button id="comparePhoto" class="btn small" type="button" data-i18n="comparePhoto">元写真と比較</button>
-      <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
-      <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
+    <div id="photoReviewStrip" class="photo-review-strip" role="group" aria-label="確認して直す" data-i18n-aria-label="reviewCurrent" hidden>
+      <div class="review-brief">
+        <div id="photoDetectionResult" hidden><span id="photoDetectionSummary" role="status" aria-live="polite" aria-atomic="true"></span></div>
+        <span id="reviewCount" hidden></span>
+        <button id="photoDetectionUndo" class="btn small" type="button" hidden></button>
+      </div>
+      <div class="review-actions">
+        <button id="comparePhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="comparePhoto">元写真と比較</button>
+        <button id="reviewMore" class="btn small" type="button" aria-controls="photoExtraTools" aria-expanded="false" data-i18n="reviewMore">検出・見本</button>
+        <button id="reviewNext" class="btn small primary" type="button" hidden>完了して次へ</button>
+      </div>
     </div>
+    <div id="photoExtraTools">
+      <div id="photoCorrections" class="photo-corrections" hidden>
+        <button id="fbPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="fbShort"></button>
+        <button id="missPhoto" class="btn small" type="button" aria-haspopup="dialog" data-i18n="missPick"></button>
+        <button id="photoRetryExample" class="btn small" type="button" data-i18n="quickEditExamples" hidden>見本を編集</button>
+      </div>
     <div class="reference-summary" id="referenceSummary">
       <span id="referenceLabel"></span>
       <button type="button" id="showReferences" aria-haspopup="dialog"><span class="reference-faces" aria-hidden="true"></span><span data-i18n="viewExamples">一覧を見る</span></button>
     </div>
-    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>見本を囲んで数える</button><button type="button" class="btn small" id="workspacePreview" aria-haspopup="dialog" data-i18n-title="pvOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvShort"></span></button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button><p id="mobileReviewNotice" role="status"></p></div>
+    <div id="mobileReviewTools" class="workspace-tools"><button id="workspaceDetect" aria-describedby="workspaceDetectionHint" class="btn small" type="button" disabled>見本を囲んで数える</button><button type="button" class="btn small" id="workspacePreview" aria-haspopup="dialog" data-i18n-title="pvOpen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span data-i18n="pvShort"></span></button><button id="photoAppendExample" class="btn small" type="button" data-i18n="appendExamples" hidden>この写真から見本を追加</button><button id="exportBtn" class="btn small project-actions-btn" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0-4-4m4 4 4-4M5 16v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="exportShort">保存</span></button></div>
+    </div>
+    </div>
     </div>
     <div class="viewer-foot"><div id="nowCountingBar" class="now-counting"><span id="nowDot" class="now-dot"></span><div class="now-copy"><small data-i18n="nowCounting">今数えているもの</small><strong id="nowName">—</strong></div><div id="nowCount" class="now-number">0<small data-i18n="items">個</small></div></div><div id="categoryRow" class="category-row"></div><div class="category-hint"><span data-i18n="catHint">種類を1タップで切り替え。PCでは数字キー1〜9でも切り替えられます。</span><button id="manageCatsInline" type="button" data-i18n="manageTypes">種類を管理</button></div></div>
   </div>
@@ -1556,8 +1652,8 @@ span.miss-mark{pointer-events:none}
 <li data-i18n="landscapeHelp">スマホを横にすると左の写真を見ながら右側で操作できます。</li>
 <li data-i18n="galleryHelp">「一覧を見る」で見本を追加・編集・削除できます。見本が4個あり、複数の枠に広い余白があるときは、検出時だけ余白を狭めることがあります。保存した枠は変わりません。</li>
 <li data-i18n="setHelp"></li>
-<li data-i18n="compareHelp">作業画面でマーカーを隠していても、「元写真と比較」ではすべての番号を確認できます。</li>
-<li data-i18n="helpQuickFinish">写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。</li>
+<li data-i18n="compareHelp">検出後は「元写真と比較」で番号を確認。漏れは写真をタップして追加し、余分な番号はタップして削除します。</li>
+<li data-i18n="helpQuickFinish">写真を確認したら「完了」か「完了して次へ」を押します。「保存」で作業をHTMLに保存できます。</li>
 </ol>
 </section>
 <section class="dlg-section">
@@ -1653,16 +1749,16 @@ Object.assign(I18N.en,{photoFilterLabel:"Filter photos",photoFilterAll:'All',pho
 Object.assign(I18N.ja,{quickFiltered:'一覧の{count}枚を検出',mobileReviewShow:'設定・写真一覧を表示',mobileReviewHide:'写真の確認に戻る',mobileReviewHelp:'写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。',quickFilteredHelp:'「一覧の○枚を検出」は実行時点で写真一覧に表示される写真だけが対象です。検出で状態が変わっても、開始時の対象を最後まで処理します。'});
 Object.assign(I18N.en,{quickFiltered:'Detect list ({count})',mobileReviewShow:'Show settings / photos',mobileReviewHide:'Return to photo review',mobileReviewHelp:'Select the photo number to open the list. Photos & tools also gives access to detection, totals and settings. On phones, select a photo or use Return to photo to resume counting.',quickFilteredHelp:'Detect list processes the photos matching the list filter at the time you start. Status changes during detection do not change that captured list.'});
 // HELP:CONCISE:BEGIN
-Object.assign(I18N.ja,{"helpQuickTitle":"まずは3ステップ","helpQuickPhoto":"写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。","helpQuickCount":"「点」はタップ、「矩形」はドラッグ。AIは「見本設定」で対象を囲み、「この見本を固定」を押すとメイン画面から検出できます。","helpQuickFinish":"写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。","helpNotesTitle":"大切な注意事項","helpAiNote":"小さい対象などは、自動検出で見落とすことがあります。余分な枠は削除し、漏れはタップで追加できます。","helpStorageNote":"自動保存は、このブラウザー・このページだけです。データ削除や端末変更に備え、大切な作業はHTMLに保存してください。","helpPrivacyNote":"写真・作業データは端末内で処理し、送信しません。ダウンロード済みHTMLはオフラインで使えます。","helpLoadingNote":"モデルなどを含むHTMLのため、初回の読み込みや検出の準備には時間がかかる場合があります。","helpMoreTitle":"便利な操作・保存の補足","helpReviewDetails":"「確認」で選んだマーカーは「編集」で位置や大きさを直せます。「複数」「範囲」で選んで一括削除でき、Undoで戻せます。","quickHelp":"検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。","photoFilterHelp":"「写真一覧」は表示と前後移動を絞り込みます。「一覧の○枚を検出」は開始時の一覧が対象。集計・書き出し・「全写真を検出」は全写真が対象です。","typeKeyboardNote":"PCでは1〜9で種類、←/→で写真を切り替えます。「種類」の名前はTab / Shift+Tabで確定して移動できます。","mobileReviewHelp":"写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。","helpSaveDetails":"保存したHTMLを直接開くと閲覧専用です。「作業を開く」で編集を再開できます。集計ZIPはCSVと、必要に応じてマーカー付きJPEGを保存します。SVGなどは写真の追加時に端末内でPNGへ変換します。"});
-Object.assign(I18N.en,{"helpQuickTitle":"Start in 3 steps","helpQuickPhoto":"Open a photo and tap each object to count it. Choose Try sample to practice with a photo of brass nuts.","helpQuickCount":"Tap in Point mode or drag in Rectangle mode. For AI, open Set up examples, outline an object, then choose Pin these examples to enable detection from the main screen.","helpQuickFinish":"Mark the photo Complete after checking it. Use the arrows to change photos and Save to keep your work as HTML.","helpNotesTitle":"Important notes","helpAiNote":"Detection can miss small objects or add extra boxes. Delete extras and tap to add missed objects.","helpStorageNote":"Autosave stays in this browser on this page. Save important work as HTML before clearing browser data or changing devices.","helpPrivacyNote":"Photos and work data are processed on your device and are not uploaded. A downloaded HTML works offline.","helpLoadingNote":"The HTML includes the model and runtime, so the first load and detection preparation can take time.","helpMoreTitle":"More controls and saving tips","helpReviewDetails":"In Review, select a marker and choose Edit to change its position or size. Use Multiple or Range to delete a selection together; Undo restores it.","quickHelp":"Detections count immediately. Flag individual boxes for review when needed. Replace unedited detections updates untouched boxes of the selected type inside the detection region. Undo reverses the run.","photoFilterHelp":"Photo list filters thumbnails and previous/next navigation. Detect list uses the matches when you start. Totals, exports and Detect all photos cover the whole project.","typeKeyboardNote":"On desktop, use 1–9 for types and ←/→ for photos. In Types, Tab / Shift+Tab commits a name and moves to the next or previous control.","mobileReviewHelp":"Select the photo number to open the list. Photos & tools also gives access to detection, totals and settings. On phones, select a photo or use Return to photo to resume counting.","helpSaveDetails":"Opening a saved HTML directly shows a read-only viewer. Use Open work to resume editing. Results ZIP saves CSV files with optional annotated JPEGs. SVG and similar formats are converted locally to PNG when added as photos."});
+Object.assign(I18N.ja,{"helpQuickTitle":"まずは3ステップ","helpQuickPhoto":"写真を開き、数えたいものをタップします。「サンプルで試す」ではナットの写真で練習できます。","helpQuickCount":"「点」はタップ、「矩形」はドラッグ。AIは「見本設定」で対象を囲み、「この見本を固定」を押すとメイン画面から検出できます。","helpQuickFinish":"写真を確認したら「完了」にチェックします。「完了して次へ」なら、絞り込みに合う次の写真も開きます。「保存」で作業をHTMLに保存できます。","helpNotesTitle":"大切な注意事項","helpAiNote":"小さい対象などは、自動検出で見落とすことがあります。余分な枠は削除し、漏れはタップで追加できます。","helpStorageNote":"自動保存は、このブラウザー・このページだけです。データ削除や端末変更に備え、大切な作業はHTMLに保存してください。","helpPrivacyNote":"写真・作業データは端末内で処理し、送信しません。ダウンロード済みHTMLはオフラインで使えます。","helpLoadingNote":"モデルなどを含むHTMLのため、初回の読み込みや検出の準備には時間がかかる場合があります。","helpMoreTitle":"便利な操作・保存の補足","helpReviewDetails":"「確認」で選んだマーカーは「編集」で位置や大きさを直せます。「複数」「範囲」で選んで一括削除でき、Undoで戻せます。","quickHelp":"検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。","photoFilterHelp":"「写真一覧」は表示と前後移動を絞り込みます。「一覧の○枚を検出」は開始時の一覧が対象。集計・書き出し・「全写真を検出」は全写真が対象です。","typeKeyboardNote":"PCでは1〜9で種類、←/→で写真を切り替えます。「種類」の名前はTab / Shift+Tabで確定して移動できます。","mobileReviewHelp":"写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。","helpSaveDetails":"保存したHTMLを直接開くと閲覧専用です。「作業を開く」で編集を再開できます。集計ZIPはCSVと、必要に応じてマーカー付きJPEGを保存します。SVGなどは写真の追加時に端末内でPNGへ変換します。"});
+Object.assign(I18N.en,{"helpQuickTitle":"Start in 3 steps","helpQuickPhoto":"Open a photo and tap each object to count it. Choose Try sample to practice with a photo of brass nuts.","helpQuickCount":"Tap in Point mode or drag in Rectangle mode. For AI, open Set up examples, outline an object, then choose Pin these examples to enable detection from the main screen.","helpQuickFinish":"Mark the photo Complete after checking it. Done & next also opens the next photo in the current filter. Use Save to keep your work as HTML.","helpNotesTitle":"Important notes","helpAiNote":"Detection can miss small objects or add extra boxes. Delete extras and tap to add missed objects.","helpStorageNote":"Autosave stays in this browser on this page. Save important work as HTML before clearing browser data or changing devices.","helpPrivacyNote":"Photos and work data are processed on your device and are not uploaded. A downloaded HTML works offline.","helpLoadingNote":"The HTML includes the model and runtime, so the first load and detection preparation can take time.","helpMoreTitle":"More controls and saving tips","helpReviewDetails":"In Review, select a marker and choose Edit to change its position or size. Use Multiple or Range to delete a selection together; Undo restores it.","quickHelp":"Detections count immediately. Flag individual boxes for review when needed. Replace unedited detections updates untouched boxes of the selected type inside the detection region. Undo reverses the run.","photoFilterHelp":"Photo list filters thumbnails and previous/next navigation. Detect list uses the matches when you start. Totals, exports and Detect all photos cover the whole project.","typeKeyboardNote":"On desktop, use 1–9 for types and ←/→ for photos. In Types, Tab / Shift+Tab commits a name and moves to the next or previous control.","mobileReviewHelp":"Select the photo number to open the list. Photos & tools also gives access to detection, totals and settings. On phones, select a photo or use Return to photo to resume counting.","helpSaveDetails":"Opening a saved HTML directly shows a read-only viewer. Use Open work to resume editing. Results ZIP saves CSV files with optional annotated JPEGs. SVG and similar formats are converted locally to PNG when added as photos."});
 // HELP:CONCISE:END
 // DETECTION:GUIDED:BEGIN
 Object.assign(I18N.ja,{"autoTitle":"見本を編集","autoPreview":"見本の枠を編集","autoDeleteExample":"選んだ見本を削除","autoSelectHint":"枠の中をドラッグで移動、四隅でサイズを変更できます。","autoSaveClose":"保存して閉じる","autoSaveDetect":"保存して検出","autoReplaceExamples":"この写真で作り直す","autoEditorTarget":"{type}　/　{source}","autoEditorReady":"","autoModelError":"検出に失敗しました。再試行し、続く場合は作業を保存してブラウザーを開き直してください。","autoInvalidOutput":"検出結果を読み取れませんでした。もう一度検出してください。","autoInvalidModel":"内蔵モデルを読み込めませんでした。作業を保存してページを開き直してください。","autoPinned":"見本を保存しました","autoThreshold":"検出の感度","autoExplore":"多めに拾う","autoBroad":"標準","autoBalanced":"絞り込む","quickSetup":"自動検出の見本を登録","quickAddExamples":"見本を登録","quickEditExamples":"見本を編集","quickExamplesTitle":"見本","quickReference":"「{type}」· 見本 {count} 個を登録済み","quickNeedReference":"「{type}」の見本を登録すると、同じ種類の写真を続けて検出できます。","quickReviewGuide":"写真上で結果を確認・修正したら、「完了」にチェックできます。","helpQuickCount":"「枠で囲む」は対象をドラッグして数えます。自動で探すときは「自動検出の見本を登録」で対象を囲み、「保存して検出」を押します。","quickHelp":"検出結果はそのままカウントに入ります。気になる枠には「要確認」を付けられます。「未編集の自動結果を置換」では、選択中の種類と範囲の未編集の枠だけを更新します。検出はまとめて1回のUndoで戻せます。"});
 Object.assign(I18N.en,{"autoTitle":"Edit examples","autoPreview":"Edit example boxes","autoSelectHint":"Drag inside a box to move it, or drag a corner to resize.","autoSaveClose":"Save & close","autoSaveDetect":"Save & detect","autoReplaceExamples":"Use this photo for new examples","autoEditorTarget":"{type}  /  {source}","autoEditorReady":"","autoModelError":"Detection failed. Try again; if it keeps failing, save your work and reopen the browser.","autoInvalidOutput":"The detection result could not be read. Please try detecting again.","autoInvalidModel":"The built-in model could not be loaded. Save your work and reopen the page.","autoPinned":"Examples saved","autoThreshold":"Detection sensitivity","autoExplore":"Find more","autoBroad":"Standard","autoBalanced":"More selective","quickSetup":"Set up detection","quickAddExamples":"Add examples","quickEditExamples":"Edit examples","quickExamplesTitle":"Examples","quickReference":"“{type}” · {count} examples saved","quickNeedReference":"Save examples for “{type}” to detect the same objects across photos.","quickReviewGuide":"Check the results on the photo, make corrections, then mark it complete.","helpQuickCount":"Use Box to drag around an object. To find similar objects automatically, choose Set up detection, draw an example, then Save & detect.","quickHelp":"Detections count immediately. Flag individual boxes for review when needed. Replace unedited detections updates untouched boxes of the selected type inside the detection region. Undo reverses the run."});
 // DETECTION:GUIDED:END
 // WORKSPACE:ACTIONS:BEGIN
-Object.assign(I18N.ja,{"openPhotoList":"写真一覧を開く（{position}）","photoCompletion":"この写真の完了","pendingPhotoReview":"検出結果を確認し、「要確認を解除」してから完了してください。","helpQuickFinish":"写真を確認したら「完了」にチェックします。矢印で写真を切り替え、「保存」で作業をHTMLに保存できます。","workspacePanelOpen":"写真・ツール","workspacePanelClose":"ツールを閉じる","photoReviewTools":"この写真の確認","reopenImage":"完了を取り消す","mobileReviewHelp":"写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。"});
-Object.assign(I18N.en,{"openPhotoList":"Open photo list ({position})","photoCompletion":"Photo complete","pendingPhotoReview":"Review the detection results and clear the review before completing this photo.","helpQuickFinish":"Mark the photo Complete after checking it. Use the arrows to change photos and Save to keep your work as HTML.","workspacePanelOpen":"Photos & tools","workspacePanelClose":"Hide tools","photoReviewTools":"Photo review","reopenImage":"Reopen photo","mobileReviewHelp":"Select the photo number to open the list. Photos & tools also gives access to detection, totals and settings. On phones, select a photo or use Return to photo to resume counting."});
+Object.assign(I18N.ja,{"openPhotoList":"写真一覧を開く（{position}）","photoCompletion":"この写真の完了","pendingPhotoReview":"検出結果を確認し、「要確認を解除」してから完了してください。","helpQuickFinish":"写真を確認したら「完了」にチェックします。「完了して次へ」なら、絞り込みに合う次の写真も開きます。「保存」で作業をHTMLに保存できます。","workspacePanelOpen":"写真・ツール","workspacePanelClose":"ツールを閉じる","photoReviewTools":"この写真の確認","reopenImage":"完了を取り消す","mobileReviewHelp":"写真の枚数を押すと一覧が開きます。「写真・ツール」で検出や集計、設定を開けます。スマホでは写真を選ぶか「写真に戻る」を押してカウントを続けます。"});
+Object.assign(I18N.en,{"openPhotoList":"Open photo list ({position})","photoCompletion":"Photo complete","pendingPhotoReview":"Review the detection results and clear the review before completing this photo.","helpQuickFinish":"Mark the photo Complete after checking it. Done & next also opens the next photo in the current filter. Use Save to keep your work as HTML.","workspacePanelOpen":"Photos & tools","workspacePanelClose":"Hide tools","photoReviewTools":"Photo review","reopenImage":"Reopen photo","mobileReviewHelp":"Select the photo number to open the list. Photos & tools also gives access to detection, totals and settings. On phones, select a photo or use Return to photo to resume counting."});
 // WORKSPACE:ACTIONS:END
 // REFERENCE:SAVE:BEGIN
 Object.assign(I18N.ja,{autoReferenceError:'見本を保存できませんでした。枠を確認してもう一度お試しください。',autoReferenceProjectError:'作業データが保存条件を満たしていません。写真・マーカーや作業全体の容量を確認してください。',helpAiNote:'小さい対象などは、自動検出で見落とすことがあります。余分な枠は削除し、漏れはタップで追加できます。'});
@@ -1693,7 +1789,7 @@ Object.assign(I18N.ja, {
   "detailPass": "高精度検出 {pass} / {total}",
   "detailHelp": "小さいものを探すときは「自動検出」の「検出の詳細設定」で検出範囲を絞ると、その部分を拡大して探せます。「高精度検出」は全体と4つの区画を調べ、重複する枠をまとめます。境目で枠が切れたときは、隣の区画で対象全体を囲めた枠を使います。見落としや二重カウントがないか確認してください。",
   "detectOptions": "検出の詳細設定",
-  "guidePoint": "対象をタップして1個追加。番号をタップすると編集できます。",
+  "guidePoint": "対象をタップで追加。番号をタップで編集。",
   "guideRect": "ドラッグして対象を1個囲みます。番号をタップすると編集できます。",
   "guidePan": "写真をドラッグして、見たい場所に移動します。",
   "guideReview": "マーカーを選んで、編集や削除ができます。",
@@ -1712,7 +1808,7 @@ Object.assign(I18N.en, {
   "detailPass": "High accuracy {pass} / {total}",
   "detailHelp": "For small objects, choose a smaller area in Detection settings to scan it at a larger scale. High accuracy scans the whole area and four overlapping sections. It combines duplicates and uses a matching box from a neighboring section when a box is cut short. Check for missed objects and double counts.",
   "detectOptions": "Detection settings",
-  "guidePoint": "Tap an object to add one. Tap a number to edit it.",
+  "guidePoint": "Tap to add one. Tap a number to edit.",
   "guideRect": "Drag a box around one object. Tap a number to edit it.",
   "guidePan": "Drag the photo to bring another area into view.",
   "guideReview": "Select a marker to edit or delete it.",
@@ -1741,6 +1837,7 @@ Object.assign(I18N.ja,{
   photoSetupCount:'見本を囲んで数える',photoAutoCount:'自動で数える',photoExampleEdit:'枠を編集・数値で指定',
   photoExampleHint:'写真上の「{type}」を1つ、輪郭に沿って囲んでください。',photoExampleReady:'見本 {count}個。続けて囲むか「検出する」を押してください。',
   photoResult:'{added}個追加・合計{total}個',photoTotalResult:'合計{total}個',photoDuplicates:'重複 {count}個',
+  reviewCurrent:'確認して直す',reviewMore:'検出・見本',reviewNext:'完了して次へ',reviewNow:'写真の合計 {total}個',
   photoUndoDetection:'検出を取り消す',photoUndoBatch:'{count}枚の検出を取り消す',
   helpQuickCount:'手動で枠を付けるには対象をドラッグします。初回は「見本を囲んで数える」を押し、写真上で見本を囲んで「検出する」を押します。登録後は「自動で数える」で同じ種類を検出できます。別の写真でも同じ種類を選び、「この写真から見本を追加」で対象を囲むと、両方の見本で検出できます。'
 });
@@ -1749,6 +1846,7 @@ Object.assign(I18N.en,{
   photoSetupCount:'Box an example to count',photoAutoCount:'Count automatically',photoExampleEdit:'Edit boxes / enter bounds',
   photoExampleHint:'Draw a box tightly around one “{type}” in the photo.',photoExampleReady:'Examples: {count}. Draw another box or choose Detect.',
   photoResult:'{added} added · {total} total',photoTotalResult:'{total} total',photoDuplicates:'Duplicates: {count}',
+  reviewCurrent:'Review and correct',reviewMore:'Detection',reviewNext:'Done & next',reviewNow:'Photo total: {total}',
   photoUndoDetection:'Undo detection',photoUndoBatch:'Undo detection on {count} photos',
   helpQuickCount:'Drag around an object to count it manually. Choose Box an example to count, draw one or more boxes on the photo, then choose Detect. Once saved, choose Count automatically for that type. On another photo, choose the same type and Add examples from this photo to detect using both sets.'
 });
@@ -2007,8 +2105,8 @@ Object.assign(I18N.en,{
   setHelp:"In Saved examples → Example sets, save the selected type’s examples, exclusions, sensitivity and exclusion strength for another project. Includes reduced photos, areas outside boxes and filenames. Counts and notes stay out. Sets survive deleting drafts. Save a file before clearing browser data or changing devices."
 });
 let lang=(()=>{try{return localStorage.getItem(APP_CONFIG.slug+':lang')||((navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en')}catch{return (navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en'}})();
-Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'「元写真と比較」のスライダーで、元の写真とすべての番号を見比べられます。作業画面で隠したマーカーも比較画面に表示されます。'});
-Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'Choose Compare with original and move the slider to check all numbered markers, including those hidden in the workspace.'});
+Object.assign(I18N.ja,{comparePhoto:'元写真と比較',basePhoto:'元写真',countedPhoto:'カウント結果',compareSplit:'元写真とカウント結果の境界',compareHelp:'検出後は「元写真と比較」のスライダーで、隠した番号も含めて確認できます。「点を打つ」で漏れをタップして追加し、余分な番号はタップして削除します。修正後も同じ位置で比較できます。スマホで再検出や見本の編集をするには「検出・見本」を開きます。'});
+Object.assign(I18N.en,{comparePhoto:'Compare with original',basePhoto:'Original',countedPhoto:'Counted photo',compareSplit:'Boundary between original and counted photo',compareHelp:'After detection, use Compare with original to check all numbers, even hidden ones. In Point mode, tap a missed item to add it or tap a number to delete it. Compare again without losing your place. On a phone, open Detection to rerun or edit examples.'});
 Object.assign(I18N.ja,{
   examplesTitle:'{type}の見本（{count}個）',examplesEmpty:'{type}の見本：未登録',viewExamples:'一覧を見る',exampleNumber:'見本 {n}',
   galleryHelp:'「一覧を見る」で種類ごとに元の写真と切り抜きを確認し、範囲の編集や削除ができます。「見本を追加」では作業中の写真や端末の複数の写真を選び、写真ごとに枠を調整して登録します。1種類につき合計20個までです。見本が4個あり、複数の枠に広い余白があるときは、検出時だけ余白を狭めることがあります。保存した枠は変わりません。作業用HTMLには枠の外も含む縮小写真が保存されます。',
@@ -2035,7 +2133,7 @@ function t(k,p={}){let s=(I18N[lang]&&I18N[lang][k])||I18N.ja[k]||k;for(const [a
 function applyTranslatedAttributes(){for(const [attribute,key] of [['aria-label','i18nAriaLabel'],['title','i18nTitle'],['alt','i18nAlt']])$$('[data-i18n-'+attribute+']').forEach(e=>e.setAttribute(attribute,t(e.dataset[key])))}
 function setTranslatedLabel(el,key,withTitle=false){el.setAttribute('data-i18n-aria-label',key);el.setAttribute('aria-label',t(key));if(withTitle){el.setAttribute('data-i18n-title',key);el.title=t(key)}}
 function applyLang(){document.documentElement.lang=lang;document.title=t('appName');$$('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(I18N[lang]?.[k]||I18N.ja[k])e.textContent=t(k)});$$('[data-i18n-placeholder]').forEach(e=>e.placeholder=t(e.dataset.i18nPlaceholder));$('#langBtn').textContent=lang==='ja'?'EN':'JA';const cm=$('#canvasManageCats'),cr=$('#canvasCategoryRow');if(cm){cm.title=t('manageTypes');cm.setAttribute('aria-label',t('manageTypes'))}if(cr)cr.setAttribute('aria-label',t('types'));const mb=$('#canvasMemoBtn');if(mb){mb.title=t('imageMemo');mb.setAttribute('aria-label',t('imageMemo'))}applyTranslatedAttributes();syncCatDock();renderRestoreOffer();renderAll()}
-const Toast={timer:null,show(msg,action='',fn=null,ms=3200){const el=$('#toast');$('#toastText').textContent=msg;const b=$('#toastAction');b.hidden=!action;b.textContent=action||'';b.onclick=()=>{fn?.();this.hide()};el.classList.add('show');clearTimeout(this.timer);if(ms)this.timer=setTimeout(()=>this.hide(),ms)},hide(){$('#toast').classList.remove('show')}};window.AppToast=Toast;
+const Toast={timer:null,show(msg,action='',fn=null,ms=3200){const el=$('#toast');this.undoEntry=fn===undo?history.at(-1):null;$('#toastText').textContent=msg;const b=$('#toastAction');b.hidden=!action;b.textContent=action||'';b.onclick=()=>{fn?.();this.hide()};el.classList.add('show');clearTimeout(this.timer);if(ms)this.timer=setTimeout(()=>this.hide(),ms)},hide(){this.undoEntry=null;$('#toast').classList.remove('show')}};window.AppToast=Toast;
 const Confirm={ask(title,msg,danger=false){return new Promise(resolve=>{const d=$('#confirmDlg');$('#confirmTitle').textContent=title;$('#confirmMsg').textContent=msg;const ok=$('#confirmOk'),cancel=$('#confirmCancel');ok.classList.toggle('danger',danger);ok.onclick=()=>{d.close();resolve(true)};cancel.onclick=()=>{d.close();resolve(false)};d.oncancel=()=>resolve(false);d.showModal()})}};
 function defaultSettings(){return{markersVisible:true,numbersVisible:true,markerSize:28,opacity:.82,guideVisible:false,guideOrient:'vertical',guidePos:.5,draftCompression:{enabled:true,quality:.82,maxEdge:2200},viewerCompression:{enabled:true,quality:.82}}}
 function defaultAdjust(){return{brightness:100,contrast:100,grayscale:0,rotation:0}}
@@ -2059,11 +2157,11 @@ function setPhotoFilter(status){
   cancelMarkerInteraction();pointers.clear();gesture=null;
   photoFilter.status=status;photoFilter.generation++;renderImages();renderCanvas();
 }
-async function navigateFilteredPhoto(iid){
+async function navigateFilteredPhoto(iid,{canCommit=()=>true}={}){
   if(!photoFilterActionAllowed()||!matchingPhotos().some(im=>im.id===iid))return false;
   const project=P,generation=photoFilter.generation;
   // Recheck both the view generation and live status after decoding. Other navigation stays global.
-  return switchImage(iid,{canCommit:()=>P===project&&photoFilter.generation===generation&&photoFilterActionAllowed()&&matchingPhotos().some(im=>im.id===iid)});
+  return switchImage(iid,{canCommit:()=>P===project&&photoFilter.generation===generation&&photoFilterActionAllowed()&&canCommit()&&matchingPhotos().some(im=>im.id===iid)});
 }
 function renderPhotoFilter(matches){
   const counts={all:P.images.length,undetected:0,working:0,review:0,complete:0};for(const im of P.images)counts[photoStatus(im)]++;
@@ -2619,7 +2717,7 @@ function restoreLight(s){if(!P||!s)return;cancelMarkerInteraction();pointers.cle
 function pushHistory(){const s=cloneLight();if(!s)return;history.push(s);if(history.length>60)history.shift();future=[];updateHistoryButtons()}
 function undo(){if(!history.length)return;future.push(cloneLight());restoreLight(history.pop());updateHistoryButtons()}function redo(){if(!future.length)return;history.push(cloneLight());restoreLight(future.pop());updateHistoryButtons()}function updateHistoryButtons(){['#undoBtn','#mobUndo'].forEach(s=>$(s)&&($(s).disabled=!history.length));['#redoBtn','#mobRedo'].forEach(s=>$(s)&&($(s).disabled=!future.length))}
 function markActiveIncomplete(){const im=activeImage();if(im?.completed)im.completed=false}
-function touch(save=true){if(!P)return;if(typeof retirePhotoResult==='function')retirePhotoResult();P.updatedAt=Date.now();if(save)scheduleSave();renderStorageSoon()}
+function touch(save=true){if(!P)return;if(typeof Toast!=='undefined'&&Toast.undoEntry&&history.at(-1)!==Toast.undoEntry)Toast.hide();if(typeof retirePhotoResult==='function')retirePhotoResult();P.updatedAt=Date.now();if(save)scheduleSave();renderStorageSoon()}
 function dataUrlBytes(s=''){const comma=s.indexOf(',');return comma<0?0:Math.ceil((s.length-comma-1)*.75)}function fmtBytes(n){if(!Number.isFinite(n)||n<0)return'—';if(n<1024)return n+' B';if(n<1024*1024)return(n/1024).toFixed(1)+' KB';return(n/1024/1024).toFixed(n<10*1024*1024?1:0)+' MB'}function projectBytes(){if(!P)return 0;let n=0;for(const im of P.images)n+=dataUrlBytes(im.dataUrl)+JSON.stringify({m:im.markers,n:im.note,a:im.adjustments}).length*2;return n+JSON.stringify({c:P.categories,s:P.settings,t:P.title}).length*2}
 let storageRenderTimer=null;function renderStorageSoon(){clearTimeout(storageRenderTimer);storageRenderTimer=setTimeout(renderStorage,50)}async function renderStorage(){if(!P)return;const currentBytes=fmtBytes(projectBytes());$('#projectBytes').textContent=currentBytes;$('#workSummaryBytes').textContent=currentBytes;$('#draftBytes').textContent=lastDraftBytes?fmtBytes(lastDraftBytes):'—';$('#draftCompressionState').textContent=P.settings.draftCompression.enabled?t('compressed'):t('useOriginal');$('#draftCompress').checked=P.settings.draftCompression.enabled;$('#draftQuality').value=Math.round(P.settings.draftCompression.quality*100);$('#draftQualityOut').textContent=Math.round(P.settings.draftCompression.quality*100)+'%';try{const e=await navigator.storage?.estimate?.();if(e?.quota)$('#storageAvailable').textContent=fmtBytes(Math.max(0,e.quota-(e.usage||0)))}catch{}}
 function scheduleSave(){clearTimeout(saveTimer);const token=++saveToken;updateDraftStatus('saving');saveTimer=setTimeout(()=>{saveTimer=null;saveDraft(token)},650)}
@@ -2777,6 +2875,12 @@ function pointerCancel(e){
   if(wrap.hasPointerCapture?.(e.pointerId))wrap.releasePointerCapture(e.pointerId);
   renderAll();
 }
+// A tap can open the marker popover directly under the finger. The pointer
+// handlers already own that gesture; don't let a synthesized click hit Delete,
+// Flag, or another newly shown action. Actual taps on the controls stay native.
+wrap.addEventListener('touchstart',e=>{
+  if(e.cancelable&&(e.target===canvas||e.target===wrap))e.preventDefault();
+},{passive:false});
 wrap.addEventListener('pointerdown',pointerDown);wrap.addEventListener('pointermove',pointerMove);wrap.addEventListener('pointerup',pointerUp);wrap.addEventListener('pointercancel',pointerCancel);wrap.addEventListener('lostpointercapture',pointerCancel);wrap.addEventListener('wheel',e=>{if(!P)return;e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 function nextOrder(im){return im.markers.reduce((m,x)=>Math.max(m,+x.order||0),0)+1}function addPoint(q){const im=activeImage(),cat=activeCategory();if(!im||!cat)return;pushHistory();cat.visible=true;P.settings.markersVisible=true;markActiveIncomplete();const m={id:id(),shape:'point',categoryId:cat.id,x:q.x,y:q.y,order:nextOrder(im),createdAt:Date.now(),needsReview:false};im.markers.push(m);selectedMarkerId=null;lastMarkerId=m.id;lastMarkerAt=Date.now();touch();renderAll()}function addRect(a){const im=activeImage(),cat=activeCategory();if(!im||!cat)return;const x=Math.max(0,Math.min(a.x1,a.x2)),y=Math.max(0,Math.min(a.y1,a.y2)),x2=Math.min(1,Math.max(a.x1,a.x2)),y2=Math.min(1,Math.max(a.y1,a.y2));if(x2-x<.003||y2-y<.003)return;pushHistory();cat.visible=true;P.settings.markersVisible=true;markActiveIncomplete();const m={id:id(),shape:'rect',categoryId:cat.id,x,y,w:x2-x,h:y2-y,order:nextOrder(im),createdAt:Date.now(),needsReview:false};im.markers.push(m);selectedMarkerId=null;lastMarkerId=m.id;lastMarkerAt=Date.now();touch();renderAll()}
 function toggleSelectedReview(){const im=activeImage(),m=im?.markers.find(x=>x.id===selectedMarkerId);if(!m)return;pushHistory();m.needsReview=!m.needsReview;delete m.autoReplaceable;if(m.needsReview)markActiveIncomplete();touch();renderAll();Toast.show(t(m.needsReview?'reviewMarked':'reviewCleared'))}function deleteSelectedMarker(){const im=activeImage(),m=im?.markers.find(x=>x.id===selectedMarkerId);if(!m)return;pushHistory();markActiveIncomplete();im.markers=im.markers.filter(x=>x.id!==m.id);selectedMarkerId=null;touch();renderAll();Toast.show(t('markerDeleted'),t('undo'),undo,4500)}
@@ -3339,7 +3443,7 @@ function renderCategories(){renderReferenceGallery();const im=activeImage();if(!
 function renderImages(){const root=$('#imageStrip'),matches=matchingPhotos();renderPhotoFilter(matches);root.textContent='';matches.forEach(im=>{const b=document.createElement('button');b.type='button';b.className='thumb'+(im.id===activeImageId?' active':'');b.dataset.status=photoStatus(im);b.setAttribute('aria-current',String(im.id===activeImageId));const pic=document.createElement('img');pic.alt='';pic.src=im.dataUrl;const cp=document.createElement('div');cp.className='thumb-copy';const st=document.createElement('strong');st.textContent=im.name;const sp=document.createElement('span');sp.textContent=im.markers.length+' '+t('items');const status=document.createElement('span');status.className='photo-status';status.textContent=t('photoStatus_'+photoStatus(im));cp.append(st,sp,status);b.setAttribute('aria-label',im.name+' · '+sp.textContent+' · '+status.textContent+(imageReviewCount(im)?' · '+t('reviewCount',{count:imageReviewCount(im)}):''));b.append(pic,cp);if(photoStatus(im)==='complete'){const ck=document.createElement('span');ck.className='thumb-check';ck.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3 3 7-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';b.append(ck)}const rv=imageReviewCount(im);if(imageHasPendingReview(im)){const rb=document.createElement('span');rb.className='thumb-review';rb.textContent=rv?'! '+rv:'!';rb.title=rv?t('reviewCount',{count:rv}):t('photoCheckResults');b.append(rb)}b.onclick=()=>selectThumbnailPhoto(im.id);root.append(b)});$('#prevImage').disabled=!photoFilterTarget(-1);$('#nextImage').disabled=!photoFilterTarget(1);if(typeof renderQuickDetection==='function')renderQuickDetection();if(typeof renderMobileReview==='function')renderMobileReview()}
 function renderSummary(){if(!P)return;const total=totalMarkers(),done=completedCount();const si=$('#summaryImagesText');if(si)si.textContent=t('allImages',{count:P.images.length});$('#summaryTotal').textContent=total;$('#summaryDone').textContent=`${done}/${P.images.length}`;$('#summaryReview').textContent=totalReviewCount();$('#photoOverview').textContent=['undetected','working','review','complete'].map(status=>t('photoStatus_'+status)+' '+t('photoCount',{count:P.images.filter(im=>photoStatus(im)===status).length})).join(' · ');const root=$('#summaryCats');root.textContent='';for(const c of P.categories){const n=P.images.reduce((s,im)=>s+im.markers.filter(m=>m.categoryId===c.id).length,0);const d=document.createElement('div');d.className='summary-cat';d.innerHTML='<span class="dot"></span><span class="sum-name"></span><strong></strong>';d.querySelector('.dot').style.background=c.color;d.querySelector('.sum-name').textContent=c.name;d.querySelector('strong').textContent=n;root.append(d)}}
 function renderStatus(){const im=activeImage();if(!im)return;$('#currentImageName').textContent=im.name;const position=$('#photoPosition'),fraction=t('imageIndex',{current:currentIndex()+1,total:P.images.length});
-  position.textContent=fraction;position.setAttribute('aria-label',t('openPhotoList',{position:fraction}));position.title=t('openPhotoList',{position:fraction});
+  position.textContent=lang==='en'?((currentIndex()+1)+' / '+P.images.length):fraction;position.setAttribute('aria-label',t('openPhotoList',{position:fraction}));position.title=t('openPhotoList',{position:fraction});
   $('#currentImageMeta').textContent=im.width+'×'+im.height+(im.capturedAt?' · '+formatCapturedAt(im,{compact:true}):'');$('#bigCount').textContent=im.markers.length;const photoCount=$('#mobileCount'),countText=String(im.markers.length);if(photoCount.textContent!==countText)photoCount.textContent=countText;$('#nextIncompleteBtn').hidden=P.images.length<2;$('#imageNote').value=im.note;$('#projectTitle').value=P.title||'';$('#canvasMemoBtn')?.classList.toggle('has-note',!!(im.note||'').trim());$('#removeImage').disabled=P.images.length<=1;$('#removeImage').title=P.images.length<=1?t('lastImage'):t('removeImage');$('#removeImage').setAttribute('aria-label',$('#removeImage').title)}
 function renderAdjust(){const im=activeImage();if(!im)return;for(const [idv,key] of [['#brightness','brightness'],['#contrast','contrast'],['#grayscale','grayscale']]){const e=$(idv);if(e)e.value=im.adjustments[key]}$('#brightnessOut').textContent=im.adjustments.brightness+'%';$('#contrastOut').textContent=im.adjustments.contrast+'%';$('#grayscaleOut').textContent=im.adjustments.grayscale+'%';$('#rotationOut').textContent=((im.adjustments.rotation%360)+360)%360+'°';const cs=$('#correctionSummary .correction-values');if(cs)cs.textContent=`${t('brightness')} ${im.adjustments.brightness}% · ${t('contrast')} ${im.adjustments.contrast}% · ${t('grayscale')} ${im.adjustments.grayscale}% · ${((im.adjustments.rotation%360)+360)%360}°`}
 function renderDisplay(){if(!P)return;for(const idv of ['#sideMarkers','#dlgMarkers'])if($(idv))$(idv).checked=P.settings.markersVisible;for(const idv of ['#sideNumbers','#dlgNumbers'])if($(idv))$(idv).checked=P.settings.numbersVisible;for(const idv of ['#sideSize','#dlgSize'])if($(idv))$(idv).value=P.settings.markerSize;for(const idv of ['#sideOpacity','#dlgOpacity'])if($(idv))$(idv).value=Math.round(P.settings.opacity*100);$('#sideSizeLabel').textContent=P.settings.markerSize+' px';$('#dlgSizeOut').textContent=P.settings.markerSize+' px';$('#sideOpacityLabel').textContent=Math.round(P.settings.opacity*100)+'%';$('#dlgOpacityOut').textContent=Math.round(P.settings.opacity*100)+'%';$('#guideToggle').checked=P.settings.guideVisible;$$('#guideSegment button').forEach(b=>b.classList.toggle('active',b.dataset.orient===P.settings.guideOrient));$('#quickMarkers').classList.toggle('active',P.settings.markersVisible)}
@@ -3508,12 +3612,32 @@ $('#photoFilter').onchange=e=>setPhotoFilter(e.target.value);
 $('#photoFilterReset').onclick=()=>{const ownedFocus=document.activeElement===$('#photoFilterReset');setPhotoFilter('all');if(ownedFocus&&$('#photoFilterReset').hidden)$('#photoFilter').focus()};
 $('#prevImage').onclick=()=>{const im=photoFilterTarget(-1);if(im)return navigateFilteredPhoto(im.id)};
 $('#nextImage').onclick=()=>{const im=photoFilterTarget(1);if(im)return navigateFilteredPhoto(im.id)};
+$('#reviewNext').onclick=async()=>{
+  const im=activeImage(),next=photoFilterTarget(1);
+  if(!im||im.completed||!workspaceGuard()||$('#reviewNext').hidden||$('#photoReviewStrip').hidden)return;
+  cancelWorkspaceGesture();
+  await toggleComplete(); // Same review-flag guard, marker protection, history and autosave as the header.
+  if(im!==activeImage()||!im.completed||!workspaceGuard())return;
+  if(!next){$('#completeBtn').focus({preventScroll:true});return}
+  const entry=history.at(-1);
+  const moved=await navigateFilteredPhoto(next.id,{canCommit:()=>im.completed&&history.at(-1)===entry&&workspaceGuard()});
+  if(moved&&document.activeElement===document.body)$('#canvasWrap').focus({preventScroll:true});
+};
+$('#reviewMore').onclick=()=>{
+  if(!workspaceGuard())return;
+  const button=$('#reviewMore'),opening=button.getAttribute('aria-expanded')==='false';
+  button.setAttribute('aria-expanded',String(opening));
+  // Only scroll the controls. Scrolling the page itself would move the photo.
+  const panel=$('#photoWorkflow').clientHeight?$('#photoWorkflow'):$('.workspace-controls');
+  panel.scrollTop=opening?panel.scrollTop+button.getBoundingClientRect().top-panel.getBoundingClientRect().top:0;
+};
 // PHOTO:FILTER:BINDINGS:END
 $('#markerPop').addEventListener('pointerdown',e=>e.stopPropagation());$('#markerPop').addEventListener('click',e=>e.stopPropagation());$('#reviewMarker').onclick=toggleSelectedReview;$('#deleteMarker').onclick=deleteSelectedMarker;$('#markerCat').onchange=e=>{const im=activeImage(),m=im.markers.find(x=>x.id===selectedMarkerId);if(m&&m.categoryId!==e.target.value){pushHistory();markActiveIncomplete();m.categoryId=e.target.value;delete m.autoReplaceable;activeCategoryId=e.target.value;touch();renderAll()}};$('#projectTitle').oninput=e=>{P.title=e.target.value.slice(0,100);touch()};$('#imageNote').oninput=e=>{activeImage().note=e.target.value.slice(0,2000);$('#canvasMemoBtn')?.classList.toggle('has-note',!!activeImage().note.trim());touch()};
 $('#sideMarkers').onchange=e=>setMarkersVisible(e.target.checked);$('#dlgMarkers').onchange=e=>setMarkersVisible(e.target.checked);$('#sideNumbers').onchange=e=>setNumbersVisible(e.target.checked);$('#dlgNumbers').onchange=e=>setNumbersVisible(e.target.checked);bindRange(['#sideSize','#dlgSize'],'markerSize',v=>+v);bindRange(['#sideOpacity','#dlgOpacity'],'opacity',v=>+v/100);$('#guideToggle').onchange=e=>{pushHistory();P.settings.guideVisible=e.target.checked;touch();renderAll()};$$('#guideSegment button').forEach(b=>b.onclick=()=>{pushHistory();P.settings.guideOrient=b.dataset.orient;touch();renderAll()});$('#addCat').onclick=()=>{const v=$('#newCat').value.trim()||`${t('type')} ${P.categories.length+1}`;pushHistory();const c={id:id(),name:v,color:COLORS[P.categories.length%COLORS.length],visible:true};P.categories.push(c);activeCategoryId=c.id;$('#newCat').value='';touch();renderAll();renderCatDialog()};
 let adjustBefore=null;for(const idv of ['#brightness','#contrast','#grayscale']){$(idv).oninput=e=>{if(!adjustBefore)adjustBefore=cloneLight();const key=idv.slice(1);activeImage().adjustments[key]=+e.target.value;renderAdjust();renderCanvas()};$(idv).onchange=()=>{if(adjustBefore){history.push(adjustBefore);if(history.length>60)history.shift();adjustBefore=null;future=[]}markActiveIncomplete();touch();renderAll()}}$('#rotateLeft').onclick=()=>rotate(-90);$('#rotateRight').onclick=()=>rotate(90);$('#resetCorrection').onclick=resetCorrection;
 $('#draftCompress').onchange=e=>{P.settings.draftCompression.enabled=e.target.checked;draftImageCache.clear();touch();renderStorage()};$('#draftQuality').oninput=e=>{$('#draftQualityOut').textContent=e.target.value+'%'};$('#draftQuality').onchange=e=>{P.settings.draftCompression.quality=+e.target.value/100;draftImageCache.clear();touch()};$('#viewerCompress').onchange=e=>{P.settings.viewerCompression.enabled=e.target.checked;touch()};$('#viewerQuality').oninput=e=>{$('#viewerQualityOut').textContent=e.target.value+'%'};$('#viewerQuality').onchange=e=>{P.settings.viewerCompression.quality=+e.target.value/100;touch()};$('#chooseResults').onclick=()=>showExportChoices(true,true);$('#saveBack').onclick=()=>showExportChoices(false,true);$('#saveViewer').onclick=saveViewer;$('#saveZip').onclick=()=>exportZip(P,null,$('#zipIncludeImages').checked);$('#exportName').onblur=safeName;
 $('#comparePhoto').onclick=()=>{
+  if(!workspaceGuard()||!activeImage()||$('#photoReviewStrip').hidden)return;
   const dialog=$('#compareDlg'),base=$('#compareBase'),marked=$('#compareMarked');
   for(const layer of [base,marked]){
     layer.width=canvas.width;
@@ -4696,7 +4820,12 @@ function photoDraftCurrent(){
 function retirePhotoResult(){
   if(!quickState.report||quickState.run)return;
   quickState.report.photoDismissed=true;
-  $('#photoDetectionResult').hidden=true;
+  $('#photoDetectionResult').hidden=$('#photoDetectionUndo').hidden=$('#photoRetryExample').hidden=true;
+  const im=activeImage();
+  if(im&&!$('#photoReviewStrip').hidden){
+    $('#reviewCount').hidden=false;
+    $('#reviewCount').textContent=t('reviewNow',{total:im.markers.length});
+  }
 }
 function cancelPhotoExamples(){
   quickState.exampleDraft=null;renderQuickDetection();renderCanvas();
@@ -4728,10 +4857,32 @@ function renderPhotoDetection(run,report,currentReason){
   }
   const im=activeImage(),panel=$('#photoDetectionResult'),action=$('#photoDetectionUndo');
   const show=!run&&!d&&report&&!report.photoDismissed&&report.project===P&&report.category===activeCategory()&&report.targets.includes(im)&&report.sources.some(s=>s.image===im&&s.dataUrl===im.dataUrl);
-  panel.hidden=!show;action.hidden=true;if(!show)return;
+  // Keep photo review separate from the run receipt. A later edit invalidates
+  // detection-specific Undo, never the live comparison or the current total.
+  const strip=$('#photoReviewStrip'),more=$('#reviewMore'),live=$('#reviewCount');
+  const checked=im?.detectionChecks?.some(check=>check.categoryId===activeCategory()?.id);
+  const reviewing=!run&&!d&&(checked||show);
+  const reviewImage=reviewing?im:null;
+  if(quickState.reviewImage!==reviewImage||quickState.reviewType!==activeCategory()?.id){
+    quickState.reviewImage=reviewImage;quickState.reviewType=activeCategory()?.id;more.setAttribute('aria-expanded','false');
+    $('#photoWorkflow').scrollTop=0;
+    $('.workspace-controls').scrollTop=0;
+  }
+  strip.hidden=$('#photoCorrections').hidden=!reviewing;
+  $('#comparePhoto').disabled=more.disabled=!!currentReason;
+  const next=$('#reviewNext');
+  next.hidden=!checked||im.completed;
+  next.textContent=t($('#nextImage').disabled?'completeShort':'reviewNext');
+  next.disabled=!!currentReason;
+  live.hidden=!reviewing||!!show;
+  if(!live.hidden)live.textContent=t('reviewNow',{total:im.markers.length});
+  panel.hidden=!show;action.hidden=true;$('#photoRetryExample').hidden=true;if(!show)return;
   const row=report.rows.find(r=>r.imageId===im.id),parts=[];
   const noMatches=report.phase==='done'&&!row?.corrected&&row?.added===0&&!row.error&&!row.duplicates&&!row.truncated;
   $('#photoRetryExample').hidden=!noMatches||!!currentReason;
+  if((noMatches||row?.error||!checked)&&!report.optionsShown){
+    more.setAttribute('aria-expanded','true');report.optionsShown=true;
+  }
   if(report.setupError)parts.push(t(report.setupError));
   else if(report.phase!=='done'&&!(report.phase==='error'&&row?.error))parts.push(t('quickState_'+report.phase));
   if(row?.error)parts.push(t(row.error));
@@ -4747,7 +4898,7 @@ function renderPhotoDetection(run,report,currentReason){
   action.hidden=!report.historyEntry||history.at(-1)!==report.historyEntry||!!currentReason;
   action.onclick=()=>{
     if(!workspaceGuard()||report!==quickState.report||report.photoDismissed||activeImage()!==im||!report.historyEntry||history.at(-1)!==report.historyEntry)return;
-    undo();$('#workspaceDetect').focus();
+    undo();$(strip.hidden?'#workspaceDetect':'#comparePhoto').focus({preventScroll:true});
   };
 }
 function drawPhotoExamples(){
@@ -4869,7 +5020,11 @@ function finishQuickDetection(run,phase){
     if(typeof mobileReviewActive==='function'&&mobileReviewActive()&&typeof workspaceShell!=='undefined')workspaceShell.open=false;
   }
   renderAll();
-  if([$('#quickCancel'),$('#quickProgress'),document.body].includes(document.activeElement)){const opener=$(run.opener);if(typeof focusMobileReviewTarget==='function')focusMobileReviewTarget(opener);else opener?.focus()}
+  if([$('#quickCancel'),$('#quickProgress'),document.body].includes(document.activeElement)){
+    const reviewed=run.rows.some(row=>row.imageId===activeImage()?.id&&!row.error);
+    const opener=reviewed&&!$('#photoReviewStrip').hidden&&typeof workspaceVisible==='function'&&workspaceVisible($('#comparePhoto'))?$('#comparePhoto'):$(run.opener);
+    if(typeof focusMobileReviewTarget==='function')focusMobileReviewTarget(opener);else opener?.focus();
+  }
 }
 async function startQuickDetection(all=false,opener=null,preview=false){
   if(quickDetectionBusy()||quickImportsBusy()||autoState.busy||$('#autoDlg').open||!activeImage()||(!autoCurrentReference()&&preview!=='miss'&&preview!=='feedback'))return;

@@ -6,7 +6,7 @@ For positive detection, keep up to 75% of the drawn width and height as surround
 
 With exactly four positive examples, also check for excess margin inside boxes left unchanged by ordinary alignment. Require a single supported inner object in at least two boxes with clear evidence of excess space. Keep a box with a well-supported original outline. When all four have inner candidates, the two clear matches can support adjusting the other two as well. Keep the existing pass budget and all other example counts unchanged.
 
-In phone portrait, counting modes sit below the canvas. A read-only comparison after detection preserves the current viewport and shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input.
+In phone portrait, counting modes sit below the canvas. Keep the entire fitted photo tappable. Type and note controls reserve space outside it. A read-only comparison after detection shows all numbered markers regardless of workspace visibility. Its slider supports keyboard input. On manual addition, deletion, Undo and Redo, retain the photo position, zoom and live comparison for the current photo and detected type. Invalidate the run-specific Undo after a later change, not the whole review area. On phones, group secondary detection and example controls in a disclosure and keep them reachable without scrolling the photo.
 
 The photo counting button reads “Box an example to count” for a type without saved examples and “Count automatically” once examples are saved.
 
@@ -92,7 +92,7 @@ On short landscape phone screens, counting controls scroll independently to the 
 ### Types and visibility
 
 - The first type uses `#d15c52` by default.
-- Types are switchable directly from the translucent dock along the lower edge of the canvas.
+- Types are switchable directly from the dock below the canvas.
 - Desktop numeric keys `1`–`9` select the corresponding type.
 - Users can add, rename, recolor, hide/show, and delete types.
 - Committing a type name normalizes the existing input without replacing dialog controls, preserving forward/reverse Tab navigation. Hide/Show updates its existing button and translated label/icon without taking focus from another control or dialog.
@@ -275,14 +275,14 @@ result.zip
 - Mobile must avoid horizontal page scrolling at 390 px and remain usable from 320 px upward. Type names, including unbroken names up to 40 characters, must wrap within summary rows instead of widening the page.
 - Keep mobile Undo and Redo in fixed slots in every mode and panel. Ensure all actions remain reachable at 320 px.
 - Keep the photo filter, matching/total count, reset and empty state beside the thumbnail strip in Photos. Keep the excluded-current notice visible in the photo workspace too. Controls and navigation must fit Japanese at 390 px and English at 320 px without page-level horizontal overflow, with visible focus and an accessible select label.
-- The canvas includes a low-profile translucent type-switching dock along its lower edge, showing type color/name/count and allowing one-tap switching without leaving the image. The dock can be minimized to a small corner control when it covers something that must be counted.
+- Keep a collapsible type-switching dock outside the canvas. Show type color/name/count and allow one-tap switching without obscuring the image.
 - On smartphone widths, the old duplicate type-switching area below the canvas is hidden; type management remains available from the canvas `+` button and Project, with a bottom-bar shortcut outside Review.
 - Type switching is one tap.
 - Mobile Undo and Redo keep their first two slots across tools and panels. Photo movement stays in the photo header. The bottom Save control opens the same dialog as desktop Save.
 - In phone portrait the inspector is a bottom sheet, and in landscape it occupies the side panel, with Photos / Detection / Summary tabs. Return to photo closes it. Selecting another thumbnail also dismisses it and restores the photo.
 - Project groups the current photo name and review actions, totals, work name, collapsed **Display & correction**, and storage. Type totals are expandable. Project text controls have explicit content-sized widths and at least 44 px touch height on phones; do not apply obsolete icon-only widths to them.
 - Undo/Redo must be easy to reach on both desktop and mobile.
-- The canvas has no competing completion button. Standalone completion and reopening remain in **Summary → Photo review**, separate from the toolbar's review-and-advance action.
+- Complete or reopen the photo independently in its header. After detection, offer **Done & next** to complete the current photo and move to the next matching photo without wrapping. If none follows, offer **Complete** only. Neither action may clear pending reviews. Both keep the existing history and replacement protections.
 - Needs-review state must be visible in the marker, image list/current-image status, and project summary without turning it into a separate marker type.
 - Advanced display settings remain discoverable but do not dominate the counting workflow.
 - Destructive actions use confirmation where data loss is meaningful; single-marker and selected-marker deletion are immediately undoable.
@@ -364,15 +364,15 @@ Current stable desktop and mobile Chromium, Safari, and Firefox where the used b
 - Repository checks run camera, pointer/cancellation, ZIP, language, restore-ownership, Help/header, type-dialog focus, and paired-dialog return regressions against source, readable, root-alias, and self-extract payload variants.
 - Viewer can download current JPEG and ZIP.
 - Viewer HTML can be imported back into the main app with images and marker data intact.
-- At 320 px and 390 px viewport widths, the application has no page-level horizontal overflow; Review controls, the canvas type dock and mobile bottom bar remain usable in Japanese and English. Physical touch results are recorded separately from viewport checks.
+- Check the brass-nut sample at 320×568, 360×720, 390×844, 568×320, 640×360 and 844×390. All nine centers must hit the canvas, including the missed lower-left nut in the offset-example test. A tap selecting a marker must never activate the popup it just opened. No horizontal page overflow or overlap of photo navigation and completion; review, dock and bottom-bar controls stay reachable in Japanese and English. Physical touch results are recorded separately from viewport checks.
 - Both release variants retain their startup notice until ready; the self-extract stages describe the work actually in progress. Verify stage visibility under throttled loading separately from Node decoding measurements.
 
 
 ## UI / UX layout notes
 
 - The single inspector switches Photos / Detection / Summary; its panels do not stack above the photo. Project groups photo-review actions, the title, combined current image/project summary, marker display and collapsed work-data controls. Reduce repeated status and nested cards while retaining readable text and usable touch targets.
-- Completion remains visible in the photo header and thumbnails. Use the toolbar for review-and-advance and Project for standalone completion/reopening or review-only clearing. Image correction remains in Project. Detection progress and Stop remain outside the inert editing surface.
-- Image notes open without shifting the page layout and auto-save while typing. The memo icon is the only action at the upper-right of the canvas. On desktop the memo floats at the lower-right of the canvas and its header can be dragged to reposition it within the canvas area; on mobile it opens directly below the canvas. A note indicator remains visible when content exists.
+- Completion remains visible in the photo header and thumbnails. Use the photo header for standalone completion/reopening, the review strip for completion and filtered advance, and Summary to clear review flags explicitly. Image correction remains in Project. Detection progress and Stop remain outside the inert editing surface.
+- Image notes open without shifting the page layout and auto-save while typing. The memo icon sits at the end of the type dock below the canvas. On desktop the memo floats at the lower-right of the canvas and its header can be dragged to reposition it within the canvas area; on mobile it opens directly below the canvas. A note indicator remains visible when content exists.
 - Image deletion is available with photo management in Photos, is disabled for the last remaining image, and always uses the existing confirmation dialog.
 
 - Persistent canvas instruction bubbles are not shown during normal counting.

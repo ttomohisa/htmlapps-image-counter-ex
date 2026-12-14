@@ -212,3 +212,25 @@ test('unsupported detection leaves the reason on the photo and preserves all mar
   assert.ok($('#photoDetectionSummary').textContent.includes(c.t('autoUnsupported')));
   assert.equal($('#photoDetectionUndo').hidden,true);assert.equal(images[0].markers.length,0);assert.equal(c.history.length,0);
 });
+
+test('the current photo and type keep live review through manual edits and history, not the old detection receipt',async()=>{
+  const {c,$,images}=fixture();vm.runInContext(context.workflow,c);
+  c.quickInferImage=async()=>({candidates:[{x:.1,y:.2,w:.2,h:.2}]});
+  await $('#workspaceDetect').click();
+  const staleUndo=$('#photoDetectionUndo').onclick;
+  assert.equal($('#photoReviewStrip').hidden,false);
+  assert.equal($('#reviewMore').getAttribute('aria-expanded'),'false');
+  c.pushHistory();images[0].markers.push({id:'manual',categoryId:'a',shape:'point',x:.8,y:.8});
+  c.touch();c.renderAll();staleUndo();
+  for(const [action,total] of [[()=>{},2],[c.undo,1],[c.redo,2]]){
+    action();assert.equal(images[0].markers.length,total);
+    assert.equal($('#photoReviewStrip').hidden,false);
+    assert.equal($('#comparePhoto').disabled,false);
+    assert.equal($('#photoDetectionUndo').hidden,true);
+    assert.equal($('#reviewCount').textContent,c.t('reviewNow',{total}));
+  }
+  c.activeImageId=images[1].id;c.renderAll();assert.equal($('#photoReviewStrip').hidden,true);
+  c.activeImageId=images[0].id;c.activeCategoryId='other';c.renderAll();assert.equal($('#photoReviewStrip').hidden,true);
+  c.activeCategoryId='a';c.renderAll();assert.equal($('#photoReviewStrip').hidden,false);
+  c.undo();c.undo();assert.equal($('#photoReviewStrip').hidden,true);
+});
