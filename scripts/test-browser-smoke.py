@@ -378,6 +378,12 @@ def review_in_place(browser, path, label, width, height):
         def comparison():
             el("#comparePhoto").tap()
             expect(el("#compareDlg")).to_be_visible()
+            # A focus or press would auto-scroll and mask an offscreen touch slider.
+            assert el("#compareRange").evaluate("""slider => {
+              const r=slider.getBoundingClientRect(), d=slider.closest('dialog').getBoundingClientRect();
+              return r.top >= d.top && r.bottom <= d.bottom &&
+                document.elementFromPoint(r.x+r.width/2,r.y+r.height/2) === slider;
+            }"""), "Comparison slider must fit before scrolling"
             el("#compareRange").press("ArrowRight")
             expect(el("#compareRange")).to_have_value("51")
             # Verify both the exact photo framing and that the live overlay changed.
@@ -436,7 +442,7 @@ def review_in_place(browser, path, label, width, height):
         expect(el("#mobileCount")).to_have_text("9")
         expect(el("#comparePhoto")).to_be_visible()
         verify_browser(page, errors, requests)
-        print(f"[{label}] nine targets, 8→9, delete, history, zoom, compare and advance", flush=True)
+        print(f"[{label}] nine targets, 8 to 9, delete, history, zoom, compare and advance", flush=True)
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-failure.png")))
         raise
