@@ -1779,7 +1779,7 @@ span.miss-mark{pointer-events:none}
             <div class="about-row"><dt data-i18n="appLicense">本体ライセンス</dt><dd>GNU AGPL v3</dd></div>
             <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
           </dl>
-          <details data-bk-license id="appLicenseDetails" class="license-details"><summary data-i18n="licenseTextTitle">ライセンス全文</summary><p>Image Counter EX · GNU AGPL v3 · Copyright (c) 2026 ttomohisa<br>YOLOE · Ultralytics · GNU AGPL v3</p><p><a href="https://github.com/ttomohisa/htmlapps-image-counter-ex" target="_blank" rel="noopener noreferrer" data-i18n="appSource">公開ソースコード（GitHub）</a></p><pre id="appLicenseText" class="license-text" data-i18n="licenseLoading">ライセンスを読み込んでいます…</pre></details>
+          <details data-bk-license id="appLicenseDetails" class="license-details"><summary data-i18n="licenseTextTitle">ライセンス全文</summary><p>Image Counter EX · GNU AGPL v3 · Copyright (c) 2026 ttomohisa<br>YOLOE · Ultralytics · GNU AGPL v3</p><p><a href="https://github.com/ttomohisa/htmlapps-image-counter-ex" target="_blank" rel="noopener noreferrer" data-i18n="appSource">公開ソースコード（GitHub）</a></p><pre id="appLicenseText" class="license-text"><!--BK:ORIGINAL--></pre></details>
         <div data-bk-info data-name="<!--BK:NAME-->" data-version="<!--BK:VERSION-->" data-built="<!--BK:TIME-->" data-revision="<!--BK:REV-->" data-variant="<!--BK:VARIANT-->">
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><!--BK:SOURCELINK--></div>
           <div class="bk-actions">
@@ -6238,12 +6238,6 @@ for(const b of $$('#fbViews button'))b.onclick=()=>{
   setPreviewVisibility(true);drawFeedbackComparison(run);
 };
 // SENSITIVITY:UI:END
-$('#appLicenseDetails').addEventListener('toggle',async()=>{
-  if(!$('#appLicenseDetails').open)return;
-  try{const text=await StandaloneAssets.textAsync('yoloe-26n','license');$('#appLicenseText').removeAttribute('data-i18n');$('#appLicenseText').textContent=text}
-  catch{$('#appLicenseText').textContent=t('licenseError')}
-});
-
 new ResizeObserver(()=>{resizeCanvas();renderCanvas()}).observe(wrap);
 async function init(){applyLang();$('#footerVersion').textContent='v'+APP_CONFIG.version;$('#buildVersion').textContent=APP_CONFIG.version;const built=new Date(BUILD_MANIFEST.generatedAtUtc||'');
   $('#builtAt').textContent=Number.isFinite(built.getTime())?built.toISOString().slice(0,16).replace('T',' ')+' UTC':'—';

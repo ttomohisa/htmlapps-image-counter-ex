@@ -77,6 +77,9 @@ def session(browser, path, label, *, width=1280, height=900, mobile=False):
         about.press("Enter")
         expect(page.locator("#buildVersion")).to_be_visible()
         expect(page.locator("#builtAt")).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$"))
+        # The full app license is present even before the disclosure is opened.
+        expected = (ROOT / "LICENSE").read_text(encoding="utf-8-sig").strip()
+        assert page.locator("#appLicenseText").text_content().strip() == expected
         page.locator("#appLicenseDetails > summary").click()
         expect(page.locator("#appLicenseText")).to_contain_text("GNU AFFERO GENERAL PUBLIC LICENSE")
         page.keyboard.press("Escape")
