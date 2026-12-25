@@ -4,7 +4,14 @@ const { gunzipSync } = require('node:zlib');
 
 // .NET Framework and modern .NET may emit different gzip streams for identical
 // input. Validate the actual payload before canonicalizing its storage encoding.
+function normalizeAboutBuild(value) {
+  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
+    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-image-counter-ex)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
+    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+}
+
 function canonicalReleaseHtml(html) {
+  html = normalizeAboutBuild(html);
   const matches = [...html.matchAll(/,BUILD_MANIFEST=(\{[^\r\n]+?\}),ASSETS=(\{[^\r\n]+\});/g)];
   assert.equal(matches.length, 1, 'one generated build manifest and asset bundle must exist');
   const [match] = matches, manifest = JSON.parse(match[1]), bundle = JSON.parse(match[2]);

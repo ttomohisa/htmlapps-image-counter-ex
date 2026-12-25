@@ -1,0 +1,45 @@
+{
+  "license": "GNU AGPL v3",
+  "licenseHeading": "GNU AFFERO GENERAL PUBLIC LICENSE",
+  "copyright": "",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "onnxruntime-web 1.29.0 · LICENSE",
+      "file": "licenses/bundled/onnxruntime-1.29.0-LICENSE",
+      "sha256": "e9861036987ef519430f50a43532184b9fa0889cb6b3a0102acf7651181e8575"
+    },
+    {
+      "name": "onnxruntime-web 1.29.0 · ThirdPartyNotices.txt",
+      "file": "licenses/bundled/onnxruntime-1.29.0-ThirdPartyNotices.txt",
+      "sha256": "53d3fa5821ac016ac24dd35775c996efec86e2ae0841e9a3a5e146c0ae916845"
+    },
+    {
+      "name": "Original Image Counter (MIT)",
+      "file": "licenses/bundled/LICENSE-MIT",
+      "sha256": "a2650cd4e22fa450b8355591308bbe82038c6dde9a0d305b64dbcb6af7533f2c"
+    },
+    {
+      "name": "Model notices",
+      "file": "licenses/bundled/LICENSES.txt",
+      "sha256": "39fbe9349885e449e36369c5c6ed98bb12cc269b5e491a689c37dc1fd39161cf"
+    }
+  ],
+  "sources": [
+    {
+      "component": "onnxruntime-web 1.29.0",
+      "sha256": "7a934b7811c3b050ecfb7619722e2b4de771ce6da20520e17a2018a440316ef3"
+    },
+    {
+      "component": "onnxruntime-web 1.29.0 · LICENSE",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.29.0/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "component": "onnxruntime-web 1.29.0 · ThirdPartyNotices.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.29.0/ThirdPartyNotices.txt",
+      "sha256": "53d3fa5821ac016ac24dd35775c996efec86e2ae0841e9a3a5e146c0ae916845"
+    }
+  ]
+}

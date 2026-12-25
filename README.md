@@ -430,3 +430,7 @@ Download the latest published version from [GitHub Releases](https://github.com/
 ### Work-file safety (v2.0.1)
 
 The editor checks that every photo can be decoded before replacing an open project. Optional photo compression keeps the original when conversion fails or would increase the payload. The saved viewer shows your manual flags. When the page is hidden, any pending autosave is started; closing the browser can still interrupt the write. Save important projects as HTML.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets. The exported HTML includes the license for the viewer code. The original rights holders retain their rights in the supplied content.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Include the viewer license in exported HTML, separately from the user’s content.
+
 ## 2.2.0
 
 - Keep the entire photo tappable after detection. Type and note buttons sit below the photo, and phone controls scroll independently. Tapping a marker no longer triggers a newly opened action under the finger. Keep the same framing and comparison through manual corrections and history. The comparison slider fits on short landscape screens. **Done & next** completes the photo and advances within the current filter without clearing review flags.
