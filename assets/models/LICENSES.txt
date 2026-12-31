@@ -1,4 +1,4 @@
-Image Counter EX 1.1.0-dev.3
+Image Counter EX
 Copyright (c) 2026 ttomohisa
 
 YOLOE-26n: Copyright Ultralytics, https://github.com/ultralytics/ultralytics

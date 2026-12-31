@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Copy the app name, version, UTC build time, file format and available source revision from Help. Offer manual copying when clipboard access is denied.
+- Require matching source links in the tracked HTML and its viewer. Remove the obsolete app version from model notices.
+- Check offline Help and the 820 px footer breakpoint in both builds before deploying to GitHub Pages.
 - Include the viewer license in exported HTML, separately from the user’s content.
 
 ## 2.2.0

@@ -159,7 +159,6 @@ test('Help allocates the available height between a fixed header and scrollable 
 });
 
 test('start screen offers direct file actions and an optional sample in both languages', () => {
-  assert.match(css, /@media\(max-width:600px\)\{body>footer\{display:none\}\}/);
   const start = source.slice(source.indexOf('<section id="startScreen"'), source.indexOf('<section id="quickProgress"'));
   const sampleButton = start.match(/<button id="sampleBtn"[^>]*>([\s\S]*?)<\/button>/)[1];
   assert.equal((start.match(/<img\b/g) || []).length, 1);
