@@ -15,8 +15,8 @@
 
 1. Update `APP_SPEC.md` before changing behavior.
 2. Modify `src/index.template.html`, configuration, or build scripts.
-3. Do not edit generated `dist/index.html`.
-4. Run `scripts/check-repository.ps1`.
+3. Commit changes to the build inputs, then run `./build-standalone.ps1` from that clean source commit. Commit the regenerated `image-counter.html` separately so it links to the source revision. Leave generated HTML unedited.
+4. Run `./scripts/check-repository.ps1`. For Help changes, also run `python scripts/test-browser-smoke.py --help-only` with Playwright 1.56.0 and Chromium installed.
 5. Review `dist/build-size-report.json` for unexpected size growth.
 6. Test direct local opening and the main user flow, including a user-edited export filename when applicable.
 7. Update README files, changelog, notices, and security documentation when relevant.

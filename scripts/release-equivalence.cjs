@@ -2,16 +2,34 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { gunzipSync } = require('node:zlib');
 
-// .NET Framework and modern .NET may emit different gzip streams for identical
-// input. Validate the actual payload before canonicalizing its storage encoding.
-function normalizeAboutBuild(value) {
-  return value.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="(?:[a-f0-9]{40})?"/g, ' data-built="BUILD_TIME" data-revision=""')
-    .replace(/(https:\/\/github\.com\/ttomohisa\/htmlapps-image-counter-ex)\/tree\/[0-9a-f]{40}(?=["<])/g, '$1')
-    .replace(/(<span data-bk-en>Built<\/span><\/dt><dd>)\d{4}-\d\d-\d\d \d\d:\d\d UTC<\/dd>/g, '$1BUILD_TIME</dd>');
+// The source commit precedes the commit containing its generated alias. Check
+// both source offers before ignoring that difference between clean builds.
+function normalizeAboutBuild(html, requireRevision) {
+  const info = [...html.matchAll(/ data-bk-info [^>]*data-revision="([^"]*)"/g)];
+  if (!info.length && !requireRevision) return html;
+  assert.equal(info.length, 1, 'expected one About source revision');
+  const revision = info[0][1];
+  if (requireRevision || revision) {
+    assert.match(revision, /^(?!0{40}$)[0-9a-f]{40}$/, 'missing or invalid source revision; commit the source before rebuilding');
+  }
+  const repo = 'https://github.com/ttomohisa/htmlapps-image-counter-ex';
+  const source = revision ? `${repo}/tree/${revision}` : repo;
+  let links = 0;
+  const normalized = html.replace(/<a data-bk-source href="([^"]*)"([^>]*)>([^<]*)<\/a>/g, (_, href, attrs, text) => {
+    assert.equal(href, source, 'source link must match the build revision');
+    assert.equal(text, source, 'visible source address must match the link');
+    links++;
+    return `<a data-bk-source href="${repo}"${attrs}>${repo}</a>`;
+  });
+  assert.equal(links, 2, 'expected source links in Help and the exported viewer');
+  return normalized.replace(/ data-built="\d{4}-\d\d-\d\d \d\d:\d\d UTC" data-revision="[a-f0-9]*"/,
+    ' data-built="BUILD_TIME" data-revision=""');
 }
 
-function canonicalReleaseHtml(html) {
-  html = normalizeAboutBuild(html);
+// .NET Framework and modern .NET may emit different gzip streams for identical
+// input. Validate the actual payload before canonicalizing its storage encoding.
+function canonicalReleaseHtml(html, {requireRevision = false} = {}) {
+  html = normalizeAboutBuild(html, requireRevision);
   const matches = [...html.matchAll(/,BUILD_MANIFEST=(\{[^\r\n]+?\}),ASSETS=(\{[^\r\n]+\});/g)];
   assert.equal(matches.length, 1, 'one generated build manifest and asset bundle must exist');
   const [match] = matches, manifest = JSON.parse(match[1]), bundle = JSON.parse(match[2]);

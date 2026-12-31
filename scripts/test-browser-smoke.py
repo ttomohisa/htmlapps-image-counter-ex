@@ -3,6 +3,7 @@
 No HTTP server: open file:// with networking disabled. Browser viewport emulation
 does not establish Android hardware, camera permission, pinch or Safari support.
 """
+import argparse
 import base64
 import json
 import re
@@ -65,25 +66,13 @@ def session(browser, path, label, *, width=1280, height=900, mobile=False):
         if page.locator("html").get_attribute("lang") != "en":
             page.locator("#langBtn").click()
         expect(page.locator("html")).to_have_attribute("lang", "en")
-        footer = page.locator("body > footer")
-        if width > 600:
+        footer = page.locator("body > footer[data-bk-footer]")
+        expect(footer).to_have_count(1)
+        if width > 820:
             expect(footer).to_be_visible()
         else:
             expect(footer).to_be_hidden()
         expect(footer.get_by_role("link", include_hidden=True)).to_have_attribute("href", "https://github.com/ttomohisa/htmlapps-image-counter-ex")
-        page.locator("#helpBtn").click()
-        about = page.locator("#helpDlg .build-details > summary")
-        expect(about).to_have_text("About this app")
-        about.press("Enter")
-        expect(page.locator("#buildVersion")).to_be_visible()
-        expect(page.locator("#builtAt")).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$"))
-        # The full app license is present even before the disclosure is opened.
-        expected = (ROOT / "LICENSE").read_text(encoding="utf-8-sig").strip()
-        assert page.locator("#appLicenseText").text_content().strip() == expected
-        page.locator("#appLicenseDetails > summary").click()
-        expect(page.locator("#appLicenseText")).to_contain_text("GNU AFFERO GENERAL PUBLIC LICENSE")
-        page.keyboard.press("Escape")
-        expect(page.locator("#helpDlg")).to_be_hidden()
         return context, page, errors, requests
     except BaseException:
         page.screenshot(path=str(OUT / (label + "-startup-failure.png")))
@@ -101,6 +90,69 @@ def verify_browser(page, errors, requests):
 def no_horizontal_overflow(page):
     widths = page.evaluate("({scroll:document.documentElement.scrollWidth,view:document.documentElement.clientWidth})")
     assert widths["scroll"] <= widths["view"] + 1, widths
+
+
+def offline_help(browser, path, label, variant, width, height):
+    label = f"{label}-{width}x{height}-help"
+    context, page, errors, requests = session(browser, path, label, width=width, height=height, mobile=width <= 640)
+    try:
+        help_button = page.locator("#helpBtn")
+        about = page.locator("#helpDlg [data-bk-about]")
+        info = about.locator("[data-bk-info]")
+        license_text = about.locator("#appLicenseText")
+        # The complete license must be available before opening Help or starting detection.
+        assert license_text.text_content().strip() == (ROOT / "LICENSE").read_text(encoding="utf-8-sig").strip()
+        # Capture writes without touching the system clipboard. Deny the second write.
+        page.evaluate("""() => {
+            window.__smokeCopyWrites = [];
+            Object.defineProperty(navigator, 'clipboard', {value: {async writeText(text) {
+                window.__smokeCopyWrites.push(text);
+                if (window.__smokeCopyWrites.length > 1) throw new DOMException('Denied', 'NotAllowedError');
+            }}});
+        }""")
+        for lang, title in (("en", "About this app"), ("ja", "アプリ情報")):
+            if lang == "ja":
+                page.locator("#langBtn").press("Enter")
+            expect(page.locator("html")).to_have_attribute("lang", lang)
+            help_button.press("Enter")
+            summary = about.locator(":scope > summary")
+            expect(summary).to_have_text(title)
+            expect(info).to_be_hidden()
+            summary.press("Enter")
+            expect(about.locator("#buildVersion")).to_be_visible()
+            built = about.locator("#builtAt")
+            expect(built).to_have_text(re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$"))
+            expected = f"Image Counter EX / v{VERSION} / {built.inner_text()} / {variant}"
+            revision = info.get_attribute("data-revision")
+            if revision:
+                expected += " / " + revision
+            info.locator("[data-bk-copy]").press("Enter")
+            copied = page.evaluate("window.__smokeCopyWrites.at(-1)")
+            assert copied == expected, f"Unexpected version info in {label} ({lang})"
+            if lang == "ja":
+                expect(info.locator("[data-bk-select]")).to_be_visible()
+                expect(info.locator("[data-bk-select]")).to_have_value(expected)
+            else:
+                expect(info.locator("[role=status]")).to_have_text("Copied")
+            about.locator("#appLicenseDetails > summary").press("Enter")
+            expect(license_text).to_be_visible()
+            assert license_text.evaluate("""node => {
+                node.scrollIntoView({block:'end'});
+                const body = node.closest('.dlg-body').getBoundingClientRect();
+                const end = node.getBoundingClientRect().bottom;
+                return end > body.top && end <= body.bottom + 1 && end <= innerHeight + 1;
+            }"""), "Last license line is unreachable"
+            no_horizontal_overflow(page)
+            page.keyboard.press("Escape")
+            expect(page.locator("#helpDlg")).to_be_hidden()
+            expect(help_button).to_be_focused()
+        verify_browser(page, errors, requests)
+        print(f"[PASS] {label}: offline Help, JA/EN, copy and fallback, license, focus", flush=True)
+    except BaseException:
+        page.screenshot(path=str(OUT / (label + "-failure.png")))
+        raise
+    finally:
+        context.close()
 
 
 def export_project(page, path, *, check_results=False):
@@ -1262,12 +1314,20 @@ def detailed_detection(browser, path, label):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--help-only", action="store_true",
+                        help="Check offline Help and the footer without running detection")
+    args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         try:
-            for filename in ("index.html", "index.self-extract.html"):
+            for filename, variant in (("index.html", "readable"), ("index.self-extract.html", "self-extract")):
                 path = ROOT / "dist" / filename
                 label = path.stem
+                for w, h in ((320, 568), (390, 844), (640, 360), (820, 600), (821, 600), (1360, 900)):
+                    offline_help(browser, path, label, variant, w, h)
+                if args.help_only:
+                    continue
                 for w, h in ((320, 568), (360, 720), (390, 844), (568, 320), (640, 360), (844, 390)):
                     review_in_place(browser, path, label, w, h)
                 append_example(browser, path, label)

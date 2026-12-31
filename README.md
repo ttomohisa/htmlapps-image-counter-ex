@@ -36,6 +36,8 @@ In landscape on a phone, the photo stays on the left. Counting controls and the 
 
 ### [Open Image Counter on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-counter-ex/)
 
+The demo follows `main` and can include changes made after the latest [GitHub Release](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest). Builds with the same version number can have different source revisions. Check **Help → About this app** to identify the build.
+
 GitHub Pages delivers the initial HTML. After it loads, image decoding, counting, marker editing, camera handling, autosave, image correction, and export are processed locally on your device. Images selected in the app are not uploaded by the app.
 
 The initial HTML includes the model and detection runtimes, so opening it can take time on a slower connection or device. A startup notice remains until the app is ready. The self-extract variant shows **Loading application file**, **Unpacking locally**, then **Starting**. Detection assets are decoded when you run Detect; they are already included in the initial file. These notices explain the wait; they do not promise faster loading.
@@ -70,7 +72,7 @@ Open the [GitHub Pages demo](https://ttomohisa.github.io/htmlapps-image-counter-
 
 ### Use the standalone HTML
 
-1. Download `dist/index.html` from this repository.
+1. Download `index.html` or `index.self-extract.html` from [GitHub Releases](https://github.com/ttomohisa/htmlapps-image-counter-ex/releases/latest).
 2. Open it in a current Chromium-based browser, Firefox, or Safari.
 3. Add photos and start counting. No local web server is required for normal file-based use.
 
@@ -347,7 +349,7 @@ The repository includes a workflow that builds the standalone HTML and deploys `
 3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-image-counter-ex/`.
 
-The workflow runs the repository checks before publishing. If Pages is not enabled yet, the build still runs and the workflow summary explains the one-time setup step.
+Before publishing, the workflow runs the repository checks and opens both HTML files offline in Chromium to check Help and the footer. If Pages is not enabled yet, the build still runs and the workflow summary explains the one-time setup step.
 
 ## Hosting on Cloudflare
 
@@ -355,7 +357,9 @@ Publish **`cloudflare-dist/`** from the default build. It contains only the self
 
 ## Development and build layout
 
-The default build also refreshes the tracked `image-counter.html` release alias. Commit that file with source changes. Custom `-OutputPath` builds leave it unchanged. Run `scripts/check-repository.ps1` with Node.js 24 available to verify alias freshness and release/camera regressions; the check reports stale aliases without overwriting them.
+To update the tracked `image-counter.html`, commit the source changes first. Run `./build-standalone.ps1` with clean build inputs, then commit the regenerated file separately. This lets the file link to the source commit. A custom `-OutputPath` leaves it unchanged.
+
+With Node.js 24 installed, run `./scripts/check-repository.ps1` to verify the build and check the tracked file without overwriting it. With Playwright 1.56.0 and Chromium installed, run `python scripts/test-browser-smoke.py --help-only` for the offline Help checks or omit the flag for the complete browser suite.
 
 Edit `src/index.template.html`, not the generated `dist/index.html`.
 
@@ -433,4 +437,4 @@ The editor checks that every photo can be decoded before replacing an open proje
 
 ## Version and licensing
 
-In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets. The exported HTML includes the license for the viewer code. The original rights holders retain their rights in the supplied content.
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** includes the app name, version, UTC build time, file format (`readable` or `self-extract`) and source revision when available. It excludes filenames and anything you entered. Review the separate credits and licenses for bundled software or assets. The exported HTML includes the license for the viewer code. The original rights holders retain their rights in the supplied content.

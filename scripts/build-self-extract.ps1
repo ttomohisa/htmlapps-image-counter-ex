@@ -229,6 +229,9 @@ $wrapper = @"
       await yieldToBrowser();
       document.open("text/html", "replace");
       document.write(html);
+      // Preserve the exact readable payload, even when the download was renamed.
+      const info = document.getElementById("appBuildInfo");
+      if (info) info.dataset.variant = "self-extract";
       document.close();
     };
 

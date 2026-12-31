@@ -18,6 +18,8 @@ test('release embeds the validated model and offline license, without the source
   assert.equal(model.length,6756087);
   assert.equal(crypto.createHash('sha256').update(model).digest('hex'),'d33ebb16c8cb03ef4b5e1888e759b96b4e0366769287f003798c3c1c75db41ba');
   const license=zlib.gunzipSync(Buffer.from(assets.license.base64,'base64')).toString('utf8');
+  assert.equal(license.trim(), read('licenses/bundled/LICENSES.txt').trim(), 'Help and the model asset must carry the same notices');
+  assert.doesNotMatch(license.split('\n', 1)[0], /\d+\.\d+\.\d+/, 'Model notices should not hard-code the app version');
   assert.ok(license.includes(read('LICENSE').trim()));assert.ok(license.includes(read('LICENSE-MIT').trim()));
   assert.match(html,/<a href="https:\/\/github.com\/ttomohisa\/htmlapps-image-counter-ex"[^>]+data-i18n="appSource"/);
 });
@@ -35,8 +37,12 @@ test('Cloudflare serves only the offline CPU build within 25 decimal MB',()=>{
 });
 
 test('checked-in root release matches the fresh readable build', () => {
-  assert.ok(canonicalReleaseHtml(read('image-counter.html')) === canonicalReleaseHtml(read('dist/index.html')),
-    'image-counter.html is stale; run ./build-standalone.ps1 and commit the regenerated alias');
+  const alias = canonicalReleaseHtml(read('image-counter.html'), {requireRevision: true});
+  const fresh = read('dist/index.html');
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    assert.ok(fresh.includes(`data-revision="${process.env.GITHUB_SHA}"`), 'CI must build from the checked-out commit');
+  }
+  assert.ok(alias === canonicalReleaseHtml(fresh), 'image-counter.html is stale; commit the source, rebuild and commit the regenerated alias');
 });
 
 test('self-extract payload restores the exact fresh readable bytes', () => {
@@ -69,6 +75,29 @@ function releaseFixture({content='same local runtime bytes '.repeat(20),level=9}
   }}}}};
   return{manifest,assets,html:()=>`<script>const APP_CONFIG={"slug":"fixture"},BUILD_MANIFEST=${JSON.stringify(manifest)},ASSETS=${JSON.stringify(assets)};\nrunApplication();</script>`};
 }
+
+test('only matching Help and viewer source links can vary between source and alias commits', () => {
+  const repo = 'https://github.com/ttomohisa/htmlapps-image-counter-ex';
+  const fixture = releaseFixture().html();
+  function build(revision) {
+    const url = revision ? `${repo}/tree/${revision}` : repo;
+    const link = `<a data-bk-source href="${url}" target="_blank">${url}</a>`;
+    return `<div data-bk-info data-built="2026-10-22 00:00 UTC" data-revision="${revision}">${link}</div>${fixture}${link}`;
+  }
+  const tracked = html => canonicalReleaseHtml(html, {requireRevision: true});
+  const a = 'a'.repeat(40), b = 'b'.repeat(40);
+  assert.equal(tracked(build(a)), tracked(build(b)));
+  assert.equal(tracked(build(a)), canonicalReleaseHtml(build('')), 'local builds may lack Git metadata');
+  assert.throws(() => tracked(build('')), /revision/);
+  assert.throws(() => tracked(build('not-a-commit')), /revision/);
+  assert.throws(() => tracked(build('0'.repeat(40))), /revision/);
+  assert.throws(() => tracked(build(a).replace(/ data-revision="[^"]+"/, '')), /revision/);
+  assert.throws(() => tracked(build(a).replace('/tree/' + a, '/tree/' + b)), /source/);
+  assert.throws(() => tracked(build(a).replace(a + '</a>', b + '</a>')), /source/);
+  assert.throws(() => tracked(build(a).replace(/<a data-bk-source[^>]+>[^<]+<\/a>$/, '')), /source/);
+  assert.notEqual(tracked(build(a) + `<a href="${repo}/tree/${a}">`), tracked(build(a) + `<a href="${repo}/tree/${b}">`));
+});
+
 test('different valid gzip representations of the same asset are equivalent',()=>{
   const first=releaseFixture({level:0}),second=releaseFixture({level:9});
   second.manifest.generatedAtUtc='2026-10-23T01:02:03Z';
